@@ -277,13 +277,18 @@
 /* notification en haut + panneau d'amis SDG */
 #soc-pop { position: fixed; top: 14px; left: 50%; transform: translate(-50%, -140%); z-index: 120; transition: transform .35s cubic-bezier(.2,1.4,.4,1); pointer-events: auto; }
 #soc-pop.show { transform: translate(-50%, 0); }
-#soc-pop .sp-in { display: flex; align-items: center; gap: 12px; background: linear-gradient(160deg, #4a1488, #22063e); border: 2px solid #ffb020; padding: 10px 14px; min-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); font-family: Arial, sans-serif; color: #fff; }
-#soc-pop .sp-t { flex: 1; font-size: 15px; }
-#soc-pop .sp-k { font: bold 11px Arial, sans-serif; color: #ffb020; letter-spacing: 1px; margin-bottom: 2px; }
-#soc-pop .btn { font-size: 14px; padding: 5px 12px; }
-#soc-pop .btn small { opacity: 0.7; font-size: 10px; }
+#soc-pop .sp-in { display: flex; align-items: center; gap: 22px; width: 560px; padding: 18px 26px; background: radial-gradient(ellipse at 30% 40%, #a9a9a9, #7c7c7c 70%, #6a6a6a); box-shadow: 0 12px 34px rgba(0,0,0,0.55); border-radius: 6px; color: #111; font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; }
+#soc-pop .sp-av { flex: none; width: 112px; height: 112px; border-radius: 50%; object-fit: cover; background: #b9a0f5; display: block; box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+#soc-pop .sp-t { flex: 1; min-width: 0; }
+#soc-pop .sp-name { font-weight: 900; font-size: 38px; line-height: 1.05; color: #0b0b0b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#soc-pop .sp-sub { font-weight: 700; font-size: 16px; color: #262626; margin: 4px 0 10px; }
+#soc-pop .sp-btns { display: flex; gap: 8px; }
+#soc-pop .sp-btns button { border: 0; border-radius: 4px; padding: 7px 16px; font: 800 14px 'Segoe UI', Arial, sans-serif; cursor: pointer; color: #fff; }
+#soc-pop .sp-ok { background: #1f9d4c; } #soc-pop .sp-ok:hover { background: #26b85a; }
+#soc-pop .sp-no { background: #3a3a3a; } #soc-pop .sp-no:hover { background: #555; }
+#soc-pop .sp-btns small { opacity: 0.65; font-size: 11px; margin-left: 4px; }
 #soc-pop .sp-timer { height: 3px; background: rgba(255,255,255,0.15); }
-#soc-pop.show .sp-timer i { display: block; height: 100%; background: #ffb020; animation: sptimer 12s linear forwards; }
+#soc-pop.show .sp-timer i { display: block; height: 100%; background: #b9a0f5; animation: sptimer 12s linear forwards; }
 @keyframes sptimer { from { width: 100%; } to { width: 0; } }
 .soc-sec { margin-bottom: 4px; }
 .soc-tog { cursor: pointer; user-select: none; }

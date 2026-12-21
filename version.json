@@ -1,5 +1,5 @@
 {
- "version": "1.8.0",
+ "version": "1.8.1",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.8.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Nouvelle notification de demande d'ami : grosse photo de profil Discord et pseudo en gros"
+   ]
+  },
   {
    "version": "1.8.0",
    "date": "2026-12-22",
@@ -141,7 +148,7 @@
   ],
   [
    "jeu/css/menu.css",
-   25612
+   26308
   ],
   [
    "jeu/css/style.css",
@@ -409,7 +416,7 @@
   ],
   [
    "jeu/js/ui/social.js",
-   19052
+   19177
   ],
   [
    "jeu/js/world/arch.js",

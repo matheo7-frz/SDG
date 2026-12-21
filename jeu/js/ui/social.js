@@ -115,8 +115,9 @@
     const txt = o.kind === 'friend' ? 'veut être ton ami' : o.kind === 'invite' ? 't\'invite dans son groupe' : 'veut rejoindre ton groupe';
     const icon = o.kind === 'friend' ? '👥' : o.kind === 'invite' ? '🎮' : '➕';
     const ingame = G.Game.state !== 'menu';
-    el.innerHTML = `<div class="sp-in">${avatar(o.avatar, 46)}<div class="sp-t"><div class="sp-k">${icon} ${o.kind === 'friend' ? 'DEMANDE D\'AMI' : o.kind === 'invite' ? 'INVITATION' : 'DEMANDE POUR REJOINDRE'}</div><div><b>${esc(o.pseudo)}</b> ${txt}</div></div>
-      <button class="btn sp-ok">Accepter${ingame ? ' <small>[Entrée]</small>' : ''}</button><button class="btn red sp-no">Refuser${ingame ? ' <small>[Retour]</small>' : ''}</button></div><div class="sp-timer"><i></i></div>`;
+    const av = o.avatar ? `<img class="sp-av" src="${esc(o.avatar)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'sp-av'}))">` : '<span class="sp-av"></span>';
+    el.innerHTML = `<div class="sp-in">${av}<div class="sp-t"><div class="sp-name">${esc(o.pseudo)}</div><div class="sp-sub">${icon} ${txt}</div>
+      <div class="sp-btns"><button class="sp-ok">Accepter${ingame ? ' <small>Entrée</small>' : ''}</button><button class="sp-no">Refuser${ingame ? ' <small>Retour</small>' : ''}</button></div></div></div><div class="sp-timer"><i></i></div>`;
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     el.querySelector('.sp-ok').onclick = () => answer(true);
     el.querySelector('.sp-no').onclick = () => answer(false);
