@@ -31,6 +31,17 @@ if os.path.isdir('jeu/sons') and shutil.which('ffmpeg'):
                 dst = os.path.join(p, os.path.splitext(f)[0] + '.mp3')
                 r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vn', '-ac', '2', '-ar', '44100', '-b:a', '160k', dst])
                 if r.returncode == 0 and os.path.exists(dst): os.remove(src); print('converti en mp3 :', dst)
+# noms de fichiers simples (sans espaces ni crochets) pour que le téléchargement marche partout
+import re, unicodedata
+if os.path.isdir('jeu/sons'):
+    for d in sorted(os.listdir('jeu/sons')):
+        p = os.path.join('jeu/sons', d)
+        if not os.path.isdir(p): continue
+        for f in os.listdir(p):
+            if not f.lower().endswith(AUDIO): continue
+            base, ext = os.path.splitext(f)
+            safe = re.sub(r'[^A-Za-z0-9_-]+', '-', unicodedata.normalize('NFD', base).encode('ascii', 'ignore').decode()).strip('-') or 'son'
+            if safe + ext.lower() != f: os.rename(os.path.join(p, f), os.path.join(p, safe + ext.lower())); print('renommé :', f, '->', safe + ext.lower())
 if os.path.isdir('jeu/sons'):
     for d in sorted(os.listdir('jeu/sons')):
         p = os.path.join('jeu/sons', d)
