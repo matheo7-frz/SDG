@@ -1,0 +1,3 @@
+Son : invitation-groupe
+Mets UN fichier son ici (mp3, ogg ou wav). Il remplace le son de base pour tous les joueurs.
+Le volume est réglé automatiquement pour ne pas faire mal aux oreilles.

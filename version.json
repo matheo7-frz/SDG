@@ -1,6 +1,6 @@
 {
- "version": "1.7.1",
- "date": "2026-12-21",
+ "version": "1.8.0",
+ "date": "2026-12-22",
  "cartes": [
   {
    "k": "NOUVEAU",
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.8.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Carte en 3 zones (désert, campagne, neige), graphismes plus cartoon, construction plus fluide, Mode Créatif SDG, notifications de demandes d'ami et d'invitation en haut de l'écran (même en partie), bloquer et mettre en sourdine, nouveau panneau d'amis"
+   ]
+  },
   {
    "version": "1.7.1",
    "date": "2026-12-21",
@@ -125,12 +132,16 @@
  ],
  "fichiers": [
   [
+   "jeu/JOUER.bat",
+   63
+  ],
+  [
    "jeu/css/hud.css",
-   50606
+   52558
   ],
   [
    "jeu/css/menu.css",
-   23556
+   25612
   ],
   [
    "jeu/css/style.css",
@@ -146,15 +157,15 @@
   ],
   [
    "jeu/index.html",
-   3787
+   3833
   ],
   [
    "jeu/js/core/audio.js",
-   91014
+   91120
   ],
   [
    "jeu/js/core/input.js",
-   9562
+   9634
   ],
   [
    "jeu/js/core/physics.js",
@@ -198,7 +209,7 @@
   ],
   [
    "jeu/js/game/building.js",
-   22935
+   23224
   ],
   [
    "jeu/js/game/bus.js",
@@ -215,6 +226,10 @@
   [
    "jeu/js/game/cosmetics.js",
    31741
+  ],
+  [
+   "jeu/js/game/creative.js",
+   15472
   ],
   [
    "jeu/js/game/crown.js",
@@ -266,7 +281,7 @@
   ],
   [
    "jeu/js/game/match.js",
-   44356
+   44878
   ],
   [
    "jeu/js/game/mech.js",
@@ -346,7 +361,7 @@
   ],
   [
    "jeu/js/gfx/post.js",
-   6285
+   6635
   ],
   [
    "jeu/js/gfx/sky.js",
@@ -382,7 +397,7 @@
   ],
   [
    "jeu/js/net/net.js",
-   25122
+   26668
   ],
   [
    "jeu/js/ui/hud.js",
@@ -390,11 +405,11 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   69757
+   69908
   ],
   [
    "jeu/js/ui/social.js",
-   13011
+   19052
   ],
   [
    "jeu/js/world/arch.js",
@@ -418,11 +433,11 @@
   ],
   [
    "jeu/js/world/terrain.js",
-   16206
+   17656
   ],
   [
    "jeu/js/world/vegetation.js",
-   22238
+   24249
   ],
   [
    "jeu/sons/sons.json",

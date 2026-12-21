@@ -564,3 +564,23 @@ table.ctrl td.k { color: #ffd83a; font-weight: bold; white-space: nowrap; }
 .iv-r b { min-width: 42px; text-align: right; }
 .iv-r .btn { font-size: 11px; padding: 2px 7px; }
 @media (max-width: 900px) { .iv-main { grid-template-columns: 1fr; } .iv-info { grid-column: 1; grid-row: auto; } .iv-slot { width: 90px; height: 110px; } }
+
+/* ===== Mode Créatif SDG ===== */
+#cr-panel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,2,25,0.55); pointer-events: auto; z-index: 30; }
+.cr-box { width: min(760px, 94vw); max-height: 86vh; overflow: auto; background: linear-gradient(160deg, rgba(60,16,110,0.96), rgba(20,4,42,0.97)); border: 2px solid rgba(255,176,32,0.5); padding: 18px 22px; font-family: Arial, sans-serif; text-shadow: none; }
+.cr-h { font-size: 32px; color: #ffb020; font-family: Impact, sans-serif; }
+.cr-sub { font-size: 13px; opacity: 0.8; margin-bottom: 8px; }
+.cr-cat { font-family: Impact, sans-serif; color: #d9a8ff; font-size: 16px; margin: 12px 0 6px; letter-spacing: 1px; }
+.cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.cr-it { background: rgba(0,0,0,0.35); border: 2px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 12px 10px; cursor: pointer; font-weight: bold; font-size: 14px; text-align: center; transition: all .12s; }
+.cr-it:hover { border-color: #ffb020; transform: translateY(-2px); }
+.cr-it.sel { border-color: #ffb020; background: rgba(255,176,32,0.2); }
+.cr-cols { display: flex; gap: 8px; flex-wrap: wrap; }
+.cr-col { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 3px solid rgba(255,255,255,0.2); }
+.cr-col.sel { border-color: #fff; transform: scale(1.12); }
+.cr-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.cr-foot span { flex: 1; opacity: 0.8; font-size: 13px; }
+.cr-foot .btn { font-size: 15px; padding: 6px 14px; }
+#cr-bar { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(20,4,42,0.75); border: 1px solid rgba(255,176,32,0.5); padding: 5px 14px; font: 13px Arial, sans-serif; text-shadow: none; white-space: nowrap; }
+#cr-bar:empty { display: none; }
+#cr-bar b { color: #ffb020; font-size: 15px; margin-right: 6px; }

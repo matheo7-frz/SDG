@@ -147,7 +147,14 @@
       else { tgt.x = (tgt.i + 0.5) * T; tgt.z = tgt.j * T; tgt.rotY = 0; }
       tgt.y = k * H + yOff;
     } else {
-      const reach = type === 'roof' ? 0 : (pitch < -0.85 ? 0.2 : 2.3);
+      // portée selon la visée : on construit là où l'on regarde (sol des pieds -> case devant)
+      let reach;
+      if (type === 'roof') reach = 0;
+      else if (type === 'ramp') reach = pitch < -1.0 ? 0.6 : 2.3;
+      else {
+        const eye = 1.6, d = pitch < -0.05 ? eye / Math.tan(-pitch) : 99;
+        reach = U.clamp(d - 0.4, 0.2, 2.6);
+      }
       const px = p.x + fx * reach, pz = p.z + fz * reach;
       tgt.i = Math.floor(px / T); tgt.j = Math.floor(pz / T);
       let k;

@@ -102,6 +102,49 @@
     setTimeout(() => d.remove(), invite ? 9600 : 4100);
   };
 
+  // ---------- notification en haut (demande d'ami, invitation, quelqu'un veut te rejoindre) ----------
+  const popQ = [];
+  let popCur = null;
+  MN.netPop = function (o) { popQ.push(o); if (!popCur) nextPop(); };
+  function nextPop() {
+    popCur = popQ.shift() || null;
+    let el = document.getElementById('soc-pop');
+    if (!popCur) { if (el) el.classList.remove('show'); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'soc-pop'; document.body.appendChild(el); }
+    const o = popCur;
+    const txt = o.kind === 'friend' ? 'veut être ton ami' : o.kind === 'invite' ? 't\'invite dans son groupe' : 'veut rejoindre ton groupe';
+    const icon = o.kind === 'friend' ? '👥' : o.kind === 'invite' ? '🎮' : '➕';
+    const ingame = G.Game.state !== 'menu';
+    el.innerHTML = `<div class="sp-in">${avatar(o.avatar, 46)}<div class="sp-t"><div class="sp-k">${icon} ${o.kind === 'friend' ? 'DEMANDE D\'AMI' : o.kind === 'invite' ? 'INVITATION' : 'DEMANDE POUR REJOINDRE'}</div><div><b>${esc(o.pseudo)}</b> ${txt}</div></div>
+      <button class="btn sp-ok">Accepter${ingame ? ' <small>[Entrée]</small>' : ''}</button><button class="btn red sp-no">Refuser${ingame ? ' <small>[Retour]</small>' : ''}</button></div><div class="sp-timer"><i></i></div>`;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    el.querySelector('.sp-ok').onclick = () => answer(true);
+    el.querySelector('.sp-no').onclick = () => answer(false);
+    clearTimeout(nextPop.t); nextPop.t = setTimeout(() => answer(null), 12000);
+  }
+  async function answer(yes) {
+    const o = popCur; if (!o) return;
+    clearTimeout(nextPop.t);
+    if (yes === true) {
+      if (o.kind === 'invite') { N.acceptInvite(o.leader); G.Audio.play('ui_play'); }
+      else if (o.kind === 'join') { N.inviteFriend(o.from); }
+      else if (o.kind === 'friend') { const f = N.friends.find((x) => x.status === 'pending' && x.dir === 'in' && x.profile.discord_id === o.from); if (f) N.acceptFriend(f.fid).catch(() => {}); G.Audio.play('ui_play'); }
+    } else if (yes === false) {
+      if (o.kind === 'invite') N.declineInvite(o.leader);
+      else if (o.kind === 'friend') { const f = N.friends.find((x) => x.status === 'pending' && x.dir === 'in' && x.profile.discord_id === o.from); if (f) N.removeFriend(f.fid).catch(() => {}); }
+      G.Audio.play('ui_back');
+    }
+    const el = document.getElementById('soc-pop'); if (el) el.classList.remove('show');
+    popCur = null;
+    setTimeout(nextPop, 400);
+  }
+  // en partie : Entrée = accepter, Retour = refuser
+  document.addEventListener('keydown', (e) => {
+    if (!popCur || G.Game.state === 'menu' || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); answer(true); }
+    else if (e.code === 'Backspace') { e.preventDefault(); answer(false); }
+  });
+
   // ---------- rendu ----------
   MN.refreshSocial = function () {
     const badge = document.getElementById('soc-badge');
@@ -145,16 +188,24 @@
     h += `<div class="soc-add"><input id="soc-addin" maxlength="16" placeholder="Pseudo SDG de ton ami" spellcheck="false"><button class="btn" id="soc-addbtn">Ajouter</button></div><div class="sub" id="soc-addmsg"></div>`;
     const inc = N.friends.filter((f) => f.status === 'pending' && f.dir === 'in');
     const out = N.friends.filter((f) => f.status === 'pending' && f.dir === 'out');
-    const acc = N.friends.filter((f) => f.status === 'accepted').sort((a, b) => (N.online[b.profile.discord_id] ? 1 : 0) - (N.online[a.profile.discord_id] ? 1 : 0));
-    if (inc.length) h += '<div class="soc-h">DEMANDES REÇUES</div>' + inc.map((f) => `<div class="soc-f">${avatar(f.profile.avatar_url, 34)}<div class="soc-fi"><b>${esc(f.profile.pseudo)}</b><span>niveau ${f.profile.level}</span></div><button class="btn" data-ok="${f.fid}">Accepter</button><button class="btn red" data-rm="${f.fid}">Refuser</button></div>`).join('');
-    h += `<div class="soc-h">AMIS (${acc.length})</div>`;
-    if (!acc.length) h += '<div class="sub">Pas encore d\'amis : ajoute-les avec leur pseudo SDG.</div>';
-    h += acc.map((f) => {
-      const id = f.profile.discord_id, s = st(id), on = !!N.online[id];
+    const acc = N.friends.filter((f) => f.status === 'accepted');
+    const on = acc.filter((f) => N.online[f.profile.discord_id]), off = acc.filter((f) => !N.online[f.profile.discord_id]);
+    MN.socOpen = MN.socOpen || { req: true, on: true, off: true, blk: false, out: true };
+    const sec = (k, title, n, body) => `<div class="soc-sec"><div class="soc-h soc-tog" data-tog="${k}">${MN.socOpen[k] ? '▾' : '▸'} ${title} <span>${n}</span></div>${MN.socOpen[k] ? body : ''}</div>`;
+    const menu = (f) => { const id = f.profile.discord_id, m = N.muted.has(id); return `<div class="soc-menu hidden" data-menu="${esc(id)}"><button data-mute="${esc(id)}">${m ? '🔊 Enlever la sourdine' : '🔇 Mettre en sourdine'}</button><button data-block="${esc(id)}">⛔ Bloquer</button><button data-rm="${f.fid}">✕ Retirer des amis</button></div>`; };
+    const row = (f, online) => {
+      const id = f.profile.discord_id, s2 = st(id), o = N.online[id];
       const inParty = N.party && N.party.members.some((m) => m.id === id);
-      return `<div class="soc-f ${on ? '' : 'off'}">${avatar(f.profile.avatar_url, 34)}<div class="soc-fi"><b>${esc(f.profile.pseudo)}</b><span>${s[0]} ${s[1]} · niv. ${f.profile.level} · ${f.profile.wins} victoire${f.profile.wins > 1 ? 's' : ''}</span></div>${on && !inParty ? `<button class="btn" data-inv="${esc(id)}">Inviter</button>` : ''}${inParty ? '<span class="sub">dans ton groupe</span>' : ''}<button class="btn red soc-x" data-rm="${f.fid}" title="Retirer">✕</button></div>`;
-    }).join('');
-    if (out.length) h += '<div class="soc-h">DEMANDES ENVOYÉES</div>' + out.map((f) => `<div class="soc-f off">${avatar(f.profile.avatar_url, 34)}<div class="soc-fi"><b>${esc(f.profile.pseudo)}</b><span>en attente</span></div><button class="btn red soc-x" data-rm="${f.fid}" title="Annuler">✕</button></div>`).join('');
+      const canJoin = online && o && o.party && o.party !== (N.party && N.party.leader) && (o.size || 1) < 4;
+      return `<div class="soc-f ${online ? '' : 'off'}"><div class="soc-avw">${avatar(f.profile.avatar_url, 36)}<i class="dot ${online ? (N.statusOf(id).indexOf('partie') >= 0 ? 'busy' : 'on') : ''}"></i></div><div class="soc-fi"><b>${esc(f.profile.pseudo)}${N.muted.has(id) ? ' 🔇' : ''}</b><span>${online ? s2[1] : 'Hors ligne'} · niv. ${f.profile.level}${o && o.party ? ' · groupe ' + (o.size || 1) + '/4' : ''}</span></div>`
+        + (online && !inParty ? `<button class="btn" data-inv="${esc(id)}">Inviter</button>` : '') + (canJoin ? `<button class="btn" data-join="${esc(id)}">Rejoindre</button>` : '') + (inParty ? '<span class="sub">dans ton groupe</span>' : '')
+        + `<button class="btn soc-x" data-more="${esc(id)}" title="Plus">⋯</button>${menu(f)}</div>`;
+    };
+    h += sec('req', 'DEMANDES REÇUES', inc.length, inc.length ? inc.map((f) => `<div class="soc-f">${avatar(f.profile.avatar_url, 36)}<div class="soc-fi"><b>${esc(f.profile.pseudo)}</b><span>niveau ${f.profile.level}</span></div><button class="btn" data-ok="${f.fid}">Accepter</button><button class="btn red" data-rm="${f.fid}">Refuser</button><button class="btn soc-x" data-block="${esc(f.profile.discord_id)}" title="Bloquer">⛔</button></div>`).join('') : '<div class="sub soc-empty">Aucune demande.</div>');
+    h += sec('on', 'EN LIGNE', on.length, on.length ? on.map((f) => row(f, true)).join('') : '<div class="sub soc-empty">Aucun ami en ligne.</div>');
+    h += sec('off', 'HORS LIGNE', off.length, off.length ? off.map((f) => row(f, false)).join('') : '<div class="sub soc-empty">' + (acc.length ? 'Tout le monde est en ligne !' : 'Pas encore d\'amis : ajoute-les avec leur pseudo SDG.') + '</div>');
+    if (out.length) h += sec('out', 'DEMANDES ENVOYÉES', out.length, out.map((f) => `<div class="soc-f off">${avatar(f.profile.avatar_url, 36)}<div class="soc-fi"><b>${esc(f.profile.pseudo)}</b><span>en attente</span></div><button class="btn red soc-x" data-rm="${f.fid}" title="Annuler">✕</button></div>`).join(''));
+    h += sec('blk', 'BLOQUÉS', N.blocked.length, N.blocked.length ? N.blocked.map((b) => `<div class="soc-f off">${avatar(b.avatar_url, 36)}<div class="soc-fi"><b>${esc(b.pseudo)}</b><span>bloqué</span></div><button class="btn" data-unblock="${esc(b.discord_id)}">Débloquer</button></div>`).join('') : '<div class="sub soc-empty">Personne.</div>');
     const nOn = Object.keys(N.online).length;
     h += `<div class="sub" style="margin-top:14px">${nOn} joueur${nOn > 1 ? 's' : ''} SDG en ligne en ce moment.</div>`;
     el.innerHTML = h;
@@ -169,6 +220,12 @@
     el.querySelectorAll('[data-inv]').forEach((b) => b.onclick = () => { N.inviteFriend(b.dataset.inv); G.Audio.play('ui_click'); });
     el.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => { N.acceptInvite(b.dataset.acc); G.Audio.play('ui_play'); MN.showTab('salon'); });
     el.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => N.declineInvite(b.dataset.dec));
+    el.querySelectorAll('[data-tog]').forEach((b) => b.onclick = () => { MN.socOpen[b.dataset.tog] = !MN.socOpen[b.dataset.tog]; MN.renderSocial(); });
+    el.querySelectorAll('[data-more]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const m = el.querySelector(`[data-menu="${b.dataset.more}"]`); el.querySelectorAll('.soc-menu').forEach((x) => { if (x !== m) x.classList.add('hidden'); }); if (m) m.classList.toggle('hidden'); });
+    el.querySelectorAll('[data-mute]').forEach((b) => b.onclick = () => { N.toggleMute(b.dataset.mute); MN.netToast(N.muted.has(b.dataset.mute) ? 'En sourdine : tu ne reçois plus ses notifications' : 'Sourdine enlevée'); });
+    el.querySelectorAll('[data-block]').forEach((b) => b.onclick = async () => { if (!confirm('Bloquer ce joueur ? Il sera retiré de tes amis et ne pourra plus t\'envoyer de demande.')) return; try { await N.block(b.dataset.block); MN.netToast('Joueur bloqué'); } catch (e) { msg(e.message); } });
+    el.querySelectorAll('[data-unblock]').forEach((b) => b.onclick = async () => { try { await N.unblock(b.dataset.unblock); MN.netToast('Joueur débloqué'); } catch (e) { msg(e.message); } });
+    el.querySelectorAll('[data-join]').forEach((b) => b.onclick = () => { N.requestJoin(b.dataset.join); G.Audio.play('ui_click'); });
   };
 
   // statistiques envoyées après chaque partie

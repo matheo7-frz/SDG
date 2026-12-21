@@ -12,8 +12,9 @@
   const U = G.U;
   const N = G.Net = {
     cfg: CFG, profile: null, friends: [], online: {}, party: null, invites: [],
-    remotes: new Map(), match: null, status: 'menu', queue: null, lastError: '',
+    remotes: new Map(), match: null, status: 'menu', queue: null, lastError: '', blocked: [], muted: new Set(),
   };
+  try { (JSON.parse(localStorage.getItem('sdg_muted') || '[]') || []).forEach((id) => N.muted.add(id)); } catch (e) {}
   const params = new URLSearchParams(location.search);
   // mode test local : deux onglets du même navigateur se parlent sans serveur (?net=local&id=111111&pseudo=Test)
   N.local = params.get('net') === 'local';
@@ -45,13 +46,20 @@
     if (!N.token()) { N.emit(); return; }
     try {
       const r = await N.api('me');
-      N.profile = r.profile; N.friends = r.friends || [];
+      N.profile = r.profile; N.friends = r.friends || []; N.blocked = r.blocked || [];
       N.connect();
       N.pushStats();
     } catch (e) { N.lastError = e.message; console.warn('SDG en ligne :', e.message); }
     N.emit();
   };
-  N.refreshFriends = async function () { try { const r = await N.api('friends'); N.friends = r.friends || []; N.emit(); } catch (e) {} };
+  N.refreshFriends = async function () { try { const r = await N.api('friends'); N.friends = r.friends || []; N.blocked = r.blocked || []; N.emit(); } catch (e) {} };
+  // bloquer (serveur : plus de demandes possibles) et sourdine (sur ce PC : plus de notifications de cette personne)
+  N.isBlocked = (id) => N.blocked.some((b) => b.discord_id === id);
+  N.isIgnored = (id) => N.isBlocked(id) || N.muted.has(id);
+  N.block = async function (id) { await N.api('block', { id }); N.invites = N.invites.filter((i) => i.leader !== id); await N.refreshFriends(); };
+  N.unblock = async function (id) { await N.api('unblock', { id }); await N.refreshFriends(); };
+  N.toggleMute = function (id) { if (N.muted.has(id)) N.muted.delete(id); else N.muted.add(id); try { localStorage.setItem('sdg_muted', JSON.stringify([...N.muted])); } catch (e) {} N.emit(); };
+  N.requestJoin = function (id) { N.sendTo(id, { type: 'joinreq' }); N.notify('Demande envoyée pour rejoindre son groupe'); };
   N.pushStats = function () {
     if (!N.profile) return;
     const d = G.Store.data;
@@ -102,7 +110,7 @@
   // message direct à un joueur (sa boîte de réception)
   N.sendTo = function (id, payload) {
     if (!N.profile) return;
-    payload.from = N.me(); payload.pseudo = N.profile.pseudo;
+    payload.from = N.me(); payload.pseudo = N.profile.pseudo; payload.avatar = N.profile.avatar_url;
     const ch = channel('sdg-u-' + id);
     ch.subscribe((s) => { if (s === 'SUBSCRIBED') { ch.send({ type: 'broadcast', event: 'm', payload }); setTimeout(() => N.removeChannel(ch), 2000); } });
   };
@@ -110,15 +118,25 @@
 
   N.onInbox = function (p) {
     if (!p || p.from === N.me()) return;
-    if (p.type === 'friend') { N.refreshFriends(); N.notify('👥 ' + (p.accepted ? p.pseudo + ' a accepté ta demande d\'ami' : 'Demande d\'ami de ' + p.pseudo)); }
-    else if (p.type === 'invite') {
+    if (N.isIgnored(p.from) && p.type !== 'kick') return; // bloqué ou en sourdine
+    if (p.type === 'friend') {
+      N.refreshFriends();
+      if (p.accepted) N.notify('👥 ' + p.pseudo + ' a accepté ta demande d\'ami');
+      else N.pop({ kind: 'friend', from: p.from, pseudo: p.pseudo, avatar: p.avatar });
+    } else if (p.type === 'invite') {
       if (N.party && N.party.leader === p.leader) return;
       N.invites = N.invites.filter((i) => i.leader !== p.leader);
       N.invites.push({ leader: p.leader, pseudo: p.pseudo, t: Date.now() });
-      N.notify('🎮 ' + p.pseudo + ' t\'invite dans son groupe', true);
-      G.Audio.play('card');
+      N.pop({ kind: 'invite', from: p.from, pseudo: p.pseudo, avatar: p.avatar, leader: p.leader });
       N.emit();
+    } else if (p.type === 'joinreq') {
+      N.pop({ kind: 'join', from: p.from, pseudo: p.pseudo, avatar: p.avatar });
     } else if (p.type === 'kick' && N.party && N.party.leader === p.from) { N.leaveParty(); N.notify('Tu as été retiré du groupe'); }
+  };
+  // grosse notification en haut de l'écran (menu ET en partie)
+  N.pop = function (o) {
+    if (!G.Audio.playCustom('friend_request')) G.Audio.play('card');
+    if (G.Menu && G.Menu.netPop) G.Menu.netPop(o);
   };
   N.notify = function (txt, invite) {
     if (G.HUD && G.Game && G.Game.state !== 'menu') G.HUD.notify(txt, 3);

@@ -164,6 +164,7 @@
     if (h < -0.2) return 'water';
     if (h < 2.2 && T.coastDist(x, z) < 60) return 'sand';
     if (h > T.snowLine(x, z)) return 'snow';
+    { const b = T.biome(x, z); if (b.s > 0.5) return 'snow'; if (b.d > 0.5) return 'sand'; }
     if (T.slope(x, z) > 1.0) return 'stone';
     return 'grass';
   };
@@ -172,6 +173,13 @@
     return coastR(Math.atan2(z, x)) - r;
   };
   T.snowLine = (x, z) => 70 + 10 * noise.noise2D(x / 50, z / 50);
+  // ZONES DE L'ÎLE : désert au sud-ouest, montagne enneigée au nord-est, campagne verte ailleurs
+  T.BIOMES = { desert: { x: -330, z: 250, r: 250 }, snow: { x: 270, z: -250, r: 235 } };
+  T.biome = function (x, z) {
+    const B = T.BIOMES, wob = noise.noise2D(x / 90 + 11, z / 90 - 4) * 45 + noise2.noise2D(x / 30, z / 30) * 10;
+    const dd = Math.hypot(x - B.desert.x, z - B.desert.z) + wob, ds = Math.hypot(x - B.snow.x, z - B.snow.z) + wob;
+    return { d: U.smoothstep(B.desert.r, B.desert.r - 70, dd), s: U.smoothstep(B.snow.r, B.snow.r - 70, ds) };
+  };
 
   // Densité de forêt (0..1), utilisée pour les arbres et la couleur du sol
   T.forest = function (x, z) {
@@ -193,6 +201,7 @@
     sand: [226, 205, 150], wetSand: [196, 176, 124], grass: [104, 170, 62], grass2: [86, 152, 52], lush: [72, 140, 48],
     forest: [58, 112, 40], dry: [150, 168, 78], rock: [128, 124, 118], rock2: [104, 100, 96], snow: [240, 245, 250],
     dirt: [140, 112, 76], seabed: [170, 160, 120], deep: [60, 110, 140],
+    dune: [238, 200, 128], dune2: [222, 176, 102], mesa: [196, 126, 78], snowB: [236, 243, 252], snowShade: [205, 220, 242], ice: [176, 214, 238],
   };
   function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 
@@ -231,6 +240,19 @@
           // neige
           const sn = U.smoothstep(T.snowLine(x, z) - 4, T.snowLine(x, z) + 4, h);
           col = mix(col, COL.snow, sn * (1 - rockT * 0.6));
+          // zones : désert (dunes, roche rouge) et neige (blanc bleuté)
+          const bz = T.biome(x, z);
+          if (bz.d > 0.001) {
+            let dc = mix(COL.dune, COL.dune2, U.smoothstep(-0.5, 0.6, n1));
+            dc = mix(dc, COL.mesa, rockT * 0.9 + U.smoothstep(0.55, 0.9, n2) * 0.25);
+            col = mix(col, dc, bz.d);
+          }
+          if (bz.s > 0.001) {
+            let sc = mix(COL.snowB, COL.snowShade, U.smoothstep(0.1, 0.8, n2) * 0.6);
+            sc = mix(sc, COL.rock2, rockT * 0.55);
+            if (h < 1.0) sc = mix(sc, COL.ice, U.smoothstep(1.0, 0.2, h));
+            col = mix(col, sc, bz.s);
+          }
         }
         const k = (py * S + px) * 4;
         d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255;

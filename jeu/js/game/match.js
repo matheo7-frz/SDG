@@ -84,7 +84,8 @@
     pl.heldKey = null;
     pl.reset();
     // bots
-    M.playground = S.mode === 'playground';
+    M.creative = S.mode === 'creative' && !M.multi;
+    M.playground = S.mode === 'playground' || M.creative;
     M.rumble = S.mode === 'rumble';
     M.ranked = !!S.ranked && !M.playground && !M.rumble;
     M.zeroBuild = !!S.zeroBuild && !M.playground;
@@ -142,6 +143,13 @@
       G.Loot.spawnItem(I.make(U.pick(['ar', 'pump', 'smg', 'sniper', 'pistol', 'rocket', 'tactical', 'burst', 'minigun']), U.randInt(1, 4)), x, G.Phys.supportAt(x, z, 50, 0.2, 0), z);
     }
     M.warmupT = M.playground ? 6 : 30;
+    // mode créatif : directement sur l'île, sans bus ni tempête
+    if (M.creative && G.Creative) {
+      Game.state = 'playing'; M.warmupT = 0;
+      pl.inLobby = false; pl.state = 'ground'; pl.invulnerable = true;
+      const cx = -40, cz = 150; pl.pos.set(cx, G.Terrain.height(cx, cz) + 0.6, cz); pl.vel.set(0, 0, 0);
+      G.Creative.enter();
+    }
     M.respawnT = 0;
     G.HUD.show(true);
     G.HUD.resetMatch();
@@ -452,6 +460,7 @@
   };
   M.leave = function () {
     if (G.Net && G.Net.match) G.Net.matchEnd();
+    if (G.Creative) G.Creative.leave();
     Game.state = 'menu';
     G.Weather.reset(false); G.Weather.update(0.016, G.camera.position, 0);
     G.Events.reset(false);
@@ -606,6 +615,7 @@
       pl.update(dt);
       for (const b of M.bots) b.update(dt);
       if (G.Net && G.Net.match) G.Net.update(dt);
+      if (M.creative && G.Creative) G.Creative.update(dt);
       G.NPC.update(dt);
       // séparation joueur / bots proches
       for (const b of M.bots) {

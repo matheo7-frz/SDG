@@ -46,6 +46,13 @@
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          // style cartoon SDG : couleurs plus vives, contraste doux, ombres légèrement bleutées, lumières chaudes
+          vec3 g = gl_FragColor.rgb;
+          float lum = dot(g, vec3(0.299, 0.587, 0.114));
+          g = mix(vec3(lum), g, 1.22);
+          g = (g - 0.5) * 1.06 + 0.5;
+          g += vec3(0.018, 0.008, -0.012) * smoothstep(0.45, 1.0, lum) + vec3(-0.012, 0.0, 0.022) * (1.0 - smoothstep(0.0, 0.4, lum));
+          gl_FragColor.rgb = clamp(g, 0.0, 1.0);
         }`,
       depthTest: false, depthWrite: false, toneMapped: true,
     });

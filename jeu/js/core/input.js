@@ -67,6 +67,7 @@
     ['horn', 'Klaxon (véhicule)', 'Véhicules', 'KeyH', ''],
     ['radio', 'Radio (véhicule)', 'Véhicules', 'KeyR', ''],
     ['freecam', 'Caméra libre', 'Interface', 'KeyP', ''],
+    ['creative', 'Catalogue (mode créatif)', 'Interface', 'KeyN', ''],
   ];
   I.defaultBinds = () => { const b = {}; for (const a of I.ACTIONS) b[a[0]] = [a[3], a[4]]; return b; };
   I.binds = I.defaultBinds();

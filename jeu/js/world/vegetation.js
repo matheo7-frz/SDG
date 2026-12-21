@@ -105,6 +105,28 @@
       });
       TREE_TYPES.snowpine = { geo: merge(parts), h: 8.2, trunkR: 0.35, canopy: [2.2, 2.0, 8.2], hp: 250, yield: 40 };
     }
+    // CACTUS (désert)
+    {
+      const parts = [];
+      const green = 0x3f8f3c, dark = 0x2f7030;
+      const tr = new THREE.CylinderGeometry(0.34, 0.4, 4.2, 9); tr.translate(0, 2.1, 0); parts.push(colored(tr, green, 0.08));
+      const top = new THREE.SphereGeometry(0.34, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2); top.translate(0, 4.2, 0); parts.push(colored(top, green, 0.08));
+      for (const s of [-1, 1]) {
+        const h = s > 0 ? 1.7 : 2.4;
+        const a1 = new THREE.CylinderGeometry(0.2, 0.22, 0.9, 8); a1.rotateZ(Math.PI / 2); a1.translate(s * 0.65, h, 0); parts.push(colored(a1, dark, 0.08));
+        const a2 = new THREE.CylinderGeometry(0.2, 0.22, 1.3, 8); a2.translate(s * 1.05, h + 0.55, 0); parts.push(colored(a2, green, 0.08));
+        const a3 = new THREE.SphereGeometry(0.2, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2); a3.translate(s * 1.05, h + 1.2, 0); parts.push(colored(a3, green, 0.08));
+      }
+      const fl = new THREE.SphereGeometry(0.16, 6, 4); fl.translate(0, 4.5, 0); parts.push(colored(fl, 0xff5a8a, 0.05));
+      TREE_TYPES.cactus = { geo: merge(parts), h: 4.6, trunkR: 0.42, canopy: [1.2, 1.6, 2.6], hp: 150, yield: 20 };
+    }
+    // BUISSON SEC (désert)
+    {
+      const parts = [];
+      for (let i = 0; i < 7; i++) { const b = new THREE.CylinderGeometry(0.03, 0.06, 1.1, 4); b.rotateZ((i - 3) * 0.32); b.rotateY(i * 0.9); b.translate(0, 0.45, 0); parts.push(colored(b, 0x9a7a4a, 0.1)); }
+      const tuft = new THREE.IcosahedronGeometry(0.55, 0); tuft.scale(1, 0.55, 1); tuft.translate(0, 0.35, 0); parts.push(colored(tuft, 0xb8a060, 0.15));
+      TREE_TYPES.drybush = { geo: merge(parts), h: 1, trunkR: 0, canopy: [0.6, 0.5, 0.4], hp: 30, yield: 4, bush: true };
+    }
     // CHÊNE (feuillu rond)
     const leafy = (name, leafCol, trunkCol, seed) => {
       const parts = [];
@@ -258,19 +280,24 @@
       if (sl > 1.1) { if (rng() < 0.02) V.add('rock' + Math.floor(rng() * 3), x, z, 1 + rng() * 2.5, rng); continue; }
       let p = f * 0.75 + 0.018;
       // plage : palmiers clairsemés
-      const beach = h < 3.2 && cd < 70;
+      const bz = T.biome(x, z);
+      const desert = bz.d > 0.55, snowy = bz.s > 0.55;
+      const beach = h < 3.2 && cd < 70 && !snowy;
       if (beach) p = 0.06;
+      if (desert) p = 0.035;
+      if (snowy) p = Math.max(p, 0.12);
       if (rng() > p) {
         // rochers et buissons isolés
         const r2 = rng();
         if (r2 < 0.012 + (h > 50 ? 0.03 : 0)) { if (!nearRoad(x, z, 3) && !inBlocked(x, z) && !inPOI(x, z, 0.8)) V.add('rock' + Math.floor(rng() * 3), x, z, 0.8 + rng() * 2.2, rng); }
-        else if (r2 < 0.05 + f * 0.1) { if (!nearRoad(x, z, 2) && !inBlocked(x, z) && !inPOI(x, z, 0.6) && h < T.snowLine(x, z) - 5) V.add(rng() < 0.2 ? 'flowerbush' : 'bush', x, z, 0.8 + rng() * 0.6, rng); }
+        else if (r2 < 0.05 + f * 0.1 + (desert ? 0.05 : 0)) { if (!nearRoad(x, z, 2) && !inBlocked(x, z) && !inPOI(x, z, 0.6) && h < T.snowLine(x, z) - 5 && !snowy) V.add(desert ? 'drybush' : rng() < 0.2 ? 'flowerbush' : 'bush', x, z, 0.8 + rng() * 0.6, rng); }
         continue;
       }
       if (nearRoad(x, z, 4) || inBlocked(x, z) || inPOI(x, z, 1.0)) continue;
       let type;
-      if (beach) type = 'palm';
-      else if (h > T.snowLine(x, z) - 12) type = 'snowpine';
+      if (desert) type = beach && rng() < 0.4 ? 'palm' : 'cactus';
+      else if (snowy || h > T.snowLine(x, z) - 12) type = 'snowpine';
+      else if (beach) type = 'palm';
       else {
         const n = T.noise2.noise2D(x / 150 + 7, z / 150 - 3);
         const autumn = U.dist2(x, z, -150, -150) < 110 || U.dist2(x, z, 200, 380) < 70;
