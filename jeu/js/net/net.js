@@ -263,7 +263,7 @@
       a.sprint = U.damp(a.sprint || 0, hs > 6.5 ? 1 : 0, 8, dt);
       a.aim = U.damp(a.aim || 0, n.ai ? 1 : 0, 14, dt);
       if (hs > 0.3) a.moveAng = U.angleDiff(Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw)), Math.atan2(-n.v[0], -n.v[2])) * -1;
-      a.mode = n.am || 'ground';
+      a.mode = n.am || 'ground'; a.climb = n.cl ? 1 : 0;
       if (n.st === 'glide' && !this.glider) this.setGlider(true);
       if (n.st !== 'glide' && this.glider) this.setGlider(false);
       // arme en main
@@ -329,7 +329,7 @@
         t: 's', p: [r2(pl.pos.x), r2(pl.pos.y), r2(pl.pos.z)], v: [r2(pl.vel.x), r2(pl.vel.y), r2(pl.vel.z)],
         y: r2(pl.yaw), pi: r2(pl.pitch || pl.camPitch || 0), st: pl.state, c: pl.crouching ? 1 : 0, gr: pl.grounded ? 1 : 0,
         am: pl.char.anim.mode, ai: pl.control.aim ? 1 : 0, w: cw ? cw.id : '', r: cw ? cw.rarity : 0, b: pl.buildMode ? 1 : 0,
-        h: Math.round(pl.health), s: Math.round(pl.shield), e: pl.emoteId || '',
+        h: Math.round(pl.health), s: Math.round(pl.shield), e: pl.emoteId || '', cl: pl.climbing ? 1 : 0,
       };
       const key = JSON.stringify([st.p, st.y, st.st, st.c, st.w, st.b, st.h, st.s, st.e, st.ai]);
       if (key !== M.lastSent || M.idle > 1) { N.mSend(st); M.lastSent = key; M.idle = 0; } else M.idle = (M.idle || 0) + 0.1;

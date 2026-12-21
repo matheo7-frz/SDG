@@ -4,5 +4,5 @@ using System.Reflection;
 [assembly: AssemblyCompany("math_0235")]
 [assembly: AssemblyDescription("SDG Launcher - fait par math_0235")]
 [assembly: AssemblyCopyright("math_0235")]
-[assembly: AssemblyVersion("1.1.2.0")]
-[assembly: AssemblyFileVersion("1.1.2.0")]
+[assembly: AssemblyVersion("1.1.3.0")]
+[assembly: AssemblyFileVersion("1.1.3.0")]

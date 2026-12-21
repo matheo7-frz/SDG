@@ -18,7 +18,7 @@ namespace SDGLauncher
     static class Program
     {
         public const string AppName = "SDG Launcher";
-        public const string Version = "1.1.2";
+        public const string Version = "1.1.3";
         public static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SDG Launcher");
         public static readonly string InstalledExe = Path.Combine(InstallDir, "SDG Launcher.exe");
         public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SDGLauncher";

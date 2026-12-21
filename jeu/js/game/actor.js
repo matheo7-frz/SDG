@@ -684,6 +684,11 @@
         P.moveCharacter(this, dt);
         // escalade : on pousse vers un rebord en sautant
         if (this.blocked && (c.mz > 0.5 || jumped) && (jumped || !this.grounded) && !this.downed && !this.crouching && this.state === 'ground') this.tryMantle();
+        // ESCALADE : contre un mur, maintenir Avancer + Saut pour grimper (4 s d'endurance)
+        if (this.grounded) this.climbStam = 4;
+        const canClimb = this.isPlayer && c.climbHold && this.blocked && this.state === 'ground' && !this.downed && !this.swimming && !this.mantle && (this.climbStam == null ? 4 : this.climbStam) > 0;
+        if (canClimb) { this.climbStam = (this.climbStam == null ? 4 : this.climbStam) - dt; v.y = Math.max(v.y, 3.4); this.climbing = true; this.noFallT = Math.max(this.noFallT || 0, 0.6); }
+        else this.climbing = false;
         if (this.grounded && !wasG) this.onLand();
         if (!this.grounded) this.airT += dt; else this.airT = 0;
         this.char.anim.mode = this.downed ? 'down' : this.slideT > 0 && this.grounded ? 'slide' : 'ground';
@@ -694,7 +699,7 @@
       // animation
       const hs = Math.hypot(v.x, v.z);
       const a = this.char.anim;
-      a.speed = hs; a.grounded = this.grounded; a.vy = v.y;
+      a.speed = hs; a.grounded = this.grounded; a.vy = v.y; a.climb = this.climbing ? 1 : 0;
       a.crouch = U.damp(a.crouch, this.crouching ? 1 : 0, 12, dt);
       a.aim = U.damp(a.aim, c.aim ? 1 : 0, 14, dt);
       a.pitch = this.pitch;

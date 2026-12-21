@@ -240,11 +240,19 @@ namespace SDGLauncher
                 var online = new Version(v["exe_version"] as string);
                 if (online <= new Version(Program.Version)) return;
                 updateAsked = true;
-                // mise à jour automatique, sans question : on prévient juste l'interface
-                Post("{\"type\":\"selfupdate\",\"version\":\"" + online + "\"}");
-                byte[] b = await http.GetByteArrayAsync(Raw + "telecharger/SDG-Launcher-Setup.exe?v=" + online);
+                // pas plus d'un essai toutes les 15 minutes pour la même version (évite toute boucle)
+                string mark = Path.Combine(Program.InstallDir, "maj-launcher.txt");
+                try { var old = File.Exists(mark) ? File.ReadAllText(mark).Split('|') : null; if (old != null && old.Length == 2 && old[0] == online.ToString() && (DateTime.UtcNow - new DateTime(long.Parse(old[1]), DateTimeKind.Utc)).TotalMinutes < 15) return; } catch { }
+                File.WriteAllText(mark, online + "|" + DateTime.UtcNow.Ticks);
+                byte[] b = await http.GetByteArrayAsync(Raw + "telecharger/SDG-Launcher-Setup.exe?v=" + online + "&t=" + DateTime.UtcNow.Ticks);
                 string tmp = Path.Combine(Path.GetTempPath(), "SDG-Launcher-Setup.exe");
                 File.WriteAllBytes(tmp, b);
+                // on vérifie que le fichier reçu est bien la nouvelle version (GitHub peut renvoyer l'ancienne quelques minutes)
+                var got = System.Reflection.AssemblyName.GetAssemblyName(tmp).Version;
+                if (new Version(got.Major, got.Minor, Math.Max(0, got.Build)) < online) return;
+                // mise à jour automatique, sans question : on prévient juste l'interface
+                Post("{\"type\":\"selfupdate\",\"version\":\"" + online + "\"}");
+                await Task.Delay(800);
                 Process.Start(new ProcessStartInfo(tmp, "--maj") { UseShellExecute = true });
                 Application.Exit();
             }

@@ -54,6 +54,7 @@
       c.crouch = this.crouchToggle || In.down('crouchHold');
       if (c.sprint && this.crouchToggle && !(this.slideT > 0) && !In.hit('crouch')) this.crouchToggle = false;
       if (In.hit('jump')) c.jump = true;
+      c.climbHold = In.down('jump') && c.mz > 0.5;
       { const ji = this.cur(); this.jetHold = !!(ji && ji.id === 'jetpack' && In.down('jump') && this.state === 'ground' && !this.swimming); if (this.jetHold && this.grounded) c.jump = true; }
 
       const st = this.state;

@@ -77,6 +77,8 @@
 
   function pickClip(a, R) {
     if (a.emote && R && R.actions[a.emote]) return [a.emote, 1];
+    if (a.climb && R && R.actions.climb) return ['climb', 1];
+    if (a.mode === 'swim' && R && R.actions.swim) return (a.speed || 0) > 0.6 ? ['swim', Math.max(0.7, (a.speed || 0) / 3)] : ['swim_idle', 1];
     const sp = a.speed || 0, ang = a.moveAng || 0;
     if (!a.grounded && Math.abs(a.vy || 0) > 1.5) return ['jump', 1];
     if (sp < 0.4) return ['idle', 1];
@@ -90,7 +92,7 @@
     const a = c.anim, J = c.J;
     // choix de l'animation
     const [want, ts] = pickClip(a, R);
-    const emote = want === a.emote;
+    const emote = want === a.emote || want === 'climb' || want === 'swim' || want === 'swim_idle';
     const act = R.actions[want] || R.actions.idle;
     if (R.cur !== want && act) {
       const prev = R.actions[R.cur];
@@ -98,7 +100,7 @@
       if (prev) prev.crossFadeTo(act, 0.18, false);
       R.cur = want;
     }
-    if (act) act.setEffectiveTimeScale(want === 'idle' || want === 'jump' || emote ? 1 : Math.max(0.6, Math.min(1.7, ts)));
+    if (act) act.setEffectiveTimeScale(want === 'idle' || want === 'jump' || (emote && want !== 'swim') ? 1 : Math.max(0.6, Math.min(1.7, ts)));
     const over = a.reload > 0.05 && (a.speed || 0) < 0.5 ? 'reload' : null;
     if (over && R.over !== over && R.actions[over]) { R.actions[over].reset().setEffectiveWeight(1).fadeIn(0.15).play(); R.over = over; }
     if (!over && R.over) { R.actions[R.over].fadeOut(0.2); R.over = null; }
@@ -160,7 +162,7 @@
     if (!R || !YB.enabled) return;
     const a = c.anim;
     // animations du jeu pour tout ce que le pack ne couvre pas (chute, planeur, nage, glissade, emotes…)
-    const ok = (a.mode === 'ground' && !a.emote && !(a.crouch > 0.3)) || (a.emote && R.actions[a.emote]);
+    const ok = (a.mode === 'ground' && !a.emote && !(a.crouch > 0.3)) || (a.emote && R.actions[a.emote]) || (a.climb && R.actions.climb) || (a.mode === 'swim' && R.actions.swim);
     if (!ok) { R.w = 0; return; }
     try { applyRig(c, R, dt); } catch (e) { console.warn('Animations Mixamo :', e); c.rig = null; }
   };
