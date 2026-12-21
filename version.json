@@ -1,5 +1,5 @@
 {
- "version": "1.10.3",
+ "version": "1.10.4",
  "date": "2026-12-21",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.10.4",
+   "date": "2026-12-21",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.10.3",
    "date": "2026-12-21",
@@ -504,12 +511,12 @@
    34721
   ],
   [
-   "jeu/sons/musique-danse-house/Sommet du chaos [1080p].mp3",
+   "jeu/sons/musique-danse-house/Sommet-du-chaos-1080p.mp3",
    1788485
   ],
   [
    "jeu/sons/sons.json",
-   147
+   145
   ]
  ],
  "launcher_fichiers": [
