@@ -13,7 +13,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* barre latérale */
 #side { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; padding: 18px 12px; background: rgba(14,2,26,0.78); border-right: 1px solid rgba(255,176,32,0.15); backdrop-filter: blur(8px); }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 18px; }
-.brand img { width: 46px; height: 46px; border-radius: 10px; box-shadow: 0 0 18px rgba(176,74,255,0.5); }
+.brand img { width: 46px; height: 46px; border-radius: 10px; box-shadow: 0 0 14px rgba(220,30,30,0.45); }
 .brand b { display: block; font: 900 24px Impact, "Arial Black", sans-serif; letter-spacing: 2px; color: #ffb020; line-height: 1; }
 .brand span { font-size: 11px; letter-spacing: 4px; color: #d9a8ff; }
 .nav { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; font-size: 15px; font-weight: 600; color: #d8c8ea; text-align: left; transition: background .15s, color .15s; }
@@ -47,6 +47,8 @@ h2 { font: 400 34px Impact, "Arial Black", sans-serif; letter-spacing: 1px; colo
 .tag { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; background: rgba(255,255,255,0.1); color: #d9a8ff; margin-bottom: 10px; }
 .tag.on { background: rgba(64,255,128,0.15); color: #7dffad; }
 .tag.off { background: rgba(255,80,90,0.18); color: #ff9aa2; }
+.logo-row { display: flex; align-items: center; gap: 22px; }
+.hero-logo { width: 150px; height: 150px; border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.55), 0 0 0 3px rgba(255,255,255,0.15); }
 .logo { font: 400 140px/0.9 Impact, "Arial Black", sans-serif; letter-spacing: 10px; background: linear-gradient(180deg, #fff3b0, #ffb020 45%, #ff5a1f); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 0 #5a1a8a) drop-shadow(0 14px 24px rgba(0,0,0,0.6)); }
 .sub { font: 400 26px Impact, sans-serif; letter-spacing: 10px; color: #d9a8ff; margin: 6px 0 12px 6px; }
 .pitch { color: #e0d4ee; max-width: 460px; line-height: 1.5; margin-bottom: 26px; }

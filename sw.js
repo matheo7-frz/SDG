@@ -1,6 +1,6 @@
 // SDG Launcher — service worker : launcher et jeu disponibles hors ligne
-const SHELL = 'sdg-shell-v1';
-const SHELL_FILES = ['./', 'index.html', 'launcher/style.css', 'launcher/app.js', 'launcher/fond.jpg', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.png'];
+const SHELL = 'sdg-shell-v2';
+const SHELL_FILES = ['./', 'index.html', 'launcher/style.css', 'launcher/app.js', 'launcher/fond.jpg', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon.png', 'icons/logo.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {

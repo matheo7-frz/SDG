@@ -199,12 +199,12 @@
     root.id = 'menu-root';
     root.innerHTML = `
       <div id="m-title" class="menu-screen hidden">
-        <div class="logo-big"><span class="logo-f">SDG</span><span class="logo-sub">BATTLE ROYALE</span></div>
+        <div class="logo-big"><img class="logo-img" src="img/logo.png" alt=""><span class="logo-f">SDG</span><span class="logo-sub">BATTLE ROYALE</span></div>
         <div class="press fn">Cliquez pour commencer</div>
         <div class="version">SDG · fait par math_0235 · 100 % généré par le code</div>
       </div>
       <div id="m-top" class="hidden">
-        <div class="mlogo fn">SDG<span>BR</span></div>
+        <div class="mlogo fn"><img src="img/logo.png" alt="">SDG<span>BR</span></div>
         <div class="tabs">
           <div class="tab fn" data-tab="salon">Salon</div>
           <div class="tab fn" data-tab="boutique">Boutique</div>

@@ -1,5 +1,5 @@
 {
- "version": "1.6.0",
+ "version": "1.6.1",
  "date": "2026-12-21",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.6.1",
+   "date": "2026-12-21",
+   "notes": [
+    "Nouveau logo officiel de SDG (corbeau et soleil rouge) : launcher, icône du programme, écran titre et écran de chargement."
+   ]
+  },
   {
    "version": "1.6.0",
    "date": "2026-12-21",
@@ -103,15 +110,23 @@
   ],
   [
    "jeu/css/menu.css",
-   23356
+   23556
   ],
   [
    "jeu/css/style.css",
-   2472
+   2749
+  ],
+  [
+   "jeu/img/favicon.png",
+   4271
+  ],
+  [
+   "jeu/img/logo.png",
+   38914
   ],
   [
    "jeu/index.html",
-   3698
+   3787
   ],
   [
    "jeu/js/core/audio.js",
@@ -355,7 +370,7 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   69873
+   69952
   ],
   [
    "jeu/js/ui/social.js",
@@ -393,7 +408,7 @@
  "launcher_fichiers": [
   [
    "index.html",
-   4418
+   4497
   ],
   [
    "manifest.webmanifest",
@@ -409,20 +424,24 @@
   ],
   [
    "launcher/style.css",
-   9598
+   9800
   ],
   [
    "icons/favicon.png",
-   2111
+   4271
   ],
   [
    "icons/icon-192.png",
-   7090
+   21201
   ],
   [
    "icons/icon-512.png",
-   20033
+   116612
+  ],
+  [
+   "icons/logo.png",
+   38914
   ]
  ],
- "exe_version": "1.1.0"
+ "exe_version": "1.1.1"
 }
