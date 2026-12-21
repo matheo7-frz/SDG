@@ -17,7 +17,20 @@ if len(sys.argv) > 1:
     v['historique'].insert(0, {'version': ver, 'date': date, 'notes': notes})
 # liste des sons déposés (un fichier audio par dossier)
 AUDIO = ('.mp3', '.ogg', '.wav', '.m4a', '.webm')
+VIDEO = ('.mp4', '.mov', '.mkv', '.avi', '.m4v', '.flac', '.aac')
 sons = []
+# une vidéo (ou un format pas lu par le jeu) déposée dans un dossier de son : on garde seulement le son, en mp3
+import shutil, subprocess
+if os.path.isdir('jeu/sons') and shutil.which('ffmpeg'):
+    for d in sorted(os.listdir('jeu/sons')):
+        p = os.path.join('jeu/sons', d)
+        if not os.path.isdir(p): continue
+        for f in sorted(os.listdir(p)):
+            if f.lower().endswith(VIDEO):
+                src = os.path.join(p, f)
+                dst = os.path.join(p, os.path.splitext(f)[0] + '.mp3')
+                r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vn', '-ac', '2', '-ar', '44100', '-b:a', '160k', dst])
+                if r.returncode == 0 and os.path.exists(dst): os.remove(src); print('converti en mp3 :', dst)
 if os.path.isdir('jeu/sons'):
     for d in sorted(os.listdir('jeu/sons')):
         p = os.path.join('jeu/sons', d)

@@ -4,7 +4,7 @@ name: Publier la mise à jour SDG
 on:
   push:
     branches: [main]
-    paths: ['jeu/**']
+    paths: ['jeu/**', 'outils/publier.py']
 permissions:
   contents: write
 jobs:
@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Outil audio
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Nouvelle version
         run: python3 outils/publier.py --auto
       - name: Enregistrer
