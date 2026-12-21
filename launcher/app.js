@@ -38,18 +38,34 @@
   const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0bHBpc3R0d2ppeWZ5Z2ZzaXFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjkxMTksImV4cCI6MjExMzM0NTExOX0.75E7LUkyDf1t_QhwUlLbhdq8PO_pVGdL41mFwWG2IOA';
   const redirectUri = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html';
   const acct = { profile: null };
-  function discordLogin(silent) {
-    const st = Math.random().toString(36).slice(2);
-    try { sessionStorage.setItem('sdg_state', st); } catch (e) {}
-    location.href = 'https://discord.com/oauth2/authorize?client_id=' + DISCORD_APP + '&response_type=token&scope=identify&state=' + st + '&redirect_uri=' + encodeURIComponent(redirectUri()) + (silent ? '&prompt=none' : '');
+  // connexion dans une petite fenêtre Discord par-dessus le launcher (le launcher reste ouvert)
+  function discordUrl(silent) {
+    return 'https://discord.com/oauth2/authorize?client_id=' + DISCORD_APP + '&response_type=token&scope=identify&redirect_uri=' + encodeURIComponent(redirectUri()) + (silent ? '&prompt=none' : '');
   }
+  function saveDiscord(token, expiresIn) {
+    localStorage.setItem('sdg_discord', JSON.stringify({ token, exp: Date.now() + (Number(expiresIn) || 604800) * 1000 - 60000 }));
+    toast('Connecté avec Discord !');
+    loadAccount();
+  }
+  function discordLogin(silent) {
+    const w = window.open(discordUrl(silent), 'sdg-discord', 'width=520,height=820');
+    if (!w && !window.chrome?.webview) location.href = discordUrl(silent);
+  }
+  window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.sdgDiscord) saveDiscord(e.data.sdgDiscord.token, e.data.sdgDiscord.expiresIn); });
+  if (window.chrome && window.chrome.webview) window.chrome.webview.addEventListener('message', (e) => { const m = e.data || {}; if (m.type === 'discord' && m.token) saveDiscord(m.token, m.expiresIn); });
   function discordToken() { try { const a = JSON.parse(localStorage.getItem('sdg_discord') || 'null'); if (a && a.exp > Date.now()) return a.token; } catch (e) {} return null; }
   // retour de Discord : #access_token=...
   (function () {
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.get('access_token')) {
-      let ok = true; try { const st = sessionStorage.getItem('sdg_state'); ok = !st || st === h.get('state'); } catch (e) {}
-      if (ok) localStorage.setItem('sdg_discord', JSON.stringify({ token: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) || 604800) * 1000 - 60000 }));
+      // ouvert dans la petite fenêtre : on renvoie le jeton au launcher (ou au jeu) et on se ferme
+      if (window.opener && window.opener !== window) {
+        try { window.opener.postMessage({ sdgDiscord: { token: h.get('access_token'), expiresIn: h.get('expires_in') } }, location.origin); } catch (e) {}
+        document.body.innerHTML = '<p style="padding:40px;font:16px sans-serif;color:#fff">Connecté ! Tu peux fermer cette fenêtre.</p>';
+        setTimeout(() => window.close(), 300);
+        return;
+      }
+      localStorage.setItem('sdg_discord', JSON.stringify({ token: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) || 604800) * 1000 - 60000 }));
       history.replaceState(null, '', location.pathname);
     } else if (h.get('error')) history.replaceState(null, '', location.pathname);
     if (new URLSearchParams(location.search).get('login') === '1') { history.replaceState(null, '', location.pathname); if (!discordToken()) discordLogin(false); }

@@ -28,6 +28,8 @@ namespace SDGLauncher
         readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
         string onlineJson;
+        CoreWebView2Environment env;
+        bool updateAsked;
         bool fullscreen; FormWindowState prevState; FormBorderStyle prevBorder;
 
         public LauncherForm()
@@ -64,7 +66,7 @@ namespace SDGLauncher
             try
             {
                 var opt = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
-                var env = await CoreWebView2Environment.CreateAsync(null, webDir, opt);
+                env = await CoreWebView2Environment.CreateAsync(null, webDir, opt);
                 await web.EnsureCoreWebView2Async(env);
             }
             catch (Exception ex)
@@ -81,7 +83,14 @@ namespace SDGLauncher
             w.Settings.AreBrowserAcceleratorKeysEnabled = false;
             w.SetVirtualHostNameToFolderMapping(Host, appDir, CoreWebView2HostResourceAccessKind.Allow);
             w.WebMessageReceived += OnMessage;
-            w.NewWindowRequested += (s, e) => { e.Handled = true; OpenUrl(e.Uri); };
+            w.NewWindowRequested += (s, e) =>
+            {
+                e.Handled = true;
+                // connexion Discord : petite fenêtre par-dessus le launcher
+                if (e.Uri.StartsWith("https://discord.com/oauth2/") || e.Uri.StartsWith("https://discord.com/api/oauth2/"))
+                    new LoginForm(env, e.Uri, (tok, exp) => Post("{\"type\":\"discord\",\"token\":\"" + tok + "\",\"expiresIn\":\"" + exp + "\"}")).Show(this);
+                else OpenUrl(e.Uri);
+            };
             w.ContainsFullScreenElementChanged += (s, e) => SetFullscreen(w.ContainsFullScreenElement);
             w.DocumentTitleChanged += (s, e) => Text = w.DocumentTitle.Contains("SDG —") ? "SDG" : "SDG Launcher";
             web.KeyDown += (s, e) => { if (e.KeyCode == Keys.F11) SetFullscreen(!fullscreen); };
@@ -133,6 +142,7 @@ namespace SDGLauncher
             }
             catch { }
             Post("{\"type\":\"versions\",\"local\":" + (LocalJson() ?? "null") + ",\"online\":" + (onlineJson ?? "null") + "}");
+            await CheckSelfUpdate();
         }
 
         static bool SafePath(string p) { return !string.IsNullOrEmpty(p) && !p.Contains("..") && !Path.IsPathRooted(p) && !p.Contains(":"); }
@@ -217,6 +227,27 @@ namespace SDGLauncher
                     BeginInvoke((Action)(() => Post("{\"type\":\"progress\",\"done\":" + d + ",\"total\":" + tot + "}")));
                 }
             }
+        }
+
+        // nouvelle version du launcher (.exe) publiée sur GitHub ?
+        async Task CheckSelfUpdate()
+        {
+            if (updateAsked || onlineJson == null) return;
+            try
+            {
+                var v = json.Deserialize<Dictionary<string, object>>(onlineJson);
+                if (!v.ContainsKey("exe_version")) return;
+                var online = new Version(v["exe_version"] as string);
+                if (online <= new Version(Program.Version)) return;
+                updateAsked = true;
+                if (MessageBox.Show(this, "Une nouvelle version de SDG Launcher est disponible (" + online + ").\n\nLa mettre à jour maintenant ? (quelques secondes)", "SDG Launcher", MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return;
+                byte[] b = await http.GetByteArrayAsync(Raw + "telecharger/SDG-Launcher-Setup.exe?v=" + online);
+                string tmp = Path.Combine(Path.GetTempPath(), "SDG-Launcher-Setup.exe");
+                File.WriteAllBytes(tmp, b);
+                Process.Start(new ProcessStartInfo(tmp, "--maj") { UseShellExecute = true });
+                Application.Exit();
+            }
+            catch (Exception ex) { Debug.WriteLine(ex); }
         }
 
         async Task CheckQuiet()

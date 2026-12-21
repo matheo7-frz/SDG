@@ -1,5 +1,5 @@
 {
- "version": "1.5.0",
+ "version": "1.6.0",
  "date": "2026-12-21",
  "cartes": [
   {
@@ -24,6 +24,15 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.6.0",
+   "date": "2026-12-21",
+   "notes": [
+    "Animations Mixamo (pack Basic Shooter) sur les personnages du jeu : marche, course, pas de côté, saut, visée au fusil, recharge.",
+    "Connexion Discord dans une petite fenêtre : le launcher et le jeu restent ouverts.",
+    "SDG Launcher 1.1 : il se met maintenant à jour tout seul."
+   ]
+  },
   {
    "version": "1.5.0",
    "date": "2026-12-21",
@@ -102,7 +111,7 @@
   ],
   [
    "jeu/index.html",
-   3570
+   3698
   ],
   [
    "jeu/js/core/audio.js",
@@ -289,6 +298,10 @@
    15700
   ],
   [
+   "jeu/js/game/ybot.js",
+   9049
+  ],
+  [
    "jeu/js/gfx/ambient.js",
    7038
   ],
@@ -313,6 +326,10 @@
    14665
   ],
   [
+   "jeu/js/lib/sdg-loaders.js",
+   50941
+  ],
+  [
    "jeu/js/lib/supabase.js",
    223499
   ],
@@ -325,8 +342,12 @@
    13364
   ],
   [
+   "jeu/js/models/ybot.js",
+   447702
+  ],
+  [
    "jeu/js/net/net.js",
-   23960
+   25073
   ],
   [
    "jeu/js/ui/hud.js",
@@ -338,7 +359,7 @@
   ],
   [
    "jeu/js/ui/social.js",
-   12982
+   13011
   ],
   [
    "jeu/js/world/arch.js",
@@ -380,7 +401,7 @@
   ],
   [
    "launcher/app.js",
-   19068
+   20232
   ],
   [
    "launcher/fond.jpg",
@@ -402,5 +423,6 @@
    "icons/icon-512.png",
    20033
   ]
- ]
+ ],
+ "exe_version": "1.1.0"
 }

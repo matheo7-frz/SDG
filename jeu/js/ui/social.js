@@ -133,9 +133,9 @@
     const el = document.getElementById('soc-panel'); if (!el) return;
     let h = '<h2 class="fn">AMIS</h2>';
     if (!N.loggedIn()) {
-      h += `<div class="soc-login"><p>Connecte-toi avec ton compte <b>Discord</b> pour ajouter des amis, jouer en groupe et faire des parties en ligne.</p>${N.lastError ? '<p class="sub">' + esc(N.lastError) + '</p>' : ''}<button class="btn big" id="soc-login">SE CONNECTER AVEC DISCORD</button><p class="sub">La connexion se fait dans SDG Launcher, puis tu restes connecté.</p></div>`;
+      h += `<div class="soc-login"><p>Connecte-toi avec ton compte <b>Discord</b> pour ajouter des amis, jouer en groupe et faire des parties en ligne.</p>${N.lastError ? '<p class="sub">' + esc(N.lastError) + '</p>' : ''}<button class="btn big" id="soc-login">SE CONNECTER AVEC DISCORD</button><p class="sub">Une petite fenêtre Discord s'ouvre ; une fois connecté, tu restes connecté (dans le jeu et dans SDG Launcher).</p></div>`;
       el.innerHTML = h;
-      document.getElementById('soc-login').onclick = () => { G.Store.save(); location.href = N.loginUrl(); };
+      document.getElementById('soc-login').onclick = () => { G.Store.save(); N.login(); };
       return;
     }
     const p = N.profile;

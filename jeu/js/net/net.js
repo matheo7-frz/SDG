@@ -58,6 +58,19 @@
     N.api('stats', { level: d.level, wins: d.stats.wins, kills: d.stats.kills, skin: d.equipped.skin }).catch(() => {});
   };
   N.loginUrl = () => '../index.html?login=1';
+  // connexion Discord dans une petite fenêtre, sans quitter le jeu
+  N.login = function () {
+    const redirect = new URL('../index.html', location.href).href;
+    const url = 'https://discord.com/oauth2/authorize?client_id=1584221830154293361&response_type=token&scope=identify&redirect_uri=' + encodeURIComponent(redirect);
+    const w = window.open(url, 'sdg-discord', 'width=520,height=820');
+    if (!w && !(window.chrome && window.chrome.webview)) { G.Store.save(); location.href = N.loginUrl(); }
+  };
+  N.gotToken = function (token, expiresIn) {
+    try { localStorage.setItem('sdg_discord', JSON.stringify({ token, exp: Date.now() + (Number(expiresIn) || 604800) * 1000 - 60000 })); } catch (e) {}
+    N.init();
+  };
+  window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.sdgDiscord) N.gotToken(e.data.sdgDiscord.token, e.data.sdgDiscord.expiresIn); });
+  if (window.chrome && window.chrome.webview) window.chrome.webview.addEventListener('message', (e) => { const m = e.data || {}; if (m.type === 'discord' && m.token) N.gotToken(m.token, m.expiresIn); });
 
   // ---------- temps réel ----------
   function channel(name, opts) {

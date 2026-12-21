@@ -18,7 +18,7 @@ namespace SDGLauncher
     static class Program
     {
         public const string AppName = "SDG Launcher";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         public static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SDG Launcher");
         public static readonly string InstalledExe = Path.Combine(InstallDir, "SDG Launcher.exe");
         public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SDGLauncher";
@@ -44,6 +44,19 @@ namespace SDGLauncher
             bool installed = string.Equals(me, Path.GetFullPath(InstalledExe), StringComparison.OrdinalIgnoreCase);
 
             if (args.Length > 0 && args[0] == "--desinstaller") { Installer.Uninstall(); return; }
+            // mise à jour automatique lancée par l'ancien launcher : installation sans fenêtre
+            if (!installed && args.Length > 0 && args[0] == "--maj")
+            {
+                try
+                {
+                    bool desk = File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "SDG Launcher.lnk"));
+                    System.Threading.Thread.Sleep(1200);
+                    Installer.Install(desk, (p, t) => { });
+                    Process.Start(new ProcessStartInfo(InstalledExe) { WorkingDirectory = InstallDir, UseShellExecute = true });
+                }
+                catch (Exception ex) { MessageBox.Show("Mise à jour impossible : " + ex.Message, "SDG Launcher"); }
+                return;
+            }
             if (!installed) { Application.Run(new InstallForm()); return; }
             Start();
         }
