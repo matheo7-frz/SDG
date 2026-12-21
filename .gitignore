@@ -1,0 +1,5 @@
+# Sons perso (pas publiés : ils se chargent depuis SDG Launcher > Sons perso)
+jeu/sons/
+*.mp3
+.DS_Store
+Thumbs.db

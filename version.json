@@ -1,0 +1,333 @@
+{
+ "version": "1.4.0",
+ "date": "2026-12-21",
+ "cartes": [
+  {
+   "k": "NOUVEAU",
+   "t": "SDG Launcher",
+   "p": "Le jeu se met à jour tout seul depuis GitHub. Plus besoin de tout réinstaller."
+  },
+  {
+   "k": "JOUABILITÉ",
+   "t": "Paramètres complets",
+   "p": "Touches modifiables, construction turbo, édition turbo / simple / facile, sensibilités séparées."
+  },
+  {
+   "k": "SON",
+   "t": "Son refait",
+   "p": "74 nouveaux sons : armes avec échos, explosions, pas selon le sol, impacts, construction."
+  },
+  {
+   "k": "COMBAT",
+   "t": "Séries d'éliminations",
+   "p": "DOUBLE, TRIPLE… jusqu'à SDG IMPARABLE, plus le Fusil à plasma SDG."
+  }
+ ],
+ "historique": [
+  {
+   "version": "1.4.0",
+   "date": "2026-12-21",
+   "notes": [
+    "Arrivée de SDG Launcher : installation, mises à jour automatiques, jeu jouable hors ligne.",
+    "Sons perso : charge tes propres sons (pompe, bouclier, mort, victoire) depuis le launcher.",
+    "Export / import de la progression (Paramètres > Jeu).",
+    "Bouton ⏻ dans le salon pour revenir au launcher."
+   ]
+  },
+  {
+   "version": "1.3.0",
+   "date": "2026-12-21",
+   "notes": [
+    "Son entièrement refait : banque de 74 sons, échos dans le paysage, tirs lointains qui grondent.",
+    "Mixage avec limiteur et réverbe extérieure."
+   ]
+  },
+  {
+   "version": "1.2.0",
+   "date": "2026-12-21",
+   "notes": [
+    "Nouvel écran de paramètres : Jeu, Construction, Sensibilité, Graphismes, Audio, Touches.",
+    "Toutes les touches sont modifiables (clavier, boutons de souris, molette).",
+    "Construction turbo, édition turbo, édition simple, édition facile, valider au relâchement."
+   ]
+  },
+  {
+   "version": "1.1.0",
+   "date": "2026-12-21",
+   "notes": [
+    "Le jeu s'appelle maintenant SDG : nouveau logo, nouvelles couleurs, monnaie SDG-Coins.",
+    "Séries d'éliminations, récompense du jour, Fusil à plasma SDG."
+   ]
+  }
+ ],
+ "fichiers": [
+  [
+   "jeu/css/hud.css",
+   46202
+  ],
+  [
+   "jeu/css/menu.css",
+   20725
+  ],
+  [
+   "jeu/css/style.css",
+   2472
+  ],
+  [
+   "jeu/index.html",
+   3445
+  ],
+  [
+   "jeu/js/core/audio.js",
+   88960
+  ],
+  [
+   "jeu/js/core/input.js",
+   9562
+  ],
+  [
+   "jeu/js/core/physics.js",
+   16788
+  ],
+  [
+   "jeu/js/core/storage.js",
+   4787
+  ],
+  [
+   "jeu/js/core/utils.js",
+   6578
+  ],
+  [
+   "jeu/js/game/actor.js",
+   49889
+  ],
+  [
+   "jeu/js/game/augment.js",
+   11049
+  ],
+  [
+   "jeu/js/game/barrels.js",
+   5635
+  ],
+  [
+   "jeu/js/game/boar.js",
+   8014
+  ],
+  [
+   "jeu/js/game/booth.js",
+   5146
+  ],
+  [
+   "jeu/js/game/bot.js",
+   46488
+  ],
+  [
+   "jeu/js/game/bounty.js",
+   7894
+  ],
+  [
+   "jeu/js/game/building.js",
+   22367
+  ],
+  [
+   "jeu/js/game/bus.js",
+   5510
+  ],
+  [
+   "jeu/js/game/character.js",
+   67236
+  ],
+  [
+   "jeu/js/game/combat.js",
+   40510
+  ],
+  [
+   "jeu/js/game/cosmetics.js",
+   31578
+  ],
+  [
+   "jeu/js/game/crown.js",
+   6478
+  ],
+  [
+   "jeu/js/game/cube.js",
+   11061
+  ],
+  [
+   "jeu/js/game/duo.js",
+   10558
+  ],
+  [
+   "jeu/js/game/events.js",
+   7826
+  ],
+  [
+   "jeu/js/game/extras.js",
+   49976
+  ],
+  [
+   "jeu/js/game/extras2.js",
+   56912
+  ],
+  [
+   "jeu/js/game/folk.js",
+   30072
+  ],
+  [
+   "jeu/js/game/freecam.js",
+   3215
+  ],
+  [
+   "jeu/js/game/gnome.js",
+   5573
+  ],
+  [
+   "jeu/js/game/hotspot.js",
+   10103
+  ],
+  [
+   "jeu/js/game/items.js",
+   26911
+  ],
+  [
+   "jeu/js/game/loot.js",
+   17397
+  ],
+  [
+   "jeu/js/game/match.js",
+   43667
+  ],
+  [
+   "jeu/js/game/mech.js",
+   10950
+  ],
+  [
+   "jeu/js/game/medal.js",
+   7108
+  ],
+  [
+   "jeu/js/game/npc.js",
+   20021
+  ],
+  [
+   "jeu/js/game/plane.js",
+   20225
+  ],
+  [
+   "jeu/js/game/player.js",
+   27615
+  ],
+  [
+   "jeu/js/game/ranked.js",
+   3859
+  ],
+  [
+   "jeu/js/game/sandbox.js",
+   8309
+  ],
+  [
+   "jeu/js/game/shark.js",
+   10157
+  ],
+  [
+   "jeu/js/game/sprays.js",
+   6292
+  ],
+  [
+   "jeu/js/game/storm.js",
+   7130
+  ],
+  [
+   "jeu/js/game/tornado.js",
+   10595
+  ],
+  [
+   "jeu/js/game/treasure.js",
+   5112
+  ],
+  [
+   "jeu/js/game/turret.js",
+   6596
+  ],
+  [
+   "jeu/js/game/ufo.js",
+   7699
+  ],
+  [
+   "jeu/js/game/weaponmodels.js",
+   30768
+  ],
+  [
+   "jeu/js/game/wildlife.js",
+   15700
+  ],
+  [
+   "jeu/js/gfx/ambient.js",
+   7038
+  ],
+  [
+   "jeu/js/gfx/fx.js",
+   25511
+  ],
+  [
+   "jeu/js/gfx/post.js",
+   6285
+  ],
+  [
+   "jeu/js/gfx/sky.js",
+   15519
+  ],
+  [
+   "jeu/js/gfx/textures.js",
+   22668
+  ],
+  [
+   "jeu/js/gfx/weather.js",
+   14665
+  ],
+  [
+   "jeu/js/lib/three.min.js",
+   667797
+  ],
+  [
+   "jeu/js/main.js",
+   13364
+  ],
+  [
+   "jeu/js/ui/hud.js",
+   67047
+  ],
+  [
+   "jeu/js/ui/menu.js",
+   69786
+  ],
+  [
+   "jeu/js/world/arch.js",
+   37221
+  ],
+  [
+   "jeu/js/world/buildings.js",
+   36138
+  ],
+  [
+   "jeu/js/world/mapdata.js",
+   3415
+  ],
+  [
+   "jeu/js/world/pois.js",
+   54195
+  ],
+  [
+   "jeu/js/world/structures.js",
+   17767
+  ],
+  [
+   "jeu/js/world/terrain.js",
+   16206
+  ],
+  [
+   "jeu/js/world/vegetation.js",
+   22238
+  ]
+ ]
+}

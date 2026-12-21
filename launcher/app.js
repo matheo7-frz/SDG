@@ -1,0 +1,187 @@
+// ============================================================
+//  SDG Launcher — fait par math_0235
+//  Télécharge le jeu dans le cache du navigateur, le met à jour
+//  automatiquement depuis GitHub et le lance (même hors ligne).
+// ============================================================
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const LS = {
+    get: (k, d) => { try { const v = localStorage.getItem('sdgl_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: (k, v) => { try { localStorage.setItem('sdgl_' + k, JSON.stringify(v)); } catch (e) {} },
+  };
+  const CACHE_PREFIX = 'sdg-jeu-';
+  const opts = { auto: LS.get('auto', true), fs: LS.get('fs', false) };
+  let online = null;            // contenu de version.json en ligne
+  let installed = LS.get('installed', null); // { version, date }
+  let busy = false;
+
+  const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2800); };
+  const fmtMo = (b) => (b / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+  const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
+
+  // ---------- service worker (hors ligne) ----------
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // ---------- navigation ----------
+  document.querySelectorAll('.nav[data-page]').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('.nav').forEach((n) => n.classList.toggle('sel', n === b));
+    document.querySelectorAll('.page').forEach((p) => p.classList.add('hidden'));
+    $('p-' + b.dataset.page).classList.remove('hidden');
+    if (b.dataset.page === 'sons') renderSons();
+  });
+
+  // ---------- état du bouton principal ----------
+  async function gameCached() {
+    if (!installed || !('caches' in window)) return false;
+    return caches.has(CACHE_PREFIX + installed.version);
+  }
+  async function refresh() {
+    $('v-local').textContent = installed ? installed.version : 'aucune';
+    $('v-online').textContent = online ? online.version : (navigator.onLine ? '…' : 'hors ligne');
+    const tag = $('net-tag');
+    if (online) { tag.textContent = '● EN LIGNE'; tag.className = 'tag on'; }
+    else { tag.textContent = '● HORS LIGNE'; tag.className = 'tag off'; }
+    const btn = $('btn-main');
+    if (busy) return;
+    const have = await gameCached();
+    btn.classList.remove('update');
+    if (!have && !online) { btn.textContent = 'CONNEXION REQUISE'; btn.disabled = true; return; }
+    if (!have) { btn.textContent = 'INSTALLER'; btn.disabled = false; btn.classList.add('update'); btn.onclick = () => download(false); return; }
+    if (online && cmpVer(online.version, installed.version) > 0) { btn.textContent = 'METTRE À JOUR'; btn.disabled = false; btn.classList.add('update'); btn.onclick = () => download(false); return; }
+    btn.textContent = 'JOUER'; btn.disabled = false; btn.onclick = play;
+  }
+
+  // ---------- vérification de la version en ligne ----------
+  async function check(manual) {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      online = await r.json();
+      renderNews();
+    } catch (e) { online = null; if (manual) toast('Impossible de joindre GitHub (hors ligne ?)'); }
+    await refresh();
+    if (online && opts.auto && !busy) {
+      const have = await gameCached();
+      if (!have || cmpVer(online.version, installed.version) > 0) download(true);
+    }
+    if (manual && online) toast(installed && cmpVer(online.version, installed.version) <= 0 ? 'SDG est à jour (version ' + online.version + ')' : 'Nouvelle version : ' + online.version);
+  }
+
+  // ---------- téléchargement / mise à jour ----------
+  async function download(auto) {
+    if (busy || !online) return;
+    if (!('caches' in window)) { toast('Ce navigateur ne permet pas l\'installation hors ligne'); return; }
+    busy = true;
+    const btn = $('btn-main'); btn.disabled = true; btn.textContent = installed ? 'MISE À JOUR…' : 'INSTALLATION…';
+    $('dl').classList.remove('hidden');
+    const files = online.fichiers;
+    const total = files.reduce((s, f) => s + f[1], 0);
+    const name = CACHE_PREFIX + online.version;
+    let done = 0, idx = 0, failed = null;
+    const t0 = performance.now();
+    $('dl-txt').textContent = (installed ? 'Mise à jour vers ' : 'Installation de ') + 'SDG ' + online.version;
+    const show = () => {
+      const p = total ? done / total : 1, s = (performance.now() - t0) / 1000;
+      $('dl-fill').style.width = (p * 100).toFixed(1) + '%';
+      $('dl-pct').textContent = Math.floor(p * 100) + ' %';
+      $('dl-info').textContent = fmtMo(done) + ' / ' + fmtMo(total) + (s > 0.5 ? ' · ' + fmtMo(done / s) + '/s' : '');
+    };
+    try {
+      const cache = await caches.open(name);
+      const worker = async () => {
+        while (idx < files.length && !failed) {
+          const [path, size] = files[idx++];
+          const url = new URL(path, location.href).href;
+          let ok = false;
+          for (let tries = 0; tries < 3 && !ok; tries++) {
+            try {
+              const r = await fetch(url + '?v=' + online.version, { cache: 'no-store' });
+              if (!r.ok) throw new Error(r.status + ' ' + path);
+              await cache.put(url, r);
+              ok = true;
+            } catch (e) { if (tries === 2) failed = e; }
+          }
+          done += size; show();
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (failed) throw failed;
+      // on supprime les anciennes versions
+      for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX) && k !== name) await caches.delete(k);
+      const wasUpdate = !!installed;
+      installed = { version: online.version, date: online.date };
+      LS.set('installed', installed);
+      $('dl-txt').textContent = 'SDG ' + online.version + ' est prêt !';
+      toast(wasUpdate ? 'Mise à jour installée : SDG ' + online.version : 'SDG est installé !');
+      setTimeout(() => $('dl').classList.add('hidden'), 2500);
+    } catch (e) {
+      console.error(e);
+      $('dl-txt').textContent = 'Échec du téléchargement — réessaie';
+      await caches.delete(name);
+      toast('Le téléchargement a échoué : vérifie ta connexion');
+    }
+    busy = false;
+    refresh();
+  }
+
+  // ---------- lancer le jeu ----------
+  function play() {
+    if (opts.fs && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    location.href = 'jeu/index.html?launcher=1';
+  }
+
+  // ---------- actualités / notes ----------
+  function renderNews() {
+    if (!online) return;
+    const cards = online.cartes || [];
+    $('cards').innerHTML = cards.map((c) => `<div class="card"><div class="k">${c.k}</div><b>${c.t}</b><p>${c.p}</p></div>`).join('');
+    const hist = online.historique || [];
+    $('notes-list').innerHTML = hist.map((h, i) => `<div class="rel"><h3>SDG ${h.version}${i === 0 ? '<span class="badge">ACTUELLE</span>' : ''}<small>${h.date}</small></h3><ul>${h.notes.map((n) => `<li>${n}</li>`).join('')}</ul></div>`).join('');
+  }
+
+  // ---------- sons perso (IndexedDB, restent sur ce PC) ----------
+  const SONS = [['pump', 'Tir du fusil à pompe'], ['shield', 'Potion de bouclier'], ['death', 'Mort (vous êtes éliminé)'], ['victory', 'Victoire']];
+  function db() {
+    return new Promise((res, rej) => { const r = indexedDB.open('sdg-launcher', 1); r.onupgradeneeded = () => r.result.createObjectStore('sons'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  }
+  async function sonGet(k) { const d = await db(); return new Promise((res) => { const q = d.transaction('sons').objectStore('sons').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+  async function sonSet(k, v) { const d = await db(); return new Promise((res) => { const tx = d.transaction('sons', 'readwrite'); if (v) tx.objectStore('sons').put(v, k); else tx.objectStore('sons').delete(k); tx.oncomplete = res; tx.onerror = res; }); }
+  let previewAudio = null;
+  async function renderSons() {
+    const el = $('sons-list');
+    const rows = await Promise.all(SONS.map(async ([k, label]) => ({ k, label, v: await sonGet(k) })));
+    el.innerHTML = rows.map((r) => `<div class="son"><b>${r.label}</b><div class="f ${r.v ? 'ok' : ''}">${r.v ? '✔ ' + r.v.name : 'Son SDG par défaut'}</div><div class="row"><button class="btn" data-pick="${r.k}">Choisir un fichier</button>${r.v ? `<button class="btn" data-play="${r.k}">▶ Écouter</button><button class="btn red" data-del="${r.k}">Retirer</button>` : ''}</div></div>`).join('');
+    el.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
+      const i = document.createElement('input'); i.type = 'file'; i.accept = 'audio/*';
+      i.onchange = async () => { const f = i.files[0]; if (!f) return; if (f.size > 8 * 1048576) { toast('Fichier trop gros (8 Mo max)'); return; } await sonSet(b.dataset.pick, { name: f.name, blob: f }); toast('Son enregistré : ' + f.name); renderSons(); };
+      i.click();
+    });
+    el.querySelectorAll('[data-play]').forEach((b) => b.onclick = async () => { const v = await sonGet(b.dataset.play); if (!v) return; if (previewAudio) previewAudio.pause(); previewAudio = new Audio(URL.createObjectURL(v.blob)); previewAudio.play(); });
+    el.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { await sonSet(b.dataset.del, null); toast('Son retiré'); renderSons(); });
+  }
+
+  // ---------- paramètres ----------
+  $('o-auto').checked = opts.auto; $('o-fs').checked = opts.fs;
+  $('o-auto').onchange = (e) => { opts.auto = e.target.checked; LS.set('auto', opts.auto); };
+  $('o-fs').onchange = (e) => { opts.fs = e.target.checked; LS.set('fs', opts.fs); };
+  $('o-check').onclick = () => check(true);
+  $('o-repair').onclick = async () => { if (busy) return; for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX)) await caches.delete(k); installed = null; LS.set('installed', null); await check(false); if (!opts.auto) download(false); };
+  $('o-uninstall').onclick = async () => { if (busy || !confirm('Supprimer les fichiers du jeu de ce PC ? (ta progression est gardée)')) return; for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX)) await caches.delete(k); installed = null; LS.set('installed', null); toast('Jeu désinstallé'); refresh(); };
+
+  // installation comme application (sans .exe)
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('btn-install-app').style.display = ''; });
+  const installApp = async () => {
+    if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === 'accepted') { toast('SDG Launcher est installé !'); $('btn-install-app').style.display = 'none'; } installEvt = null; }
+    else if (window.matchMedia('(display-mode: standalone)').matches) toast('SDG Launcher est déjà installé sur ce PC');
+    else toast('Menu du navigateur (⋮ ou ☰) → « Installer SDG Launcher »');
+  };
+  $('btn-install-app').onclick = installApp; $('o-app').onclick = installApp;
+  window.addEventListener('appinstalled', () => { $('btn-install-app').style.display = 'none'; });
+
+  $('about').textContent = 'SDG Launcher 1.0 — les fichiers du jeu sont gardés dans le navigateur, et ta progression aussi. Jeu et launcher fait par math_0235.';
+  window.addEventListener('online', () => check(false));
+  window.addEventListener('offline', () => { online = null; refresh(); });
+  refresh();
+  check(false);
+})();

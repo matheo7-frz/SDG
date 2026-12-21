@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SDG Launcher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a0848">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="stylesheet" href="launcher/style.css">
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <!-- barre latérale -->
+  <nav id="side">
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>SDG</b><span>LAUNCHER</span></div></div>
+    <button class="nav sel" data-page="accueil"><i>⌂</i>Accueil</button>
+    <button class="nav" data-page="notes"><i>✦</i>Nouveautés</button>
+    <button class="nav" data-page="sons"><i>♫</i>Sons perso</button>
+    <button class="nav" data-page="params"><i>⚙</i>Paramètres</button>
+    <div class="side-fill"></div>
+    <button class="nav" id="btn-install-app" style="display:none"><i>⬇</i>Installer sur le PC</button>
+    <div class="credit">fait par <b>math_0235</b></div>
+    <div class="socials">
+      <a href="https://kick.com/math-0235" target="_blank" rel="noopener">Kick</a>
+      <a href="https://www.twitch.tv/math_0235" target="_blank" rel="noopener">Twitch</a>
+      <a href="https://www.tiktok.com/@math_0235" target="_blank" rel="noopener">TikTok</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ACCUEIL -->
+    <section class="page" id="p-accueil">
+      <div class="hero">
+        <div class="tag" id="net-tag">Connexion…</div>
+        <h1 class="logo">SDG</h1>
+        <div class="sub">BATTLE ROYALE</div>
+        <p class="pitch">Saute du bus volant, construis, édite et sois le dernier debout sur l'île.</p>
+        <div class="play-zone">
+          <button id="btn-main" class="btn-main" disabled>CHARGEMENT…</button>
+          <div class="ver-box">
+            <div>Installée : <b id="v-local">aucune</b></div>
+            <div>En ligne : <b id="v-online">…</b></div>
+          </div>
+        </div>
+        <div id="dl" class="dl hidden">
+          <div class="dl-top"><span id="dl-txt">Téléchargement…</span><span id="dl-pct">0 %</span></div>
+          <div class="dl-bar"><div id="dl-fill"></div></div>
+          <div class="dl-info" id="dl-info"></div>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- NOUVEAUTÉS -->
+    <section class="page hidden" id="p-notes">
+      <h2>Notes de mise à jour</h2>
+      <div id="notes-list" class="notes"></div>
+    </section>
+
+    <!-- SONS PERSO -->
+    <section class="page hidden" id="p-sons">
+      <h2>Sons perso</h2>
+      <p class="muted">Choisis tes propres fichiers audio (mp3, wav, ogg…). Ils restent <b>sur ce PC</b> : ils ne sont jamais envoyés sur Internet. Le jeu les utilise à la place des sons SDG.</p>
+      <div id="sons-list" class="sons"></div>
+    </section>
+
+    <!-- PARAMÈTRES -->
+    <section class="page hidden" id="p-params">
+      <h2>Paramètres du launcher</h2>
+      <div class="opt"><div><b>Mises à jour automatiques</b><span>Télécharge la nouvelle version dès qu'elle sort.</span></div><label class="sw"><input type="checkbox" id="o-auto"><i></i></label></div>
+      <div class="opt"><div><b>Lancer le jeu en plein écran</b><span>Passe en plein écran au clic sur JOUER.</span></div><label class="sw"><input type="checkbox" id="o-fs"><i></i></label></div>
+      <div class="opt"><div><b>Vérifier les mises à jour</b><span>Regarde tout de suite s'il y a une nouvelle version.</span></div><button class="btn" id="o-check">Vérifier</button></div>
+      <div class="opt"><div><b>Réparer le jeu</b><span>Re-télécharge tous les fichiers du jeu (si quelque chose bugue).</span></div><button class="btn" id="o-repair">Réparer</button></div>
+      <div class="opt"><div><b>Désinstaller le jeu</b><span>Supprime les fichiers téléchargés. Ta progression est gardée.</span></div><button class="btn red" id="o-uninstall">Désinstaller</button></div>
+      <div class="opt"><div><b>Installer SDG Launcher sur le PC</b><span id="o-app-txt">Ajoute SDG Launcher au menu Démarrer et au bureau, comme une vraie application (sans .exe).</span></div><button class="btn" id="o-app">Installer</button></div>
+      <p class="muted small" id="about"></p>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="launcher/app.js"></script>
+</body>
+</html>
