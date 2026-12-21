@@ -1,5 +1,5 @@
 {
- "version": "1.10.5",
+ "version": "1.10.6",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.10.6",
+   "date": "2026-12-22",
+   "notes": [
+    "Plus de gros message « Cliquez pour jouer » : la souris est capturée dès le clic sur JOUER, et n'importe quelle touche ou clic la reprend"
+   ]
+  },
   {
    "version": "1.10.5",
    "date": "2026-12-22",
@@ -207,7 +214,7 @@
   ],
   [
    "jeu/css/hud.css",
-   52558
+   52851
   ],
   [
    "jeu/css/menu.css",
@@ -239,7 +246,7 @@
   ],
   [
    "jeu/js/core/input.js",
-   9634
+   10200
   ],
   [
    "jeu/js/core/physics.js",
@@ -475,15 +482,15 @@
   ],
   [
    "jeu/js/ui/hud.js",
-   72115
+   72225
   ],
   [
    "jeu/js/ui/menu.js",
-   81458
+   81485
   ],
   [
    "jeu/js/ui/social.js",
-   19130
+   19196
   ],
   [
    "jeu/js/world/arch.js",

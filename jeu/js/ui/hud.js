@@ -68,7 +68,7 @@
     <div id="fps" class="hidden"></div>
     <div id="bus-hint" class="hidden fn"><span class="key">ESPACE</span> SAUTER DU BUS <span class="bh2"><span class="key">B</span> REMERCIER LE CHAUFFEUR</span></div>
     <div id="controls-hint"></div>
-    <div id="click-play" class="hidden fn">CLIQUEZ POUR JOUER</div>
+    <div id="click-play" class="hidden">🖱 Clique pour reprendre le contrôle de la souris</div>
     <div id="storm-alert" class="hidden fn"></div>
     <div id="xp-toasts"></div>
     <div id="inv-screen" class="hidden"></div>
@@ -677,7 +677,8 @@
       d.el.style.opacity = Math.min(1, d.t);
     }
     // invitation à cliquer si la souris n'est pas capturée
-    const needClick = !G.Input.locked && !H.paused && !H.fullMapOpen && !H.invOpen && !(G.Folk && G.Folk.open) && !(G.Sandbox && G.Sandbox.open) && !(G.Aug && G.Aug.open) && !G.Match.endShown && !G.Input.fakeLock;
+    H.unlockT = G.Input.locked ? 0 : (H.unlockT || 0) + dt;
+    const needClick = H.unlockT > 1.2 && !G.Input.locked && !H.paused && !H.fullMapOpen && !H.invOpen && !(G.Folk && G.Folk.open) && !(G.Sandbox && G.Sandbox.open) && !(G.Aug && G.Aug.open) && !G.Match.endShown && !G.Input.fakeLock;
     H.$('click-play').classList.toggle('hidden', !needClick);
     // mini-carte (15 ips)
     mmT -= dt;

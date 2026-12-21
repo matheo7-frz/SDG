@@ -584,3 +584,5 @@ table.ctrl td.k { color: #ffd83a; font-weight: bold; white-space: nowrap; }
 #cr-bar { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(20,4,42,0.75); border: 1px solid rgba(255,176,32,0.5); padding: 5px 14px; font: 13px Arial, sans-serif; text-shadow: none; white-space: nowrap; }
 #cr-bar:empty { display: none; }
 #cr-bar b { color: #ffb020; font-size: 15px; margin-right: 6px; }
+
+#click-play { position: absolute; left: 50%; bottom: 140px; top: auto; transform: translateX(-50%); background: rgba(20,5,44,0.7) !important; border: 0 !important; padding: 6px 14px !important; font: 14px Arial, sans-serif !important; color: #fff; pointer-events: none; border-radius: 4px; }

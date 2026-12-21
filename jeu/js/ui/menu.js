@@ -950,6 +950,7 @@
     }
   };
   MN.startMatchmaking = function () {
+    G.Input.requestLock();
     G.Audio.play('ui_play');
     MN.hideAll();
     const el = document.getElementById('m-match');

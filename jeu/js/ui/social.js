@@ -68,8 +68,9 @@
   MN.startMatchmaking = function () {
     const s = G.Store.data.settings;
     if (N.party && N.partySize() > 1) {
-      if (!N.isLeader()) { N.setReady(!N.ready); G.Audio.play(N.ready ? 'ui_play' : 'ui_back'); return; }
+      if (!N.isLeader()) { if (!N.ready) G.Input.requestLock(); N.setReady(!N.ready); G.Audio.play(N.ready ? 'ui_play' : 'ui_back'); return; }
       G.Audio.play('ui_play');
+      G.Input.requestLock();
       N.startGroupMatch();
       return;
     }

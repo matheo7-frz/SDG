@@ -161,6 +161,16 @@
       } catch (e) { try { c.requestPointerLock(); } catch (e2) {} }
     }
   };
+  // en partie : n'importe quelle touche ou clic reprend la souris, sans message à cliquer
+  const relock = (e) => {
+    if (I.locked || !G.Game || (G.Game.state !== 'playing' && G.Game.state !== 'warmup')) return;
+    if (G.HUD && (G.HUD.paused || G.HUD.fullMapOpen || G.HUD.invOpen)) return;
+    if (e && e.code === 'Escape') return;
+    if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    I.requestLock();
+  };
+  window.addEventListener('keydown', relock, true);
+  window.addEventListener('mousedown', relock, true);
   I.exitLock = () => { if (document.pointerLockElement) document.exitPointerLock(); };
 
   // Appelé à la fin de chaque frame
