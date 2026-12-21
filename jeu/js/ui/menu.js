@@ -260,7 +260,8 @@
       <div id="m-defis" class="menu-screen hidden"><div class="panel" id="defis-panel"></div></div>
       <div id="m-casier" class="menu-screen hidden"><div id="m-locker"><div class="lk-slots" id="lk-slots"></div><div class="panel" id="lk-panel"></div></div></div>
       <div id="m-carriere" class="menu-screen hidden"><div class="panel" id="car-panel"></div></div>
-      <div id="m-match" class="menu-screen hidden"><div class="mm-box"><div class="mm1 fn">RECHERCHE DE PARTIE…</div><div class="spinner"></div><div class="mm2" id="mm-txt"></div><div class="mm-tip" id="mm-tip"></div></div></div>
+      <div id="m-match" class="menu-screen hidden"><div class="mm-box"><div class="mm-head"><span class="mm-dot"></span><span class="mm1 fn">MATCHMAKING</span><span class="mm-time" id="mm-time">0:00</span></div><div class="mm2" id="mm-txt"></div><div class="mm-bar"><i id="mm-bar"></i></div><div class="mm-count" id="mm-count"></div><button class="btn red" id="mm-cancel">ANNULER</button><div class="mm-tip" id="mm-tip"></div></div></div>
+      <div id="m-cover" class="hidden"><div class="cv-img" id="cv-img"></div><div class="cv-shade"></div><div class="cv-bottom"><img class="cv-logo" src="img/logo.png" alt=""><div class="cv-t"><div class="cv-mode fn" id="cv-mode">BATTLE ROYALE</div><div class="cv-tip" id="cv-tip"></div><div class="cv-bar"><i id="cv-bar"></i></div></div></div></div>
       <div id="m-results" class="menu-screen hidden"></div>`;
     document.body.appendChild(root);
     MN.root = root;
@@ -811,28 +812,62 @@
   // ------------------------------------------------------------
   //  Recherche de partie
   // ------------------------------------------------------------
+  // image de couverture : le premier fichier trouvé dans img/couverture/ (sinon l'image SDG de base)
+  MN.coverURL = null;
+  (function findCover() {
+    const list = ['img/couverture/couverture.jpg', 'img/couverture/couverture.png', 'img/couverture/couverture.webp', 'img/couverture/couverture.jpeg'];
+    let k = 0;
+    const next = () => { if (k >= list.length) return; const u = list[k++], im = new Image(); im.onload = () => { MN.coverURL = u; }; im.onerror = next; im.src = u + '?v=' + (G.VERSION || ''); };
+    next();
+  })();
+  const MODE_NAMES = { solo: 'BATTLE ROYALE · SOLO', duo: 'BATTLE ROYALE · DUO', squad: 'BATTLE ROYALE · ESCOUADE', playground: 'TERRAIN DE JEU', creative: 'MODE CRÉATIF', team: 'COMBAT EN ÉQUIPE' };
+  // écran de couverture plein écran ; startFn lance la partie, l'écran part quand le jeu tourne
+  MN.showCover = function (startFn, ms, label) {
+    const el = document.getElementById('m-cover');
+    const img = document.getElementById('cv-img');
+    img.className = 'cv-img' + (MN.coverURL ? '' : ' cv-default');
+    img.style.backgroundImage = MN.coverURL ? `url("${MN.coverURL}")` : '';
+    const st = G.Store.data.settings;
+    document.getElementById('cv-mode').textContent = label || MODE_NAMES[st.mode] || ('BATTLE ROYALE' + (st.zeroBuild ? ' · ZÉRO CONSTRUCTION' : ''));
+    document.getElementById('cv-tip').textContent = G.TIPS ? U.pick(G.TIPS).replace(/^(Astuce\s*:\s*)?/, 'Astuce : ') : '';
+    const bar = document.getElementById('cv-bar');
+    bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth;
+    bar.style.transition = `width ${ms / 1000}s ease-in-out`; bar.style.width = '92%';
+    el.classList.remove('hidden', 'out');
+    const t0 = Date.now();
+    const done = () => {
+      bar.style.transition = 'width .25s'; bar.style.width = '100%';
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.classList.add('hidden'), 600); }, 250);
+    };
+    if (startFn) setTimeout(() => { startFn(); requestAnimationFrame(() => requestAnimationFrame(done)); }, ms);
+    else { // partie en ligne : net.js lance la partie, on attend qu'elle tourne
+      const iv = setInterval(() => { if (G.Game.state !== 'menu' || Date.now() - t0 > 15000) { clearInterval(iv); requestAnimationFrame(() => requestAnimationFrame(done)); } }, 100);
+    }
+  };
   MN.startMatchmaking = function () {
     G.Audio.play('ui_play');
-    G.Audio.stopMusic(0.5);
     MN.hideAll();
     const el = document.getElementById('m-match');
     el.classList.remove('hidden');
     MN.screen = 'match';
-    const txt = document.getElementById('mm-txt');
-    const n = G.Store.data.settings.bots + 1;
-    let k = 0;
-    const steps = ['Connexion aux serveurs…', 'Recherche de joueurs : ', 'Chargement de l\'île…'];
-    const iv = setInterval(() => {
-      k++;
-      if (k < 6) txt.textContent = steps[1] + Math.min(n, Math.round(n * k / 5)) + ' / ' + n;
-      else txt.textContent = steps[2];
-      if (k === 1) G.Audio.play('ui_hover');
-    }, 300);
-    txt.textContent = steps[0];
+    const st = G.Store.data.settings;
+    const txt = document.getElementById('mm-txt'), cnt = document.getElementById('mm-count'), tm = document.getElementById('mm-time'), bar = document.getElementById('mm-bar');
+    const n = (st.bots || 0) + 1, quick = st.mode === 'playground' || st.mode === 'creative';
+    const total = quick ? 1600 : 3200, t0 = Date.now();
     if (G.TIPS) document.getElementById('mm-tip').textContent = U.pick(G.TIPS);
-    const mode = G.Store.data.settings.mode;
-    if (mode === 'playground') { steps[1] = 'Préparation du terrain de jeu… '; }
-    setTimeout(() => { clearInterval(iv); el.classList.add('hidden'); G.Match.start(); }, 2200);
+    let found = 1;
+    const iv = setInterval(() => {
+      const t = Date.now() - t0, p = Math.min(1, t / total), s = Math.floor(t / 1000);
+      tm.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      bar.style.width = Math.round(p * 100) + '%';
+      if (quick) { txt.textContent = st.mode === 'creative' ? 'Préparation de ton île…' : 'Préparation du terrain de jeu…'; cnt.textContent = ''; }
+      else if (p < 0.2) { txt.textContent = 'Connexion aux serveurs SDG…'; cnt.textContent = ''; }
+      else if (p < 0.85) { txt.textContent = 'Recherche de joueurs…'; const f = Math.max(found, Math.round(n * Math.min(1, (p - 0.2) / 0.6))); if (f > found) { found = f; G.Audio.play('ui_hover'); } cnt.textContent = found + ' / ' + n + ' joueurs'; }
+      else { txt.textContent = 'Partie trouvée !'; cnt.textContent = n + ' / ' + n + ' joueurs'; }
+    }, 100);
+    G.Audio.stopMusic(1.5);
+    const go = setTimeout(() => { clearInterval(iv); el.classList.add('hidden'); G.Audio.play('card'); MN.showCover(() => G.Match.start(), 2400); }, total);
+    document.getElementById('mm-cancel').onclick = () => { clearTimeout(go); clearInterval(iv); el.classList.add('hidden'); G.Audio.play('ui_back'); MN.showLobby(); };
   };
 
   // ------------------------------------------------------------

@@ -83,12 +83,10 @@
   };
   MN.netStarting = function (p) {
     MN.hideAll();
-    const el = document.getElementById('m-match');
-    el.classList.remove('hidden');
     MN.screen = 'match';
-    document.getElementById('mm-txt').textContent = (p.public ? 'Partie publique' : 'Partie entre amis') + ' : ' + p.peers.length + ' joueurs';
     G.Audio.stopMusic(0.5);
-    setTimeout(() => el.classList.add('hidden'), Math.max(200, p.at - Date.now()));
+    G.Audio.play('card');
+    MN.showCover(null, Math.max(400, p.at - Date.now()), (p.public ? 'PARTIE PUBLIQUE' : 'PARTIE ENTRE AMIS') + ' · ' + (p.peers.length) + ' JOUEURS');
   };
 
   // ---------- notifications ----------

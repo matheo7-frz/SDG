@@ -1,0 +1,6 @@
+IMAGE DE COUVERTURE DE SDG
+
+Mets ici ton image et appelle-la : couverture.jpg (ou couverture.png / couverture.webp).
+Elle s'affiche en plein écran pendant le chargement de chaque partie, pour tous les joueurs.
+Taille conseillée : 1920 x 1080 (format paysage).
+Sans image ici, le jeu montre l'image SDG de base (soleil rouge).
