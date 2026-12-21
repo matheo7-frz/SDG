@@ -442,10 +442,13 @@
     onChest() { if (G.Match) G.Match.challengeEvent('chest'); if (G.HUD) G.HUD.xpToast(60, 'Coffre ouvert'); }
     onEmote(id) {
       const it = G.Cosmetics.items[id];
-      if (it && it.music) G.Audio.playMusic('emote_' + it.music, { vol: 0.8 });
+      if (it && it.music) {
+        if (G.Audio.hasCustom('emote_' + it.music)) { G.Audio.stopMusic(0.2); this.emoteSnd = G.Audio.playCustom('emote_' + it.music, { loop: true }); }
+        else G.Audio.playMusic('emote_' + (it.music === 'house' ? 'hype' : it.music), { vol: 0.8 });
+      }
       if (G.Match) G.Match.challengeEvent('emote', id);
     }
-    onEmoteStop() { if (G.Audio.music && G.Audio.music.name.startsWith('emote_')) G.Audio.stopMusic(0.3); }
+    onEmoteStop() { if (this.emoteSnd) { this.emoteSnd.stop(); this.emoteSnd = null; } if (G.Audio.music && G.Audio.music.name.startsWith('emote_')) G.Audio.stopMusic(0.3); }
   }
   G.Player = Player;
 })();

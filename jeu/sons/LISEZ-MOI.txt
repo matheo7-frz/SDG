@@ -1,0 +1,6 @@
+SONS DE SDG — un dossier = un son du jeu.
+
+Pour changer un son : sur github.com/matheo7-frz/SDG, ouvre jeu/sons/<le dossier>, clique « Add file » > « Upload files »,
+mets ton fichier audio, puis « Commit changes ». La mise à jour part toute seule chez tous les joueurs.
+Pour remettre le son d'origine : supprime ton fichier du dossier.
+Seul toi (propriétaire du dépôt) peux changer les sons.

@@ -52,7 +52,11 @@
     if (!w && !window.chrome?.webview) location.href = discordUrl(silent);
   }
   window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.sdgDiscord) saveDiscord(e.data.sdgDiscord.token, e.data.sdgDiscord.expiresIn); });
-  if (window.chrome && window.chrome.webview) window.chrome.webview.addEventListener('message', (e) => { const m = e.data || {}; if (m.type === 'discord' && m.token) saveDiscord(m.token, m.expiresIn); });
+  if (window.chrome && window.chrome.webview) window.chrome.webview.addEventListener('message', (e) => {
+    const m = e.data || {};
+    if (m.type === 'discord' && m.token) saveDiscord(m.token, m.expiresIn);
+    if (m.type === 'selfupdate') { const d = $('dl'); if (d) { d.classList.remove('hidden'); $('dl-txt').textContent = 'Mise à jour de SDG Launcher (' + m.version + ')…'; $('dl-pct').textContent = ''; $('dl-fill').style.width = '100%'; $('dl-info').textContent = 'Le launcher redémarre tout seul dans quelques secondes.'; } }
+  });
   function discordToken() { try { const a = JSON.parse(localStorage.getItem('sdg_discord') || 'null'); if (a && a.exp > Date.now()) return a.token; } catch (e) {} return null; }
   // retour de Discord : #access_token=...
   (function () {
@@ -100,7 +104,6 @@
     document.querySelectorAll('.nav').forEach((n) => n.classList.toggle('sel', n === b));
     document.querySelectorAll('.page').forEach((p) => p.classList.add('hidden'));
     $('p-' + b.dataset.page).classList.remove('hidden');
-    if (b.dataset.page === 'sons') renderSons();
   });
 
   // ---------- état du bouton principal ----------

@@ -195,42 +195,113 @@
     if (H.invOpen) { G.Game.ignoreUnlock = true; G.Input.exitLock(); H.invSel = -1; H.renderInventory(); G.Audio.play('ui_click'); setTimeout(() => { G.Game.ignoreUnlock = false; }, 300); }
     else { G.Input.requestLock(); G.Audio.play('ui_back'); }
   };
+  // ------------------------------------------------------------
+  //  INVENTAIRE SDG : glisser-déposer, jeter, équiper
+  // ------------------------------------------------------------
   H.renderInventory = function () {
     const pl = G.player, el = H.$('inv-screen');
-    let s = '<h2 class="fn">INVENTAIRE</h2><div class="inv-row">';
-    for (let i = 0; i < 5; i++) {
-      const it = pl.slots[i];
-      const bg = it ? I.RARITY[it.rarity].bg : '';
-      s += `<div class="inv-slot ${H.invSel === i ? 'sel' : ''}" data-i="${i}" style="background:${bg}"><div class="ik fn">${i + 1}</div>${it ? `<img src="${G.WModels.itemIcon(it)}"><div class="in fn">${I.name(it)}${I.WEAPONS[it.id] ? ' · ' + it.ammo : ' ×' + it.count}</div>` : ''}</div>`;
-    }
-    s += '</div>';
-    const it = H.invSel >= 0 ? pl.slots[H.invSel] : null;
-    let info = 'Cliquez sur un emplacement puis sur un autre pour les échanger.';
-    if (it) {
-      const w = I.WEAPONS[it.id];
-      info = `<b style="color:${I.RARITY[it.rarity].color};font-size:18px">${I.name(it)}</b> — ${I.RARITY[it.rarity].name}<br>`;
-      if (w) info += `Dégâts ${I.damage(it)} · Cadence ${w.rate}/s · Chargeur ${w.mag} · Rechargement ${I.reloadTime(it).toFixed(1)} s · ${I.AMMO[w.ammo].name}<br><i>${w.desc}</i>`;
-      else info += I.def(it.id).desc || '';
-      info += '<br><button class="btn" id="inv-drop">Jeter</button>';
-    }
-    s += `<div class="inv-info">${info}</div><div class="inv-res">`;
-    for (const t in I.AMMO) s += `<div class="ir"><span class="amc" style="background:${I.AMMO[t].color}"></span>${I.AMMO[t].short} : ${pl.ammo[t]} ${pl.ammo[t] > 0 ? `<button class="btn" data-da="${t}">Jeter</button>` : ''}</div>`;
-    s += '</div><div class="inv-res">';
-    for (const m in I.MAT) s += `<div class="ir"><span class="mico ${m}"></span>${I.MAT[m].name} : ${pl.mats[m]} ${pl.mats[m] >= 30 ? `<button class="btn" data-dm="${m}">Jeter 30</button>` : ''}</div>`;
-    s += '</div><div class="fm-legend fn">TAB / ÉCHAP : FERMER</div>';
-    el.innerHTML = s;
-    el.querySelectorAll('.inv-slot').forEach((d) => d.onclick = () => {
-      const i = +d.dataset.i;
-      if (H.invSel >= 0 && H.invSel !== i) { const a = pl.slots[H.invSel]; pl.slots[H.invSel] = pl.slots[i]; pl.slots[i] = a; if (pl.sel === H.invSel) pl.sel = i; else if (pl.sel === i) pl.sel = H.invSel; H.invSel = -1; pl.refreshHeld(); G.Audio.play('equip'); }
-      else H.invSel = H.invSel === i ? -1 : i;
-      G.Audio.play('ui_hover');
-      H.renderInventory();
-    });
-    const dropBtn = H.$('inv-drop');
-    if (dropBtn) dropBtn.onclick = () => { pl.dropSlot(H.invSel); H.invSel = -1; G.Audio.play('drop'); H.renderInventory(); };
     const fx = -Math.sin(pl.yaw), fz = -Math.cos(pl.yaw);
-    el.querySelectorAll('[data-da]').forEach((b) => b.onclick = () => { const t = b.dataset.da, n = Math.min(pl.ammo[t], I.AMMO[t].pick * 2); pl.ammo[t] -= n; G.Loot.spawnAmmo(t, n, pl.pos.x + fx, pl.pos.y + 1, pl.pos.z + fz, fx * 2, 2, fz * 2).pickDelay = 1.5; G.Audio.play('drop'); H.renderInventory(); });
-    el.querySelectorAll('[data-dm]').forEach((b) => b.onclick = () => { const m = b.dataset.dm; pl.mats[m] -= 30; G.Loot.spawnMat(m, 30, pl.pos.x + fx, pl.pos.y + 1, pl.pos.z + fz, fx * 2, 2, fz * 2).pickDelay = 1.5; G.Audio.play('drop'); H.renderInventory(); });
+    const slotHTML = (i) => {
+      const it = pl.slots[i];
+      const r = it ? I.RARITY[it.rarity] : null;
+      const w = it && I.WEAPONS[it.id];
+      const cnt = it ? (w ? (w.noAmmo ? '' : it.ammo + ' / ' + w.mag) : '×' + it.count) : '';
+      return `<div class="iv-slot ${it ? 'full' : ''} ${pl.sel === i ? 'eq' : ''} ${H.invSel === i ? 'sel' : ''}" data-i="${i}" style="${r ? `--rc:${r.color};background:${r.bg}` : ''}">
+        <div class="iv-k fn">${i + 1}</div>${it ? `<img draggable="false" src="${G.WModels.itemIcon(it)}"><div class="iv-c fn">${cnt}</div><div class="iv-n">${esc(I.name(it))}</div>` : '<div class="iv-empty">vide</div>'}</div>`;
+    };
+    let s = `<div class="iv-wrap"><div class="iv-head"><h2 class="fn">INVENTAIRE</h2><div class="iv-tip">Glisse un objet pour le déplacer · glisse-le hors de l'inventaire ou clic droit pour le jeter · double-clic pour le prendre en main</div></div>
+      <div class="iv-main"><div class="iv-slots">`;
+    s += `<div class="iv-slot pick ${pl.sel < 0 ? 'eq' : ''}" data-pick="1"><div class="iv-k fn">${esc(G.Input.actName('pickaxe'))}</div><div class="iv-pick">⛏</div><div class="iv-n">Pioche</div></div>`;
+    for (let i = 0; i < 5; i++) s += slotHTML(i);
+    s += `</div><div class="iv-drop fn" id="iv-dropzone">🗑 DÉPOSE ICI POUR JETER</div>`;
+    // fiche de l'objet
+    const it = H.invSel >= 0 ? pl.slots[H.invSel] : null;
+    s += '<div class="iv-info">';
+    if (it) {
+      const w = I.WEAPONS[it.id], r = I.RARITY[it.rarity];
+      s += `<div class="iv-title" style="color:${r.color}">${esc(I.name(it))}<span>${r.name}</span></div>`;
+      if (w) {
+        const st = I.stats(it);
+        const bar = (lbl, v, max, txt) => `<div class="iv-bar"><span>${lbl}</span><div><i style="width:${Math.min(100, v / max * 100)}%"></i></div><b>${txt}</b></div>`;
+        s += bar('Dégâts', st.dmg * (w.pellets || 1), 160, st.dmg + (w.pellets ? ' ×' + w.pellets : '')) + bar('Cadence', w.rate, 15, w.rate + '/s') + bar('Chargeur', w.mag, 60, w.mag) + bar('Recharge', 4 - Math.min(4, st.reload), 4, st.reload.toFixed(1) + ' s');
+        s += `<div class="iv-desc">${esc(w.desc || '')} <i>Munitions : ${esc(I.AMMO[w.ammo] ? I.AMMO[w.ammo].name : '—')}</i></div>`;
+      } else s += `<div class="iv-desc">${esc(I.def(it.id).desc || '')}</div>`;
+      s += `<div class="iv-act"><button class="btn" id="iv-equip">Prendre en main</button><button class="btn red" id="iv-drop">Jeter</button></div>`;
+    } else s += '<div class="iv-desc" style="opacity:.7">Clique sur un objet pour voir ses détails.</div>';
+    s += '</div></div><div class="iv-res">';
+    s += '<div class="iv-col"><div class="iv-h fn">MUNITIONS</div>';
+    for (const t in I.AMMO) s += `<div class="iv-r"><span class="amc" style="background:${I.AMMO[t].color}"></span><span class="iv-rn">${I.AMMO[t].short}</span><b>${pl.ammo[t]}</b>${pl.ammo[t] > 0 ? `<button class="btn" data-da="${t}" data-n="10">−10</button><button class="btn" data-da="${t}" data-n="all">Tout</button>` : ''}</div>`;
+    s += '</div><div class="iv-col"><div class="iv-h fn">MATÉRIAUX</div>';
+    for (const m in I.MAT) s += `<div class="iv-r"><span class="mico ${m}"></span><span class="iv-rn">${I.MAT[m].name}</span><b>${pl.mats[m]}</b>${pl.mats[m] >= 10 ? `<button class="btn" data-dm="${m}" data-n="10">−10</button><button class="btn" data-dm="${m}" data-n="30">−30</button><button class="btn" data-dm="${m}" data-n="all">Tout</button>` : ''}</div>`;
+    s += `</div></div><div class="fm-legend fn">${esc(G.Input.actName('inventory'))} / ÉCHAP : FERMER</div></div>`;
+    el.innerHTML = s;
+
+    const redraw = () => { pl.refreshHeld(); H.renderInventory(); };
+    const swap = (a, b) => {
+      if (a === b) return;
+      const t = pl.slots[a]; pl.slots[a] = pl.slots[b]; pl.slots[b] = t;
+      if (pl.sel === a) pl.sel = b; else if (pl.sel === b) pl.sel = a;
+      if (H.invSel === a) H.invSel = b; else if (H.invSel === b) H.invSel = a;
+      G.Audio.play('equip');
+    };
+    const drop = (i) => { if (!pl.slots[i]) return; pl.dropSlot(i); if (H.invSel === i) H.invSel = -1; G.Audio.play('drop'); };
+
+    // ce qu'il y a sous la souris (en ignorant les calques invisibles)
+    const hitAt = (x, y) => {
+      const list = document.elementsFromPoint(x, y);
+      const slot = list.find((n) => n.classList && n.classList.contains('iv-slot') && n.dataset.i != null && !n.classList.contains('iv-ghost') && el.contains(n));
+      const inWrap = list.some((n) => n.classList && n.classList.contains('iv-wrap'));
+      const dz = list.some((n) => n.id === 'iv-dropzone');
+      return { slot: slot || null, drop: !slot && (dz || !inWrap) };
+    };
+    // glisser-déposer (souris)
+    let drag = null;
+    el.querySelectorAll('.iv-slot[data-i]').forEach((d) => {
+      const i = +d.dataset.i;
+      d.addEventListener('pointerdown', (e) => {
+        if (e.button === 2) { e.preventDefault(); drop(i); redraw(); return; }
+        if (e.button !== 0 || !pl.slots[i]) { H.invSel = -1; return; }
+        drag = { i, x: e.clientX, y: e.clientY, ghost: null, moved: false };
+      });
+      d.addEventListener('dblclick', () => { if (pl.slots[i]) { pl.equip(i); G.Audio.play('equip'); redraw(); } });
+      d.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    const pk = el.querySelector('[data-pick]'); if (pk) pk.addEventListener('dblclick', () => { pl.equip(-1); redraw(); });
+    const move = (e) => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+        drag.moved = true;
+        const src = el.querySelector(`.iv-slot[data-i="${drag.i}"]`);
+        drag.ghost = src.cloneNode(true); drag.ghost.classList.add('iv-ghost'); document.body.appendChild(drag.ghost);
+        src.classList.add('dragging'); el.classList.add('iv-dragging');
+      }
+      if (drag.ghost) {
+        drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+        el.querySelectorAll('.iv-slot.over').forEach((o) => o.classList.remove('over'));
+        const h = hitAt(e.clientX, e.clientY);
+        if (h.slot) h.slot.classList.add('over');
+        const dz = H.$('iv-dropzone'); if (dz) dz.classList.toggle('hot', h.drop);
+      }
+    };
+    const up = (e) => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (d.ghost) d.ghost.remove();
+      el.classList.remove('iv-dragging');
+      if (!d.moved) { H.invSel = H.invSel === d.i ? -1 : d.i; G.Audio.play('ui_hover'); redraw(); return; }
+      const h = hitAt(e.clientX, e.clientY);
+      if (h.slot) swap(d.i, +h.slot.dataset.i);
+      else if (h.drop) drop(d.i);
+      redraw();
+    };
+    if (H._invMove) { window.removeEventListener('pointermove', H._invMove); window.removeEventListener('pointerup', H._invUp); }
+    H._invMove = move; H._invUp = up;
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+
+    const eqb = H.$('iv-equip'); if (eqb) eqb.onclick = () => { pl.equip(H.invSel); G.Audio.play('equip'); redraw(); };
+    const dropBtn = H.$('iv-drop'); if (dropBtn) dropBtn.onclick = () => { drop(H.invSel); redraw(); };
+    el.querySelectorAll('[data-da]').forEach((b) => b.onclick = () => { const t = b.dataset.da, n = b.dataset.n === 'all' ? pl.ammo[t] : Math.min(pl.ammo[t], +b.dataset.n); if (n <= 0) return; pl.ammo[t] -= n; G.Loot.spawnAmmo(t, n, pl.pos.x + fx, pl.pos.y + 1, pl.pos.z + fz, fx * 2, 2, fz * 2).pickDelay = 1.5; G.Audio.play('drop'); H.renderInventory(); });
+    el.querySelectorAll('[data-dm]').forEach((b) => b.onclick = () => { const m = b.dataset.dm, n = b.dataset.n === 'all' ? pl.mats[m] : Math.min(pl.mats[m], +b.dataset.n); if (n <= 0) return; pl.mats[m] -= n; G.Loot.spawnMat(m, n, pl.pos.x + fx, pl.pos.y + 1, pl.pos.z + fz, fx * 2, 2, fz * 2).pickDelay = 1.5; G.Audio.play('drop'); H.renderInventory(); });
   };
   H.showPause = function (on) {
     H.paused = on;

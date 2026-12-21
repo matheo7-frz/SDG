@@ -1,5 +1,5 @@
 {
- "version": "1.6.1",
+ "version": "1.7.0",
  "date": "2026-12-21",
  "cartes": [
   {
@@ -24,6 +24,17 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.7.0",
+   "date": "2026-12-21",
+   "notes": [
+    "Nouvel inventaire : glisser-déposer des objets d'une case à l'autre, glisser hors de l'inventaire ou clic droit pour jeter, double-clic pour prendre en main, munitions et matériaux à jeter par 10, 30 ou tout.",
+    "Nouvelle emote : Danse House (vraie danse capturée en mouvement).",
+    "Sons du jeu rangés en dossiers (un dossier par son) : mêmes sons pour tout le monde, volume réglé automatiquement pour ne pas faire mal aux oreilles.",
+    "Son général plus doux.",
+    "SDG Launcher 1.1.2 : se met à jour tout seul, sans rien demander."
+   ]
+  },
   {
    "version": "1.6.1",
    "date": "2026-12-21",
@@ -106,7 +117,7 @@
  "fichiers": [
   [
    "jeu/css/hud.css",
-   46202
+   50606
   ],
   [
    "jeu/css/menu.css",
@@ -130,7 +141,7 @@
   ],
   [
    "jeu/js/core/audio.js",
-   88960
+   91014
   ],
   [
    "jeu/js/core/input.js",
@@ -142,7 +153,7 @@
   ],
   [
    "jeu/js/core/storage.js",
-   4897
+   5169
   ],
   [
    "jeu/js/core/utils.js",
@@ -194,7 +205,7 @@
   ],
   [
    "jeu/js/game/cosmetics.js",
-   31578
+   31741
   ],
   [
    "jeu/js/game/crown.js",
@@ -266,7 +277,7 @@
   ],
   [
    "jeu/js/game/player.js",
-   27743
+   28020
   ],
   [
    "jeu/js/game/ranked.js",
@@ -314,7 +325,7 @@
   ],
   [
    "jeu/js/game/ybot.js",
-   9049
+   9213
   ],
   [
    "jeu/js/gfx/ambient.js",
@@ -358,7 +369,7 @@
   ],
   [
    "jeu/js/models/ybot.js",
-   447702
+   785240
   ],
   [
    "jeu/js/net/net.js",
@@ -366,11 +377,11 @@
   ],
   [
    "jeu/js/ui/hud.js",
-   67047
+   72115
   ],
   [
    "jeu/js/ui/menu.js",
-   69952
+   69757
   ],
   [
    "jeu/js/ui/social.js",
@@ -403,12 +414,16 @@
   [
    "jeu/js/world/vegetation.js",
    22238
+  ],
+  [
+   "jeu/sons/sons.json",
+   2
   ]
  ],
  "launcher_fichiers": [
   [
    "index.html",
-   4497
+   4069
   ],
   [
    "manifest.webmanifest",
@@ -416,7 +431,7 @@
   ],
   [
    "launcher/app.js",
-   20232
+   20523
   ],
   [
    "launcher/fond.jpg",
@@ -443,5 +458,5 @@
    38914
   ]
  ],
- "exe_version": "1.1.1"
+ "exe_version": "1.1.2"
 }

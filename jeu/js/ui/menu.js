@@ -716,7 +716,7 @@
       toggle('invertY', 'Inverser l\'axe vertical') +
       slider('fov', 'Champ de vision', 65, 100, 1);
     else if (MN.setTab === 'Graphismes') body = choice('quality', 'Qualité graphique', [[0, 'Basse'], [1, 'Moyenne'], [2, 'Élevée'], [3, 'Épique']]) + choice('viewDist', 'Distance d\'affichage', [[0, 'Proche'], [1, 'Moyenne'], [2, 'Loin'], [3, 'Épique']]) + toggle('dynRes', 'Résolution dynamique (vise 60 IPS)') + toggle('bloom', 'Halo lumineux (bloom)') + '<div class="sub" style="margin-top:8px">Basse : pas d\'herbe, ombres simples, résolution réduite (pour les PC modestes). Épique : ombres 4K, herbe dense, pleine résolution.</div>';
-    else if (MN.setTab === 'Audio') body = slider('volMaster', 'Volume général', 0, 1, 0.01, pct) + slider('volMusic', 'Musique', 0, 1, 0.01, pct) + slider('volSfx', 'Effets sonores', 0, 1, 0.01, pct) + slider('volAmbience', 'Ambiance (pluie, tempête, vent)', 0, 1, 0.01, pct) + toggle('soundViz', 'Visualiser les effets sonores (tirs, pas, coffres…)') + (G.CustomSounds ? toggle('customSounds', 'Pack de sons perso', 'Tes sons à toi (fichier sons/pack_perso.js) : tir du pompe, potion de bouclier, mort, victoire. Désactivé = sons SDG.') : '');
+    else if (MN.setTab === 'Audio') body = slider('volMaster', 'Volume général', 0, 1, 0.01, pct) + slider('volMusic', 'Musique', 0, 1, 0.01, pct) + slider('volSfx', 'Effets sonores', 0, 1, 0.01, pct) + slider('volAmbience', 'Ambiance (pluie, tempête, vent)', 0, 1, 0.01, pct) + toggle('soundViz', 'Visualiser les effets sonores (tirs, pas, coffres…)');
     else {
       // TOUCHES : clic sur une case puis appui sur la nouvelle touche
       const groups = {};

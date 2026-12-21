@@ -22,13 +22,13 @@
     // chaîne de sortie : coupe-bas → compresseur « colle » → léger relief → limiteur (pas de saturation)
     const hpf = c.createBiquadFilter(); hpf.type = 'highpass'; hpf.frequency.value = 25; hpf.Q.value = 0.7;
     A.comp = c.createDynamicsCompressor();
-    A.comp.threshold.value = -18; A.comp.knee.value = 10; A.comp.ratio.value = 3.5;
+    A.comp.threshold.value = -22; A.comp.knee.value = 14; A.comp.ratio.value = 3;
     A.comp.attack.value = 0.004; A.comp.release.value = 0.18;
     const lowShelf = c.createBiquadFilter(); lowShelf.type = 'lowshelf'; lowShelf.frequency.value = 110; lowShelf.gain.value = 3;
     const presence = c.createBiquadFilter(); presence.type = 'peaking'; presence.frequency.value = 3200; presence.Q.value = 0.8; presence.gain.value = 1.5;
-    const harsh = c.createBiquadFilter(); harsh.type = 'peaking'; harsh.frequency.value = 7500; harsh.Q.value = 1.2; harsh.gain.value = -2.5;
+    const harsh = c.createBiquadFilter(); harsh.type = 'peaking'; harsh.frequency.value = 6500; harsh.Q.value = 0.9; harsh.gain.value = -4;
     A.limiter = c.createDynamicsCompressor();
-    A.limiter.threshold.value = -2.5; A.limiter.knee.value = 0; A.limiter.ratio.value = 20;
+    A.limiter.threshold.value = -6; A.limiter.knee.value = 0; A.limiter.ratio.value = 20;
     A.limiter.attack.value = 0.0008; A.limiter.release.value = 0.09;
     A.master.connect(hpf); hpf.connect(A.comp); A.comp.connect(lowShelf); lowShelf.connect(presence); presence.connect(harsh); harsh.connect(A.limiter); A.limiter.connect(c.destination);
     A.musicBus = c.createGain(); A.musicBus.connect(A.master);
@@ -516,6 +516,7 @@
     if (lp && lp.t === now && lp.n > 3) return;
     if (lp && lp.t === now) lp.n++; else A.lastPlay[key] = { t: now, n: 1 };
     const r = RANGES[name] || [8, 120];
+    if (A.custom['o:' + name]) { A.playCustom('o:' + name, { pos: opts.pos, vol: opts.vol, range: r, delay: opts.delay }); return; }
     if (name === 'pump' && A.hasCustom('pump')) { A.playCustom('pump', { pos: opts.pos, vol: opts.vol, range: r }); return; }
     if (bankPlay(name, opts, r)) return;
     const o = out(opts, r[0], r[1]);
@@ -876,36 +877,54 @@
   //  PACK DE SONS PERSO (fichier sons/pack_perso.js)
   // ============================================================
   A.custom = {};
+  // ------------------------------------------------------------
+  //  SONS DU JEU EN DOSSIERS (sons/<dossier>/fichier) — mêmes sons pour
+  //  tout le monde, changés seulement par le créateur sur GitHub.
+  // ------------------------------------------------------------
+  // dossier -> son du jeu remplacé
+  A.FOLDERS = {
+    'tir-fusil-pompe': 'pump', 'tir-fusil-assaut': 'ar', 'tir-mitraillette': 'smg', 'tir-pistolet': 'pistol', 'tir-sniper': 'sniper', 'tir-revolver': 'revolver', 'tir-minigun': 'minigun', 'lance-roquettes': 'rocket', 'explosion': 'explosion',
+    'rechargement': 'reload', 'potion-bouclier': 'shield', 'boire': 'drink', 'bandage': 'bandage', 'kit-de-soin': 'medkit',
+    'mort': 'death', 'victoire': 'victory', 'elimination': 'elim', 'touche': 'hitmarker', 'tir-dans-la-tete': 'headshot', 'bouclier-casse': 'shield_break',
+    'construction': 'build', 'edition': 'edit', 'pioche': 'swing', 'coffre': 'chest_open', 'ramasser': 'pickup', 'pas': 'step', 'saut': 'jump', 'atterrissage': 'land',
+    'planeur': 'glider_open', 'bus-klaxon': 'bus_horn', 'saut-du-bus': 'bus_jump', 'tempete-alerte': 'storm_warning', 'clic-menu': 'ui_click', 'jouer': 'ui_play', 'niveau-superieur': 'levelup',
+    'musique-danse-house': 'emote_house',
+  };
+  // sons qui ont leur propre branchement dans le jeu (les autres remplacent le son du même nom)
+  const HOOKED = { pump: 1, shield: 1, death: 1, victory: 1, emote_house: 1 };
+  A.custom = A.custom || {}; A.customGain = {};
+  function addCustom(k, buf) {
+    // volume confortable : même niveau pour tous les sons, sans pic qui fait mal aux oreilles
+    let peak = 0, sum = 0, n = 0;
+    for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i += 4) { const a = Math.abs(d[i]); if (a > peak) peak = a; sum += a * a; n++; } }
+    const rms = Math.sqrt(sum / Math.max(1, n)) || 0.1;
+    A.customGain[k] = Math.min(0.85 / Math.max(peak, 0.01), 0.14 / rms, 4);
+    A.custom[k] = buf;
+  }
+  function decodeInto(k, ab) { return A.ctx.decodeAudioData(ab).then((buf) => addCustom(k, buf)).catch((e) => console.warn('son', k, e)); }
   A.loadCustom = function () {
     if (!A.ctx) return;
-    // sons perso chargés depuis SDG Launcher (stockés sur ce PC, jamais publiés)
-    try {
-      const rq = indexedDB.open('sdg-launcher', 1);
-      rq.onupgradeneeded = () => rq.result.createObjectStore('sons');
-      rq.onsuccess = () => {
-        const db = rq.result;
-        if (!db.objectStoreNames.contains('sons')) return;
-        const st = db.transaction('sons', 'readonly').objectStore('sons');
-        const cur = st.openCursor();
-        cur.onsuccess = () => {
-          const c = cur.result; if (!c) return;
-          const k = c.key, blob = c.value && c.value.blob;
-          if (blob && blob.arrayBuffer) blob.arrayBuffer().then((ab) => A.ctx.decodeAudioData(ab)).then((buf) => { A.custom[k] = buf; }).catch(() => {});
-          c.continue();
-        };
-      };
-    } catch (e) {}
+    // 1) sons du dépôt GitHub (dossier sons/, liste dans sons/sons.json)
+    if (location.protocol.startsWith('http')) {
+      fetch('sons/sons.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((list) => {
+        if (!list) return;
+        for (const e of list) {
+          const key = A.FOLDERS[e.dossier]; if (!key || !e.fichier) continue;
+          fetch('sons/' + encodeURIComponent(e.dossier) + '/' + encodeURIComponent(e.fichier)).then((r) => r.ok ? r.arrayBuffer() : null).then((ab) => { if (ab) decodeInto(HOOKED[key] ? key : 'o:' + key, ab); });
+        }
+      }).catch(() => {});
+    }
+    // 2) pack local (version .zip pour jouer chez soi)
     const P = G.CustomSounds;
-    if (!P) return;
-    for (const k in P) {
+    if (!P) return;    for (const k in P) {
       try {
         const b64 = P[k].split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        A.ctx.decodeAudioData(u.buffer).then((buf) => { A.custom[k] = buf; }).catch((e) => console.warn('son perso', k, e));
+        decodeInto(k, u.buffer);
       } catch (e) { console.warn('son perso', k, e); }
     }
   };
-  A.hasCustom = (k) => !!A.custom[k] && !(G.Store && G.Store.data && G.Store.data.settings.customSounds === false);
+  A.hasCustom = (k) => !!A.custom[k];
   // joue un son perso (spatialisé si pos) ; renvoie un objet pour pouvoir l'arrêter
   A.playCustom = function (k, opts) {
     opts = opts || {};
@@ -915,11 +934,13 @@
     if (!o) return null;
     const s = A.ctx.createBufferSource(); s.buffer = A.custom[k];
     if (opts.rate) s.playbackRate.value = opts.rate;
-    const g = A.ctx.createGain(); g.gain.value = 1;
+    if (opts.loop) s.loop = true;
+    const lv = A.customGain[k] || 1;
+    const g = A.ctx.createGain(); g.gain.value = lv;
     s.connect(g); g.connect(o.input);
     const t = A.ctx.currentTime + (opts.delay || 0);
     s.start(t);
-    if (opts.maxDur) { g.gain.setValueAtTime(1, t + Math.max(0, opts.maxDur - 0.35)); g.gain.linearRampToValueAtTime(0.0001, t + opts.maxDur); s.stop(t + opts.maxDur + 0.05); }
+    if (opts.maxDur) { g.gain.setValueAtTime(lv, t + Math.max(0, opts.maxDur - 0.35)); g.gain.linearRampToValueAtTime(0.0001, t + opts.maxDur); s.stop(t + opts.maxDur + 0.05); }
     return { stop: () => { try { const n = A.ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0.0001, n + 0.12); s.stop(n + 0.15); } catch (e) {} } };
   };
 

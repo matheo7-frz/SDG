@@ -1,0 +1,7 @@
+SON : Ramasser un objet
+
+Mets UN fichier audio dans ce dossier (mp3, ogg ou wav), avec le nom que tu veux.
+Il remplacera ce son pour TOUS les joueurs à la prochaine mise à jour.
+Dossier vide (seulement ce fichier) = le son SDG d'origine.
+Le volume est réglé automatiquement (pas de son qui fait mal aux oreilles).
+Attention : le dépôt est public, mets seulement des sons que tu as le droit de partager.

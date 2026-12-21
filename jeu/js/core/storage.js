@@ -40,8 +40,8 @@
       customSounds: true,       // pack de sons perso (sons/pack_perso.js)
     },
     level: 1, xp: 0, totalXp: 0, stars: 0, vbucks: 1500,
-    unlocked: ['skin_recrue', 'skin_recrue2', 'skin_recrue3', 'skin_recrue4', 'back_none', 'pick_default', 'glider_default', 'trail_none', 'emote_danse', 'emote_salut', 'wrap_none', 'spray_gg', 'spray_smiley'],
-    equipped: { spray: 'spray_gg', skin: 'skin_recrue', back: 'back_none', pickaxe: 'pick_default', glider: 'glider_default', trail: 'trail_none', wrap: 'wrap_none', emotes: ['emote_danse', 'emote_salut', null, null, null, null] },
+    unlocked: ['skin_recrue', 'skin_recrue2', 'skin_recrue3', 'skin_recrue4', 'back_none', 'pick_default', 'glider_default', 'trail_none', 'emote_danse', 'emote_salut', 'emote_house', 'wrap_none', 'spray_gg', 'spray_smiley'],
+    equipped: { spray: 'spray_gg', skin: 'skin_recrue', back: 'back_none', pickaxe: 'pick_default', glider: 'glider_default', trail: 'trail_none', wrap: 'wrap_none', emotes: ['emote_danse', 'emote_salut', 'emote_house', null, null, null] },
     stats: { matches: 0, wins: 0, kills: 0, top10: 0, top25: 0, damage: 0, deaths: 0, bestKills: 0, playTime: 0, chests: 0, mats: 0, builds: 0 },
     challenges: null, // généré au premier lancement
     rank: { pts: 0, best: 0, matches: 0 },
@@ -60,6 +60,8 @@
     for (const k in def.stats) if (d.stats[k] === undefined) d.stats[k] = def.stats[k];
     for (const k in def.equipped) if (d.equipped[k] === undefined) d.equipped[k] = def.equipped[k];
     for (const u of def.unlocked) if (d.unlocked.indexOf(u) < 0) d.unlocked.push(u);
+    // la Danse House arrive dans la roue des emotes si une place est libre
+    if (d.equipped.emotes && d.equipped.emotes.indexOf('emote_house') < 0) { const k = d.equipped.emotes.indexOf(null); if (k >= 0) d.equipped.emotes[k] = 'emote_house'; }
     S.data = d;
     return d;
   };

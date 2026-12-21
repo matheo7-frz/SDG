@@ -95,6 +95,7 @@
 
   // ---------------- EMOTES ----------------
   add('emote', 'emote_danse', 'Danse SDG', 'commun', { anim: 'default', music: 'disco', loop: true });
+  add('emote', 'emote_house', 'Danse House', 'épique', { anim: 'default', music: 'house', loop: true, mixamo: true }, 'Une vraie danse capturée en mouvement.');
   add('emote', 'emote_salut', 'Salut', 'commun', { anim: 'wave', loop: false, dur: 2.2 });
   add('emote', 'emote_floss', 'Le Balancier', 'rare', { anim: 'floss', music: 'floss', loop: true });
   add('emote', 'emote_applaudir', 'Applaudissements', 'peu commun', { anim: 'clap', loop: false, dur: 2.5 });

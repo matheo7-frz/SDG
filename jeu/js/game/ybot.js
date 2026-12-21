@@ -75,7 +75,8 @@
     out.identity(); for (const n of list) out.multiply(n.quaternion); return out;
   }
 
-  function pickClip(a) {
+  function pickClip(a, R) {
+    if (a.emote && R && R.actions[a.emote]) return [a.emote, 1];
     const sp = a.speed || 0, ang = a.moveAng || 0;
     if (!a.grounded && Math.abs(a.vy || 0) > 1.5) return ['jump', 1];
     if (sp < 0.4) return ['idle', 1];
@@ -88,7 +89,8 @@
   function applyRig(c, R, dt) {
     const a = c.anim, J = c.J;
     // choix de l'animation
-    const [want, ts] = pickClip(a);
+    const [want, ts] = pickClip(a, R);
+    const emote = want === a.emote;
     const act = R.actions[want] || R.actions.idle;
     if (R.cur !== want && act) {
       const prev = R.actions[R.cur];
@@ -96,7 +98,7 @@
       if (prev) prev.crossFadeTo(act, 0.18, false);
       R.cur = want;
     }
-    if (act) act.setEffectiveTimeScale(want === 'idle' || want === 'jump' ? 1 : Math.max(0.6, Math.min(1.7, ts)));
+    if (act) act.setEffectiveTimeScale(want === 'idle' || want === 'jump' || emote ? 1 : Math.max(0.6, Math.min(1.7, ts)));
     const over = a.reload > 0.05 && (a.speed || 0) < 0.5 ? 'reload' : null;
     if (over && R.over !== over && R.actions[over]) { R.actions[over].reset().setEffectiveWeight(1).fadeIn(0.15).play(); R.over = over; }
     if (!over && R.over) { R.actions[R.over].fadeOut(0.2); R.over = null; }
@@ -106,7 +108,7 @@
     // bras Mixamo seulement avec une arme à feu en main (sinon : bras du jeu)
     const gun = a.hold === 'rifle' || a.hold === 'pistol' || a.hold === 'rocket' || a.hold === 'shotgun' || a.hold === 'sniper';
     const busyArms = a.swing > 0 || a.build > 0 || a.heal > 0 || a.emote;
-    const useArms = gun && !busyArms;
+    const useArms = emote || (gun && !busyArms);
     // poids : transition douce quand on passe d'un mode à l'autre
     R.w = Math.min(1, R.w + dt * 6);
     const w = R.w;
@@ -158,7 +160,7 @@
     if (!R || !YB.enabled) return;
     const a = c.anim;
     // animations du jeu pour tout ce que le pack ne couvre pas (chute, planeur, nage, glissade, emotes…)
-    const ok = a.mode === 'ground' && !a.emote && !(a.crouch > 0.3);
+    const ok = (a.mode === 'ground' && !a.emote && !(a.crouch > 0.3)) || (a.emote && R.actions[a.emote]);
     if (!ok) { R.w = 0; return; }
     try { applyRig(c, R, dt); } catch (e) { console.warn('Animations Mixamo :', e); c.rig = null; }
   };

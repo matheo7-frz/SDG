@@ -1,0 +1,23 @@
+# Quand le créateur change un son (ou un fichier du jeu) directement sur GitHub,
+# cette automatisation met à jour version.json : tous les launchers téléchargent la mise à jour.
+name: Publier la mise à jour SDG
+on:
+  push:
+    branches: [main]
+    paths: ['jeu/**']
+permissions:
+  contents: write
+jobs:
+  publier:
+    if: ${{ github.actor != 'github-actions[bot]' && !startsWith(github.event.head_commit.message, 'SDG ') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nouvelle version
+        run: python3 outils/publier.py --auto
+      - name: Enregistrer
+        run: |
+          git config user.name "SDG Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Mise à jour automatique des sons" && git push)

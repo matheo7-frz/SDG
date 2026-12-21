@@ -240,7 +240,8 @@ namespace SDGLauncher
                 var online = new Version(v["exe_version"] as string);
                 if (online <= new Version(Program.Version)) return;
                 updateAsked = true;
-                if (MessageBox.Show(this, "Une nouvelle version de SDG Launcher est disponible (" + online + ").\n\nLa mettre à jour maintenant ? (quelques secondes)", "SDG Launcher", MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return;
+                // mise à jour automatique, sans question : on prévient juste l'interface
+                Post("{\"type\":\"selfupdate\",\"version\":\"" + online + "\"}");
                 byte[] b = await http.GetByteArrayAsync(Raw + "telecharger/SDG-Launcher-Setup.exe?v=" + online);
                 string tmp = Path.Combine(Path.GetTempPath(), "SDG-Launcher-Setup.exe");
                 File.WriteAllBytes(tmp, b);

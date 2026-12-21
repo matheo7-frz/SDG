@@ -6,16 +6,29 @@ import json, os, sys, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 v = json.load(open('version.json', encoding='utf-8')) if os.path.exists('version.json') else {'historique': []}
+if len(sys.argv) > 1 and sys.argv[1] == '--auto':
+    a, b, c = (v.get('version', '1.0.0').split('.') + ['0', '0'])[:3]
+    sys.argv = [sys.argv[0], f'{a}.{b}.{int(c) + 1}', 'Mise à jour des sons du jeu.']
 if len(sys.argv) > 1:
     ver, notes = sys.argv[1], sys.argv[2:]
     date = datetime.date.today().isoformat()
     v['version'], v['date'] = ver, date
     v['historique'] = [h for h in v.get('historique', []) if h['version'] != ver]
     v['historique'].insert(0, {'version': ver, 'date': date, 'notes': notes})
+# liste des sons déposés (un fichier audio par dossier)
+AUDIO = ('.mp3', '.ogg', '.wav', '.m4a', '.webm')
+sons = []
+if os.path.isdir('jeu/sons'):
+    for d in sorted(os.listdir('jeu/sons')):
+        p = os.path.join('jeu/sons', d)
+        if not os.path.isdir(p): continue
+        aud = sorted(f for f in os.listdir(p) if f.lower().endswith(AUDIO))
+        if aud: sons.append({'dossier': d, 'fichier': aud[0]})
+    json.dump(sons, open('jeu/sons/sons.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 files = []
 for dp, dn, fn in os.walk('jeu'):
-    dn[:] = [d for d in dn if d != 'sons']
     for f in sorted(fn):
+        if f == 'LISEZ-MOI.txt': continue
         p = os.path.join(dp, f).replace(os.sep, '/')
         files.append([p, os.path.getsize(p)])
 v['fichiers'] = sorted(files)
