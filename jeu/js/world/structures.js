@@ -267,6 +267,7 @@
     opts = opts || {};
     e.hp -= dmg;
     const by = opts.by;
+    if (e.type === 'build' && e.key && by && by.isPlayer && !opts.net && G.Net && G.Net.match) G.Net.sendBuildDamage(e.key, dmg);
     // récolte à la pioche
     let gained = 0;
     if (opts.pickaxe && e.yield > 0 && by && W.HARVEST[e.mat]) {

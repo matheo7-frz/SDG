@@ -32,6 +32,50 @@
   const fmtMo = (b) => (b / 1048576).toFixed(1).replace('.', ',') + ' Mo';
   const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
 
+  // ---------- compte Discord (appli Discord « SDG ») ----------
+  const DISCORD_APP = '1584221830154293361';
+  const FN = 'https://ctlpisttwjiyfygfsiqm.supabase.co/functions/v1/sdg-login';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0bHBpc3R0d2ppeWZ5Z2ZzaXFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjkxMTksImV4cCI6MjExMzM0NTExOX0.75E7LUkyDf1t_QhwUlLbhdq8PO_pVGdL41mFwWG2IOA';
+  const redirectUri = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html';
+  const acct = { profile: null };
+  function discordLogin(silent) {
+    const st = Math.random().toString(36).slice(2);
+    try { sessionStorage.setItem('sdg_state', st); } catch (e) {}
+    location.href = 'https://discord.com/oauth2/authorize?client_id=' + DISCORD_APP + '&response_type=token&scope=identify&state=' + st + '&redirect_uri=' + encodeURIComponent(redirectUri()) + (silent ? '&prompt=none' : '');
+  }
+  function discordToken() { try { const a = JSON.parse(localStorage.getItem('sdg_discord') || 'null'); if (a && a.exp > Date.now()) return a.token; } catch (e) {} return null; }
+  // retour de Discord : #access_token=...
+  (function () {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('access_token')) {
+      let ok = true; try { const st = sessionStorage.getItem('sdg_state'); ok = !st || st === h.get('state'); } catch (e) {}
+      if (ok) localStorage.setItem('sdg_discord', JSON.stringify({ token: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) || 604800) * 1000 - 60000 }));
+      history.replaceState(null, '', location.pathname);
+    } else if (h.get('error')) history.replaceState(null, '', location.pathname);
+    if (new URLSearchParams(location.search).get('login') === '1') { history.replaceState(null, '', location.pathname); if (!discordToken()) discordLogin(false); }
+  })();
+  async function loadAccount() {
+    const t = discordToken();
+    if (!t) { acct.profile = null; renderAcct(); return; }
+    try {
+      const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ discord_token: t, action: 'me' }) });
+      const j = await r.json();
+      if (j.relogin) { localStorage.removeItem('sdg_discord'); discordLogin(true); return; }
+      acct.profile = j.profile || null; acct.friends = j.friends || [];
+    } catch (e) { acct.offline = true; }
+    renderAcct();
+  }
+  function renderAcct() {
+    const el = $('acct'); if (!el) return;
+    const p = acct.profile;
+    if (!p) { el.innerHTML = '<button class="btn-discord" id="acct-login">Se connecter avec Discord</button><span style="display:block;margin-top:6px;font-size:11px;color:#a890c0">Pour les amis et le multijoueur</span>'; $('acct-login').onclick = () => discordLogin(false); return; }
+    const nf = (acct.friends || []).filter((f) => f.status === 'accepted').length, req = (acct.friends || []).filter((f) => f.status === 'pending' && f.dir === 'in').length;
+    el.innerHTML = `<div class="row"><img src="${p.avatar_url || ''}" referrerpolicy="no-referrer" alt=""><div><b></b><span>${nf} ami${nf > 1 ? 's' : ''}${req ? ' · ' + req + ' demande' + (req > 1 ? 's' : '') : ''}</span></div></div><a class="out" id="acct-out">Se déconnecter</a>`;
+    el.querySelector('b').textContent = p.pseudo;
+    $('acct-out').onclick = () => { if (confirm('Se déconnecter de Discord ?')) { localStorage.removeItem('sdg_discord'); acct.profile = null; renderAcct(); } };
+  }
+  loadAccount();
+
   // ---------- service worker (hors ligne) ----------
   if (!NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 

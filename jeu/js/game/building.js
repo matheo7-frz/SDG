@@ -237,6 +237,7 @@
       if (actor && actor.anim) actor.anim.build = 1;
     }
     if (actor) actor.stats.builds = (actor.stats.builds || 0) + 1;
+    if (actor && actor.isPlayer && G.Net && G.Net.match) G.Net.sendBuild({ type: t.type, dir: t.dir, yOff: t.yOff, i: t.i, j: t.j, k: t.k, x: t.x, y: t.y, z: t.z, rotY: t.rotY, key: t.key }, mat);
     // pousse les personnages coincés dans un sol/toit
     return e;
   };
@@ -415,17 +416,28 @@
     if (e.dead) return;
     const t = e.t;
     if (t.type === 'ramp') {
-      if (ed.rampChanged) { t.dir = ed.rampDir; t.rotY = [-Math.PI / 2, Math.PI, Math.PI / 2, 0][t.dir]; e.mesh.rotation.y = t.rotY; B.makeColliders(e); G.Audio.play('edit_confirm', { pos: [t.x, t.y + 1, t.z] }); }
+      if (ed.rampChanged) { B.applyEdit(e, 0, ed.rampDir); if (G.Net && G.Net.match) G.Net.sendEdit(e.key, 0, ed.rampDir); }
       return;
     }
     const full = t.type === 'wall' ? 511 : 15;
     if (ed.sel === full) return; // tout sélectionné : invalide
     if (ed.sel === e.editMask) return;
-    e.editMask = ed.sel;
-    e.mesh.geometry = t.type === 'wall' ? B.wallGeo(e.editMask) : B.floorGeo(e.editMask);
+    B.applyEdit(e, ed.sel, null);
+    if (G.Net && G.Net.match) G.Net.sendEdit(e.key, ed.sel, null);
+    // pièces qui ne tiennent plus
+  };
+  // applique une édition (aussi utilisé pour les éditions des autres joueurs en multijoueur)
+  B.applyEdit = function (e, mask, rampDir) {
+    const t = e.t;
+    if (t.type === 'ramp') {
+      if (rampDir == null) return;
+      t.dir = rampDir; t.rotY = [-Math.PI / 2, Math.PI, Math.PI / 2, 0][t.dir]; e.mesh.rotation.y = t.rotY;
+    } else {
+      e.editMask = mask;
+      e.mesh.geometry = t.type === 'wall' ? B.wallGeo(e.editMask) : B.floorGeo(e.editMask);
+    }
     B.makeColliders(e);
     G.Audio.play('edit_confirm', { pos: [t.x, t.y + 1, t.z] });
-    // pièces qui ne tiennent plus
   };
   B.cancelEdit = function () { if (B.edit) { G.scene.remove(B.edit.group); B.edit = null; } };
   // Nom de l'édition (pour l'interface)

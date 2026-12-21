@@ -88,11 +88,14 @@
     M.rumble = S.mode === 'rumble';
     M.ranked = !!S.ranked && !M.playground && !M.rumble;
     M.zeroBuild = !!S.zeroBuild && !M.playground;
+    // multijoueur : pas de bots, même graine pour tout le monde (bus, tempête)
+    M.rng = M.multi ? U.RNG(M.multi.seed) : null;
+    if (M.multi) { M.playground = false; M.rumble = false; M.ranked = false; M.zeroBuild = !!M.multi.zb; }
     const baseDiff = M.ranked ? G.Ranked.botDiff() : S.difficulty;
     M.botDiff = baseDiff;
     M.teamScore = [0, 0]; M.RUMBLE_TARGET = 40;
     G.Storm.PHASES = M.rumble ? G.Storm.RUMBLE_PHASES : G.Storm.phasesFor(Math.round(baseDiff));
-    const n = M.playground ? 0 : M.rumble ? 31 : S.bots;
+    const n = M.multi ? 0 : M.playground ? 0 : M.rumble ? 31 : S.bots;
     const skins = G.Cosmetics.skinsForBots();
     const backs = G.Cosmetics.byCat('back'), picks = G.Cosmetics.byCat('pickaxe'), gliders = G.Cosmetics.byCat('glider'), trails = G.Cosmetics.byCat('trail'), wraps = G.Cosmetics.byCat('wrap');
     const names = U.shuffle(G.BOT_NAMES.slice());
@@ -105,12 +108,14 @@
       const b = new G.Bot({ name: names[i % names.length] + (i >= names.length ? i : ''), diff, cos: { skin: U.pick(skins).id, back: Math.random() < 0.6 ? U.pick(backs).id : 'back_none', pickaxe: U.pick(picks).id, glider: U.pick(gliders).id, trail: Math.random() < 0.4 ? U.pick(trails).id : 'trail_none', wrap: Math.random() < 0.3 ? U.pick(wraps).id : 'wrap_none' } });
       M.bots.push(b);
     }
-    M.total = n + 1;
+    const remotes = M.multi && G.Net ? G.Net.matchStart(M.multi) : [];
+    M.total = n + 1 + remotes.length;
     M.alive = M.total;
     // île d'attente
     const sp = G.POI.spawnPoints;
     const all = [pl].concat(M.bots);
-    G.Duo.setup(pl, M.bots, M.rumble ? 16 : S.mode === 'squad' ? 4 : S.mode === 'duo' ? 2 : 1);
+    G.Duo.setup(pl, M.bots, M.multi ? 1 : M.rumble ? 16 : S.mode === 'squad' ? 4 : S.mode === 'duo' ? 2 : 1);
+    for (const r of remotes) { const q = sp[(Math.random() * sp.length) | 0]; r.pos.set(q[0], G.Phys.supportAt(q[0], q[1], 60, 0.3, 0) + 0.05, q[1]); r.team = 1000 + remotes.indexOf(r); }
     if (G.Crown) G.Crown.setup();
     if (G.Aug) G.Aug.setup();
     if (G.Medal) G.Medal.clear();
@@ -272,7 +277,7 @@
     }
     if (killer && killer.isPlayer) M.challengeEvent('kill', { weapon: o.weapon, head: o.head, dist: Math.hypot(killer.pos.x - victim.pos.x, killer.pos.z - victim.pos.z) });
     // victoire ? (une seule équipe encore en vie)
-    const aliveAll = [G.player].concat(M.bots).filter((a) => !a.dead);
+    const aliveAll = [G.player].concat(M.bots, G.Net && G.Net.match ? G.Net.remoteList() : []).filter((a) => !a.dead);
     const teams = new Set(aliveAll.map((a) => a.team));
     if (aliveAll.length && teams.size <= 1 && !M.victoryDone) {
       M.victoryDone = true;
@@ -446,6 +451,7 @@
     G.HUD.notify('RÉAPPARITION — ' + p.name.toUpperCase(), 2.5);
   };
   M.leave = function () {
+    if (G.Net && G.Net.match) G.Net.matchEnd();
     Game.state = 'menu';
     G.Weather.reset(false); G.Weather.update(0.016, G.camera.position, 0);
     G.Events.reset(false);
@@ -599,6 +605,7 @@
     if (dt > 0) {
       pl.update(dt);
       for (const b of M.bots) b.update(dt);
+      if (G.Net && G.Net.match) G.Net.update(dt);
       G.NPC.update(dt);
       // séparation joueur / bots proches
       for (const b of M.bots) {

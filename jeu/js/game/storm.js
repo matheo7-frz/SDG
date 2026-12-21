@@ -85,7 +85,8 @@
     let best = null;
     for (let i = 0; i < 60; i++) {
       const maxOff = Math.max(0, (S.phase === 0 ? 400 : c.r) - r);
-      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * maxOff * (S.phase === 0 ? 0.55 : 0.9);
+      const rnd = (G.Match && G.Match.rng) || Math.random;
+      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * maxOff * (S.phase === 0 ? 0.55 : 0.9);
       const x = (S.phase === 0 ? 0 : c.x) + Math.cos(a) * d, z = (S.phase === 0 ? 0 : c.z) + Math.sin(a) * d;
       const h = G.Terrain.height(x, z);
       if (h > 1.5 || i > 50) { best = { x, z, r }; if (h > 1.5) break; }

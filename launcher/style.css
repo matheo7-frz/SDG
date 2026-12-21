@@ -21,6 +21,14 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .nav:hover { background: rgba(255,255,255,0.07); color: #fff; }
 .nav.sel { background: linear-gradient(90deg, rgba(255,176,32,0.22), rgba(255,176,32,0.04)); color: #ffd070; box-shadow: inset 3px 0 0 #ffb020; }
 .side-fill { flex: 1; }
+.acct { margin: 0 4px 14px; padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
+.acct .row { display: flex; align-items: center; gap: 10px; }
+.acct img { width: 38px; height: 38px; border-radius: 50%; background: #3a1a6a; object-fit: cover; }
+.acct b { display: block; font-size: 14px; color: #fff; }
+.acct span { font-size: 11px; color: #a890c0; }
+.acct .out { font-size: 11px; color: #a890c0; text-decoration: underline; cursor: pointer; margin-top: 6px; display: inline-block; }
+.btn-discord { width: 100%; padding: 10px; border-radius: 8px; background: #5865f2; color: #fff; font-weight: 700; font-size: 13px; }
+.btn-discord:hover { background: #4752c4; }
 .credit { font-size: 12px; color: #a890c0; padding: 10px 14px 4px; }
 .credit b { color: #ffb020; }
 .socials { display: flex; gap: 6px; padding: 0 10px; flex-wrap: wrap; }

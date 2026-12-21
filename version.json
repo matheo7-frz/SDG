@@ -1,5 +1,5 @@
 {
- "version": "1.4.2",
+ "version": "1.5.0",
  "date": "2026-12-21",
  "cartes": [
   {
@@ -24,6 +24,17 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.5.0",
+   "date": "2026-12-21",
+   "notes": [
+    "SDG EN LIGNE : connexion avec Discord dans SDG Launcher (tu restes connecté).",
+    "Amis : ajoute tes amis avec leur pseudo SDG, accepte/refuse les demandes, vois qui est en ligne.",
+    "Groupe jusqu'à 4 : invite tes amis, le chef lance la partie pour tout le monde.",
+    "Parties publiques (bouton 🌐 En ligne) : jusqu'à 16 vrais joueurs, chacun pour soi.",
+    "Multijoueur : on voit les autres bouger, tirer, construire, éditer ; dégâts, éliminations, butin et coffres partagés."
+   ]
+  },
   {
    "version": "1.4.2",
    "date": "2026-12-21",
@@ -83,7 +94,7 @@
   ],
   [
    "jeu/css/menu.css",
-   20725
+   23356
   ],
   [
    "jeu/css/style.css",
@@ -91,7 +102,7 @@
   ],
   [
    "jeu/index.html",
-   3445
+   3570
   ],
   [
    "jeu/js/core/audio.js",
@@ -115,7 +126,7 @@
   ],
   [
    "jeu/js/game/actor.js",
-   49889
+   50063
   ],
   [
    "jeu/js/game/augment.js",
@@ -143,11 +154,11 @@
   ],
   [
    "jeu/js/game/building.js",
-   22367
+   22935
   ],
   [
    "jeu/js/game/bus.js",
-   5510
+   5560
   ],
   [
    "jeu/js/game/character.js",
@@ -155,7 +166,7 @@
   ],
   [
    "jeu/js/game/combat.js",
-   40510
+   41104
   ],
   [
    "jeu/js/game/cosmetics.js",
@@ -207,11 +218,11 @@
   ],
   [
    "jeu/js/game/loot.js",
-   17397
+   17486
   ],
   [
    "jeu/js/game/match.js",
-   43667
+   44356
   ],
   [
    "jeu/js/game/mech.js",
@@ -251,7 +262,7 @@
   ],
   [
    "jeu/js/game/storm.js",
-   7130
+   7011
   ],
   [
    "jeu/js/game/tornado.js",
@@ -302,6 +313,10 @@
    14665
   ],
   [
+   "jeu/js/lib/supabase.js",
+   223499
+  ],
+  [
    "jeu/js/lib/three.min.js",
    667797
   ],
@@ -310,12 +325,20 @@
    13364
   ],
   [
+   "jeu/js/net/net.js",
+   23960
+  ],
+  [
    "jeu/js/ui/hud.js",
    67047
   ],
   [
    "jeu/js/ui/menu.js",
    69873
+  ],
+  [
+   "jeu/js/ui/social.js",
+   12982
   ],
   [
    "jeu/js/world/arch.js",
@@ -335,7 +358,7 @@
   ],
   [
    "jeu/js/world/structures.js",
-   17767
+   17498
   ],
   [
    "jeu/js/world/terrain.js",
@@ -349,7 +372,7 @@
  "launcher_fichiers": [
   [
    "index.html",
-   4379
+   4418
   ],
   [
    "manifest.webmanifest",
@@ -357,7 +380,7 @@
   ],
   [
    "launcher/app.js",
-   15516
+   19068
   ],
   [
    "launcher/fond.jpg",
@@ -365,7 +388,7 @@
   ],
   [
    "launcher/style.css",
-   8874
+   9598
   ],
   [
    "icons/favicon.png",

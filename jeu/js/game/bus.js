@@ -55,8 +55,9 @@
 
   BUS.start = function () {
     // trajet aléatoire passant près du centre
-    const a = Math.random() * Math.PI * 2;
-    const off = U.rand(-160, 160);
+    const rnd = (G.Match && G.Match.rng) || Math.random;
+    const a = rnd() * Math.PI * 2;
+    const off = -160 + rnd() * 320;
     const nx = -Math.sin(a), nz = Math.cos(a);
     const cx = nx * off, cz = nz * off;
     BUS.dir.set(Math.cos(a), 0, Math.sin(a));

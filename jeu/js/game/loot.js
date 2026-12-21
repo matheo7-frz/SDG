@@ -183,6 +183,7 @@
   L.openChest = function (c, by) {
     if (c.opened) return;
     c.opened = true; c.openT = 0.001;
+    if (by && by.isPlayer && G.Net && G.Net.match) G.Net.sendChest(L.chests.indexOf(c));
     G.Audio.play('chest_open', { pos: [c.x, c.y + 0.5, c.z] });
     for (let i = 0; i < 40; i++) G.FX.glow.spawn(c.x, c.y + 0.6, c.z, U.rand(-2, 2), U.rand(2, 6), U.rand(-2, 2), c.rare ? 0.3 : 1, c.rare ? 0.6 : 0.8, c.rare ? 1 : 0.3, U.rand(0.1, 0.25), U.rand(0.6, 1.2), 5, 1);
     const yaw = c.g.rotation.y;

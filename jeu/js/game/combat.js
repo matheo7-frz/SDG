@@ -311,6 +311,7 @@
   const by_isPlayer = (o) => !!(o && o.by && o.by.isPlayer);
   CB.damageActor = function (t, dmg, o) {
     if (!t || t.dead || t.invulnerable) return 0;
+    if (t.isRemote) return G.Net.hitRemote(t, dmg, o || {});
     o = o || {};
     // pas de tir allié
     if (o.by && o.by !== t && G.Duo && G.Duo.sameTeam(o.by, t)) return 0;
@@ -375,6 +376,14 @@
   CB.eliminate = function (victim, killer, o) {
     if (victim.dead) return;
     o = o || {};
+    // multijoueur : on prévient les autres de notre élimination (avec notre butin)
+    if (victim.isPlayer && G.Net && G.Net.match) {
+      const drops = [];
+      for (const s of victim.slots) if (s) drops.push({ kind: 'item', item: s });
+      for (const t in victim.ammo) if (victim.ammo[t] > 0) drops.push({ kind: 'ammo', type: t, amount: victim.ammo[t] });
+      for (const t in victim.mats) if (victim.mats[t] > 0) drops.push({ kind: 'mat', type: t, amount: victim.mats[t] });
+      G.Net.sendDeath(killer, o, drops);
+    }
     victim.downed = false;
     victim.die(killer, o);
     if (killer && killer !== victim && !victim.npc && !victim.isCreature) { killer.stats.kills++; if (killer.onKill) killer.onKill(victim); }
