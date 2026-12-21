@@ -162,7 +162,20 @@
       const g = CH.gliderModel(MN.previewGlider2 || eq.glider); g.position.y = 1.9; c.root.add(g); MN.previewGlider = g; c.anim.mode = 'glide';
     }
   };
-  MN.previewEmote = function (id) { if (MN.preview) { MN.preview.anim.emote = id; MN.preview.anim.emoteT = 0; const it = C.items[id]; if (it && it.music) G.Audio.playMusic('emote_' + it.music, { vol: 0.9 }); else if (MN.screen !== 'title') MN.menuMusic(); } };
+  MN.stopEmoteSnd = function () { if (MN.emoteSnd) { MN.emoteSnd.stop(); MN.emoteSnd = null; } };
+  MN.previewEmote = function (id) {
+    if (!MN.preview) return;
+    MN.stopEmoteSnd();
+    MN.preview.anim.emote = id; MN.preview.anim.emoteT = 0;
+    const it = C.items[id];
+    // musique déposée sur GitHub (dossier sons/musique-danse-house…) en priorité
+    if (it && it.music && G.Audio.hasCustom('emote_' + it.music)) {
+      G.Audio.stopMusic(0.2);
+      MN.emoteSnd = G.Audio.playCustom('emote_' + it.music, { loop: !!it.loop, maxDur: it.loop ? 0 : 12 });
+      MN.emoteMusicId = id;
+    } else if (it && it.music) G.Audio.playMusic('emote_' + it.music, { vol: 0.9 });
+    else if (MN.screen !== 'title') MN.menuMusic();
+  };
   MN.menuMusic = function () { G.Audio.playMusic('menu'); };
 
   MN.frame = function (dt) {
@@ -204,6 +217,7 @@
       c.root.position.set(MN.previewX || 0, 0, 0);
       c.anim.speed = 0; c.anim.grounded = true;
       if (c.anim.emote && CH.emoteDone(c)) { c.anim.emote = null; }
+      if (MN.emoteSnd && (!c.anim.emote || MN.screen !== 'salon' || G.Game.state !== 'menu')) { MN.stopEmoteSnd(); if (G.Game.state === 'menu' && MN.screen !== 'title') MN.menuMusic(); }
       CH.animate(c, dt);
       if (c.anim.mode === 'glide') { c.root.position.y = 0.4 + Math.sin(G.clock.time * 1.5) * 0.08; }
     }
