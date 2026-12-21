@@ -1,5 +1,5 @@
 {
- "version": "1.10.2",
+ "version": "1.10.3",
  "date": "2026-12-21",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.10.3",
+   "date": "2026-12-21",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.10.2",
    "date": "2026-12-21",
@@ -493,16 +500,16 @@
    24249
   ],
   [
-   "jeu/sons/demande-ami/1221.mp4",
-   69794
+   "jeu/sons/demande-ami/1221.mp3",
+   34721
   ],
   [
-   "jeu/sons/musique-danse-house/Sommet du chaos [1080p].mp4",
-   10047449
+   "jeu/sons/musique-danse-house/Sommet du chaos [1080p].mp3",
+   1788485
   ],
   [
    "jeu/sons/sons.json",
-   2
+   147
   ]
  ],
  "launcher_fichiers": [
