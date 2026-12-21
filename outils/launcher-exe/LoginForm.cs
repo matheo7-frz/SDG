@@ -49,7 +49,7 @@ namespace SDGLauncher
             string frag = "";
             try { frag = new Uri(e.Uri).Fragment.TrimStart('#'); } catch { }
             string token = null, exp = "604800", err = null;
-            foreach (var part in frag.Split('&'))
+            foreach (var part in frag.Split(new[] { '&' }))
             {
                 int i = part.IndexOf('='); if (i <= 0) continue;
                 string k = part.Substring(0, i), v = Uri.UnescapeDataString(part.Substring(i + 1));

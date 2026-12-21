@@ -242,7 +242,7 @@ namespace SDGLauncher
                 updateAsked = true;
                 // pas plus d'un essai toutes les 15 minutes pour la même version (évite toute boucle)
                 string mark = Path.Combine(Program.InstallDir, "maj-launcher.txt");
-                try { var old = File.Exists(mark) ? File.ReadAllText(mark).Split('|') : null; if (old != null && old.Length == 2 && old[0] == online.ToString() && (DateTime.UtcNow - new DateTime(long.Parse(old[1]), DateTimeKind.Utc)).TotalMinutes < 15) return; } catch { }
+                try { var old = File.Exists(mark) ? File.ReadAllText(mark).Split(new[] { '|' }) : null; if (old != null && old.Length == 2 && old[0] == online.ToString() && (DateTime.UtcNow - new DateTime(long.Parse(old[1]), DateTimeKind.Utc)).TotalMinutes < 15) return; } catch { }
                 File.WriteAllText(mark, online + "|" + DateTime.UtcNow.Ticks);
                 byte[] b = await http.GetByteArrayAsync(Raw + "telecharger/SDG-Launcher-Setup.exe?v=" + online + "&t=" + DateTime.UtcNow.Ticks);
                 string tmp = Path.Combine(Path.GetTempPath(), "SDG-Launcher-Setup.exe");
