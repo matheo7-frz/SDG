@@ -11,6 +11,7 @@
   // ------------------------------------------------------------
   //  Scène 3D du salon
   // ------------------------------------------------------------
+  const LOBBY_SPOTS = [[1.75, -0.6], [-1.75, -0.6], [3.3, -1.4]];
   function buildLobbyScene() {
     const s = new THREE.Scene();
     // fond dégradé
@@ -46,7 +47,7 @@
       const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.3, 6), grassM); g.add(top);
       if (Math.random() < 0.7) { const t = new THREE.Mesh(new THREE.ConeGeometry(r * 0.4, r * 1.4, 6), new THREE.MeshLambertMaterial({ color: 0x2f7a35, flatShading: true })); t.position.set(r * 0.3, r * 0.7, 0); g.add(t); }
       const a = i / 7 * Math.PI * 1.4 - Math.PI * 0.7 + Math.PI;
-      g.position.set(Math.sin(a) * U.rand(9, 16), U.rand(-1, 5), Math.cos(a) * U.rand(9, 16));
+      g.position.set(Math.sin(a) * U.rand(18, 26), U.rand(-2, 3), Math.cos(a) * U.rand(18, 26));
       g.userData.base = g.position.y; g.userData.ph = Math.random() * 6;
       s.add(g); MN.islands.push(g);
     }
@@ -66,6 +67,17 @@
     MN.lobbyCam.lookAt(0, 1.0, 0);
     MN.rotY = 0.35; MN.rotV = 0;
     MN.particles = [];
+    // socles et rayons de lumière des places du groupe (façon salon SDG)
+    MN.pads = [];
+    const padM = new THREE.MeshLambertMaterial({ color: 0x2a1650 }), ringM = new THREE.MeshBasicMaterial({ color: 0xffa020, transparent: true, opacity: 0.85 });
+    const beamM = new THREE.MeshBasicMaterial({ color: 0xb070ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    for (const sp of LOBBY_SPOTS) {
+      const g = new THREE.Group();
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.14, 32), padM); pad.position.y = -0.07; g.add(pad);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 8, 48), ringM); ring.rotation.x = Math.PI / 2; ring.position.y = 0.01; g.add(ring);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 3.2, 32, 1, true), beamM); beam.position.y = 1.6; beam.visible = false; g.add(beam);
+      g.userData.beam = beam; g.position.set(sp[0], 0, sp[1]); s.add(g); MN.pads.push(g);
+    }
   }
 
   // Personnage d'aperçu
@@ -83,32 +95,57 @@
   };
   // Coéquipiers IA affichés à côté du joueur dans le salon (duo / section)
   MN.lobbyMates = [];
+  MN.mateEmotes = {};
   MN.refreshLobbyMates = function () {
-    const s = G.Store.data.settings;
-    const n = MN.tab === 'salon' && MN.screen === 'salon' ? (s.mode === 'squad' ? 3 : s.mode === 'duo' ? 1 : 0) : 0;
-    if (MN.lobbyMates.length === n) return;
-    for (const m of MN.lobbyMates) { G.Char.dispose(m.c); if (m.tag) MN.lobbyScene.remove(m.tag); }
+    const N = G.Net, inLobby = MN.tab === 'salon' && MN.screen === 'salon';
+    const party = inLobby && N && N.party ? N.party.members.filter((m) => m.id !== N.me()).slice(0, 3) : [];
+    const sig = inLobby + '|' + party.map((m) => m.id + ':' + (m.skin || '')).join(',');
+    if (MN.mateSig === sig) return;
+    MN.mateSig = sig;
+    for (const m of MN.lobbyMates) G.Char.dispose(m.c);
     MN.lobbyMates = [];
-    if (!MN.mateSkins) {
-      const pool = C.skinsForBots().filter((i) => !i.styleOf || Math.random() < 0.5);
-      MN.mateSkins = [0, 1, 2].map(() => U.pick(pool).id);
-      MN.mateNames = U.shuffle((G.BOT_NAMES || ['Alpha', 'Bravo', 'Charlie']).slice()).slice(0, 3);
-    }
-    const spots = [[1.55, -0.7], [-1.55, -0.7], [2.9, -1.5]];
-    for (let i = 0; i < n; i++) {
-      const c = CH.build(MN.mateSkins[i], { back: U.pick(C.byCat('back')).id });
+    party.forEach((pm, i) => {
+      const skin = C.items[pm.skin] && C.items[pm.skin].cat === 'skin' ? pm.skin : 'skin_recrue';
+      const c = CH.build(skin, {});
       c.anim.hold = 'none';
       MN.lobbyScene.add(c.root);
-      // étiquette de nom
-      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 48;
-      const x = cv.getContext('2d'); x.fillStyle = 'rgba(0,20,60,0.7)'; x.fillRect(0, 6, 256, 36); x.fillStyle = '#7fe0ff'; x.font = 'bold 24px Arial'; x.textAlign = 'center'; x.fillText(MN.mateNames[i], 128, 33);
-      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-      const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-      tag.scale.set(1.2, 0.225, 1);
-      MN.lobbyScene.add(tag);
-      MN.lobbyMates.push({ c, tag, x: spots[i][0], z: spots[i][1], ph: Math.random() * 6 });
-    }
+      MN.lobbyMates.push({ c, id: pm.id, x: LOBBY_SPOTS[i][0], z: LOBBY_SPOTS[i][1], ph: Math.random() * 6 });
+    });
   };
+  MN.onMateEmote = function (id, emote) {
+    const m = MN.lobbyMates.find((x) => x.id === id);
+    if (m && C.items[emote]) { m.c.anim.emote = emote; m.c.anim.emoteT = 0; }
+  };
+  // étiquettes HTML au-dessus de chaque place (pseudo + prêt / pas prêt, ou « + » pour inviter)
+  const _tv = new THREE.Vector3();
+  function updateTags() {
+    const box = document.getElementById('lb-tags'); if (!box) return;
+    if (MN.screen !== 'salon') { if (box.innerHTML) box.innerHTML = ''; MN.tagSig = ''; return; }
+    const N = G.Net, party = N && N.party ? N.party : null;
+    const me = { pseudo: (N && N.profile && N.profile.pseudo) || G.Store.data.name || 'Joueur', leader: party && party.leader === N.me(), ready: true, self: true };
+    const slots = [me];
+    for (let i = 0; i < 3; i++) {
+      const m = MN.lobbyMates[i];
+      if (m) { const pm = party.members.find((x) => x.id === m.id) || {}; slots.push({ pseudo: pm.pseudo || '?', leader: party.leader === m.id, ready: party.leader === m.id || !!pm.ready, id: m.id }); }
+      else slots.push(null);
+    }
+    const sig = JSON.stringify(slots);
+    if (sig !== MN.tagSig) {
+      MN.tagSig = sig;
+      box.innerHTML = slots.map((sl, i) => sl ? `<div class="lt" data-i="${i}"><div class="lt-n">${sl.leader ? '👑 ' : ''}${MN.esc(sl.pseudo)}</div><div class="lt-s ${sl.ready ? 'ok' : 'no'}">${sl.self && !party ? 'Toi' : sl.leader ? 'Chef du groupe' : sl.ready ? 'Prêt' : 'Pas prêt'}</div></div>`
+        : `<button class="lt-plus" data-i="${i}" title="Inviter un ami">+</button>`).join('');
+      box.querySelectorAll('.lt-plus').forEach((b) => b.onclick = () => { G.Audio.play('ui_click'); MN.showTab('amis'); });
+    }
+    const cam = MN.lobbyCam, w = window.innerWidth, h = window.innerHeight;
+    box.querySelectorAll('[data-i]').forEach((el) => {
+      const i = +el.dataset.i;
+      const x = i === 0 ? (MN.previewX || 0) : LOBBY_SPOTS[i - 1][0], z = i === 0 ? 0 : LOBBY_SPOTS[i - 1][1];
+      _tv.set(x, el.classList.contains('lt-plus') ? 1.0 : 2.02, z).project(cam);
+      el.style.left = ((_tv.x + 1) / 2 * w) + 'px'; el.style.top = ((1 - _tv.y) / 2 * h) + 'px';
+    });
+    MN.pads.forEach((p, i) => { p.userData.beam.visible = !!MN.lobbyMates[i]; });
+  }
+  MN.esc = (t) => String(t == null ? '' : t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   MN.updatePreviewExtras = function () {
     const c = MN.preview;
     if (!c) return;
@@ -155,7 +192,7 @@
     for (const g of MN.islands) { g.userData.ph += dt * 0.6; g.position.y = g.userData.base + Math.sin(g.userData.ph) * 0.3; g.rotation.y += dt * 0.05; }
     if (MN.bus) {
       const t = G.clock.time * 0.12;
-      MN.bus.position.set(Math.sin(t) * 16 - 2, 2.2 + Math.sin(t * 3) * 0.4, -34 + Math.cos(t) * 5);
+      MN.bus.position.set(Math.sin(t) * 22 - 2, 6.5 + Math.sin(t * 3) * 0.4, -48 + Math.cos(t) * 5);
       MN.bus.rotation.y = Math.atan2(Math.sin(t) * 5, Math.cos(t) * 14);
       if (MN.bus.children[MN.bus.children.length - 1]) MN.bus.traverse((o) => { if (o.userData.flame) o.scale.y = 0.8 + Math.random() * 0.5; });
     }
@@ -172,19 +209,24 @@
     }
     for (const m of MN.lobbyMates) {
       m.ph += dt;
-      m.c.root.position.set((MN.previewX || 0) + m.x, 0, m.z);
-      m.c.root.rotation.y = Math.sin(m.ph * 0.4) * 0.25 + (m.x > 0 ? -0.25 : 0.25);
+      m.c.root.position.set(m.x, 0, m.z);
+      m.c.root.rotation.y = (m.x > 0 ? -0.3 : 0.3) + Math.sin(m.ph * 0.4) * 0.08;
       m.c.anim.speed = 0; m.c.anim.grounded = true;
-      if (!m.c.anim.emote && Math.random() < dt * 0.05) { m.c.anim.emote = U.pick(['emote_danse', 'emote_salut', 'emote_floss', 'emote_applaudir']); m.c.anim.emoteT = 0; }
-      if (m.c.anim.emote && (CH.emoteDone(m.c) || m.c.anim.emoteT > 4)) m.c.anim.emote = null;
+      if (m.c.anim.emote && (CH.emoteDone(m.c) || m.c.anim.emoteT > 12)) m.c.anim.emote = null;
       CH.animate(m.c, dt);
-      m.tag.position.set(m.c.root.position.x, 2.35, m.z);
     }
+    for (const p of MN.pads) p.visible = MN.screen === 'salon';
+    for (const g of MN.islands) g.visible = MN.screen !== 'salon';
+    if (MN.bus) MN.bus.visible = MN.screen !== 'salon';
+    updateTags();
     // caméra : position selon l'écran
     const cam = MN.lobbyCam;
     const tx = MN.camX || 0;
     cam.position.x = U.damp(cam.position.x, tx, 4, dt);
-    cam.lookAt(cam.position.x, 1.0, 0);
+    const wide = MN.screen === 'salon';
+    cam.position.z = U.damp(cam.position.z, wide ? 9.4 : 6.2, 4, dt);
+    cam.position.y = U.damp(cam.position.y, wide ? 1.55 : 1.25, 4, dt);
+    cam.lookAt(cam.position.x + (wide ? 0.5 : 0), wide ? 1.05 : 1.0, 0);
     // particules
     G.renderer.setClearColor(0x2060d0);
     G.Post.render(MN.lobbyScene, cam);
@@ -219,7 +261,8 @@
         <div class="icon-btn" id="btn-settings" title="Paramètres">⚙</div>${/launcher=1/.test(location.search) ? '<div class="icon-btn" id="btn-launcher" title="Retour à SDG Launcher" style="margin-left:8px">⏻</div>' : ''}
       </div>
       <div id="m-lobby" class="menu-screen hidden">
-        <div class="news"><h3 class="fn">NOUVEAUTÉS — SAISON 1</h3>
+        <div class="lb-card" id="lb-card"></div>
+        <div class="news hidden" id="lobby-news"><button class="btn" id="news-close" style="float:right">✕</button><h3 class="fn">NOUVEAUTÉS — SAISON 1</h3>
           <p style="color:#ffd070">★ BIENVENUE DANS SDG ! Nouveau nom, nouveau logo, nouvelles couleurs.</p>
           <p style="color:#ffd070">★ SÉRIES D'ÉLIMINATIONS : enchaîne les éliminations en moins de 12 s → DOUBLE, TRIPLE… jusqu'à SDG IMPARABLE, avec XP bonus. Série de 5, 10 et 15 sans mourir : +50 bouclier.</p>
           <p style="color:#ffd070">★ RÉCOMPENSE DU JOUR : connecte-toi chaque jour pour gagner jusqu'à 750 SDG-Coins (cycle de 7 jours).</p>
@@ -240,17 +283,23 @@
           <p>• Nouvelles armes : arc, arc explosif, sabre lumineux, pistolet à silex. Véhicules : VOITURES et cabriolets de sport, MOTONEIGES, karts (avec radio), bateaux, avions, HÉLICOPTÈRES et MÉCHAS DE COMBAT !</p>
           <p>• Événements en direct : météorite et OVNI. Couronnes de la victoire, ballons, tourelles, barils explosifs, mode ZÉRO CONSTRUCTION, caméra libre (P).</p>
           <p>• Établis, tyroliennes, cachettes, pêche, glissade, escalade, boutique quotidienne, météo dynamique.</p></div>
+        <div id="lb-tags"></div>
         <div class="player-tag"><input id="name-input" maxlength="16" spellcheck="false"><div class="ps" id="lobby-skin-name"></div></div>
-        <div class="hint-drag">Glissez pour faire tourner le personnage</div>
+        <div class="lb-bottom"><button class="btn" id="lb-emote">😃 EMOTES <small>[B]</small></button><button class="btn" id="lb-friends">👥 AMIS</button><button class="btn" id="lb-news">📰 NOUVEAUTÉS</button></div>
+        <div id="lb-wheel" class="hidden"></div>
         <div class="play-wrap">
           <div class="mode-card">
+            <div class="mc-k">MODE DE JEU</div>
             <div class="mt fn" id="mode-title">SOLO · BATTLE ROYALE</div>
             <div class="ms" id="mode-sub"></div>
+            <button class="btn mc-change" id="mc-change">CHANGER DE MODE ▾</button>
+            <div class="mc-opts hidden" id="mc-opts">
             <div class="opt-row"><span class="lbl">Mode</span><span class="chip" data-mode="solo">Solo</span><span class="chip" data-mode="duo">Duo</span><span class="chip" data-mode="squad">Section (4)</span><span class="chip" data-mode="rumble">Équipe contre équipe</span><span class="chip" data-mode="playground">Terrain de jeu</span><span class="chip" data-mode="creative">🎨 Créatif</span></div>
             <div class="opt-row"><span class="lbl">Construction</span><span class="chip" data-zb="0">Avec construction</span><span class="chip" data-zb="1">Zéro construction</span></div>
             <div class="opt-row" id="rk-row"><span class="lbl">Partie</span><span class="chip" data-rk="0">Normale</span><span class="chip" data-rk="1">Classée</span><span id="rk-mini"></span></div>
             <div class="opt-row"><span class="lbl">Difficulté</span><span class="chip" data-d="0">Facile</span><span class="chip" data-d="1">Normal</span><span class="chip" data-d="2">Difficile</span><span class="chip" data-d="3">Pro</span></div>
             <div class="opt-row"><span class="lbl">Joueurs</span><span class="chip" data-b="29">30</span><span class="chip" data-b="49">50</span><span class="chip" data-b="74">75</span><span class="chip" data-b="99">100</span></div>
+            </div>
           </div>
           <button id="btn-play">JOUER</button>
         </div>
@@ -272,6 +321,16 @@
       t.addEventListener('mouseenter', () => G.Audio.play('ui_hover'));
     });
     $('btn-play').addEventListener('click', () => MN.startMatchmaking());
+    $('mc-change').addEventListener('click', () => { G.Audio.play('ui_click'); $('mc-opts').classList.toggle('hidden'); $('mc-change').textContent = $('mc-opts').classList.contains('hidden') ? 'CHANGER DE MODE ▾' : 'FERMER ▴'; });
+    $('lb-news').addEventListener('click', () => { G.Audio.play('ui_click'); $('lobby-news').classList.toggle('hidden'); });
+    $('news-close').addEventListener('click', () => { G.Audio.play('ui_back'); $('lobby-news').classList.add('hidden'); });
+    $('lb-friends').addEventListener('click', () => { G.Audio.play('ui_click'); MN.showTab('amis'); });
+    $('lb-emote').addEventListener('click', () => MN.toggleLobbyWheel());
+    document.addEventListener('keydown', (e) => {
+      if (MN.screen !== 'salon' || G.Game.state !== 'menu' || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
+      if (G.Input.codeIs ? G.Input.codeIs('emote', e.code) : e.code === 'KeyB') MN.toggleLobbyWheel();
+      else if (e.code === 'Escape' && !$('lb-wheel').classList.contains('hidden')) MN.toggleLobbyWheel(false);
+    });
     $('btn-play').addEventListener('mouseenter', () => G.Audio.play('ui_hover'));
     if ($('btn-launcher')) $('btn-launcher').addEventListener('click', () => { G.Store.save(); location.href = '../index.html'; });
     $('btn-settings').addEventListener('click', () => { G.Audio.play('ui_click'); MN.openSettings(false); });
@@ -367,6 +426,37 @@
     MN.refreshTop();
     MN.refreshLobbyMates();
   };
+  // roue des emotes du salon (les amis du groupe voient la danse)
+  MN.toggleLobbyWheel = function (force) {
+    const w = document.getElementById('lb-wheel'); if (!w) return;
+    const open = force === undefined ? w.classList.contains('hidden') : force;
+    if (!open) { w.classList.add('hidden'); return; }
+    const em = (G.Store.data.equipped.emotes || []).filter((id) => id && C.items[id]);
+    w.innerHTML = '<div class="lw-c fn">EMOTES</div>' + em.map((id, i) => {
+      const a = (i / Math.max(em.length, 1)) * Math.PI * 2 - Math.PI / 2;
+      return `<button class="lw-i" data-em="${id}" style="left:${50 + Math.cos(a) * 36}%;top:${50 + Math.sin(a) * 36}%"><img src="${MN.iconFor(C.items[id])}"><span>${MN.esc(C.items[id].name)}</span></button>`;
+    }).join('') + (em.length ? '' : '<div class="lw-empty">Équipe des emotes dans le Casier</div>');
+    w.querySelectorAll('[data-em]').forEach((b) => b.onclick = () => { MN.lobbyEmote(b.dataset.em); w.classList.add('hidden'); });
+    w.classList.remove('hidden');
+    G.Audio.play('ui_click');
+  };
+  MN.lobbyEmote = function (id) {
+    MN.previewEmote(id);
+    if (G.Net && G.Net.lobbyEmote) G.Net.lobbyEmote(id);
+  };
+  // carte de gauche : saison, niveau, passe, défis
+  MN.renderLobbyCard = function () {
+    const el = document.getElementById('lb-card'); if (!el) return;
+    const d = G.Store.data, X = G.Store.XP_PER_LEVEL;
+    const ch = G.Match.ensureChallenges();
+    const list = ch.list.filter((c) => !c.done).slice(0, 3);
+    el.innerHTML = `<div class="lc-season fn">SAISON 1</div>
+      <div class="lc-lvl"><div class="lc-badge fn">${d.level}</div><div class="lc-l"><div class="lc-t fn">NIVEAU ${d.level}</div><div class="lc-bar"><i style="width:${d.xp / X * 100}%"></i></div><div class="lc-x">${d.xp} / ${X} XP</div></div></div>
+      <button class="lc-pass" id="lc-pass"><span class="fn">PASSE SDG</span><small>Palier ${Math.min(d.level, C.PASS_TIERS)} / ${C.PASS_TIERS} ▸</small></button>
+      <div class="lc-h fn">DÉFIS DE LA SEMAINE ${ch.week}</div>` +
+      (list.length ? list.map((c) => { const def = G.Match.challengeDef(c.id); return def ? `<div class="lc-ch"><div>${MN.esc(def.name)}</div><div class="lc-cb"><div class="lc-bar"><i style="width:${c.progress / def.goal * 100}%"></i></div><b>${c.progress} / ${def.goal}</b></div></div>` : ''; }).join('') : '<div class="lc-ch">Tous les défis sont terminés !</div>');
+    document.getElementById('lc-pass').onclick = () => { G.Audio.play('ui_click'); MN.showTab('pass'); };
+  };
   MN.refreshTop = function () {
     const d = G.Store.data;
     document.getElementById('top-lvl').textContent = d.level;
@@ -400,6 +490,7 @@
     else document.getElementById('mode-sub').textContent = (s.bots + 1) + ' joueurs' + (tsize > 1 ? ' · ' + Math.ceil((s.bots + 1) / tsize) + ' équipes de ' + tsize : '') + ' · Bots ' + ['faciles', 'normaux', 'difficiles', 'pros'][s.difficulty] + ' · Île de 1,6 km';
     document.getElementById('name-input').value = G.Store.data.name;
     MN.refreshLobbyMates();
+    MN.renderLobbyCard();
     const sk = C.items[G.Store.data.equipped.skin];
     document.getElementById('lobby-skin-name').textContent = sk ? sk.name + ' · Niveau ' + G.Store.data.level : '';
   };

@@ -1,5 +1,5 @@
 {
- "version": "1.9.1",
+ "version": "1.10.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.10.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Nouveau salon : places du groupe avec socles et rayons, pseudo et Prêt/Pas prêt au-dessus des amis, + pour inviter, emotes dans le salon (les amis voient la danse), carte Saison/Niveau/Défis, boîte Mode de jeu. Bob, le nouveau héros de SDG. Personnages avec une carrure plus réaliste."
+   ]
+  },
   {
    "version": "1.9.1",
    "date": "2026-12-22",
@@ -169,7 +176,7 @@
   ],
   [
    "jeu/css/menu.css",
-   28963
+   33701
   ],
   [
    "jeu/css/style.css",
@@ -249,7 +256,7 @@
   ],
   [
    "jeu/js/game/character.js",
-   67236
+   66269
   ],
   [
    "jeu/js/game/combat.js",
@@ -257,7 +264,7 @@
   ],
   [
    "jeu/js/game/cosmetics.js",
-   31741
+   31740
   ],
   [
    "jeu/js/game/creative.js",
@@ -429,7 +436,7 @@
   ],
   [
    "jeu/js/net/net.js",
-   26668
+   27266
   ],
   [
    "jeu/js/ui/hud.js",
@@ -437,11 +444,11 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   73677
+   80795
   ],
   [
    "jeu/js/ui/social.js",
-   19042
+   19130
   ],
   [
    "jeu/js/world/arch.js",

@@ -68,7 +68,7 @@
   MN.startMatchmaking = function () {
     const s = G.Store.data.settings;
     if (N.party && N.partySize() > 1) {
-      if (!N.isLeader()) { MN.netToast('Seul le chef du groupe peut lancer la partie'); return; }
+      if (!N.isLeader()) { N.setReady(!N.ready); G.Audio.play(N.ready ? 'ui_play' : 'ui_back'); return; }
       G.Audio.play('ui_play');
       N.startGroupMatch();
       return;
@@ -149,11 +149,12 @@
     const badge = document.getElementById('soc-badge');
     if (badge) { const n = N.invites.length + N.friends.filter((f) => f.status === 'pending' && f.dir === 'in').length; badge.textContent = n || ''; }
     renderPartyBox();
+    if (MN.refreshLobbyMates) MN.refreshLobbyMates();
     if (MN.screen === 'amis') MN.renderSocial();
     const btn = document.getElementById('btn-play');
     if (btn && MN.screen === 'salon') {
       if (N.queue) btn.textContent = 'ANNULER';
-      else if (N.party && N.partySize() > 1) btn.textContent = N.isLeader() ? 'JOUER (' + N.partySize() + ')' : 'PRÊT';
+      else if (N.party && N.partySize() > 1) btn.textContent = N.isLeader() ? 'JOUER (' + N.partySize() + ')' : (N.ready ? 'PAS PRÊT' : 'PRÊT');
       else btn.textContent = 'JOUER';
     }
   };

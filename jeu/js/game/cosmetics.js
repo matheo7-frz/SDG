@@ -25,7 +25,7 @@
 
   // ---------------- TENUES ----------------
   // Paramètres lus par character.js
-  add('skin', 'skin_recrue', 'Recrue', 'commun', { body: 'm', skin: 0xe8b894, hair: { style: 'short', color: 0x5a3a22 }, top: { style: 'tshirt', color: 0x6a8a6a, color2: 0x4a6a4a, pattern: 'pocket' }, pants: { color: 0x3a4a6a }, shoes: 0x3a2a1e, face: { mouth: 'smile', brows: 'normal' } }, 'Tenue par défaut.');
+  add('skin', 'skin_recrue', 'Bob', 'commun', { body: 'm', skin: 0xd9a27c, hair: { style: 'spiky', color: 0x1c1410 }, top: { style: 'hoodie', color: 0x5a2a9a, color2: 0xff9a1a }, pants: { color: 0x26232e }, shoes: 0xf2f2f2, face: { mouth: 'grin', brows: 'thick' } }, 'Bob, le héros de SDG. Tenue par défaut.');
   add('skin', 'skin_recrue2', 'Recrue (Rosa)', 'commun', { body: 'f', skin: 0xc68a60, hair: { style: 'bun', color: 0x2a1a12 }, top: { style: 'tshirt', color: 0xd87a3a, color2: 0xb85a2a, pattern: 'stripe' }, pants: { color: 0x4a5a3a }, shoes: 0x2a2a2a, face: { mouth: 'smile', brows: 'thin' } }, 'Tenue par défaut.');
   add('skin', 'skin_recrue3', 'Recrue (Traqueur)', 'commun', { body: 'f', skin: 0xf0c8a8, hair: { style: 'pony', color: 0xc89a4a }, top: { style: 'tank', color: 0x7a5ab0, color2: 0x5a3a90 }, pants: { color: 0x2a2a3a }, shoes: 0x5a5a5a, face: { mouth: 'serious', brows: 'thin' } });
   add('skin', 'skin_recrue4', 'Recrue (Étincelle)', 'commun', { body: 'm', skin: 0x8a5a3a, hair: { style: 'buzz', color: 0x1a1a1a }, top: { style: 'tshirt', color: 0xc83a3a, color2: 0xa82a2a, pattern: 'logo' }, pants: { color: 0x5a4a3a }, shoes: 0x2a2a2a, face: { mouth: 'grin', brows: 'thick' } });

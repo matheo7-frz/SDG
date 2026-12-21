@@ -187,7 +187,7 @@
     const add = (parent, g, m, x, y, z, name) => { const o = new THREE.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; parent.add(o); meshes.push(o); if (name) J[name] = o; return o; };
     const grp = (parent, x, y, z, name) => { const g = new THREE.Bone(); g.position.set(x || 0, y || 0, z || 0); parent.add(g); if (name) J[name] = g; return g; };
 
-    const sw = f ? 0.9 : 1.0; // largeur d'épaules
+    const sw = f ? 0.94 : 1.14; // largeur d'épaules : carrure de héros
     J.body = grp(root, 0, 0, 0);
     J.hips = grp(J.body, 0, 0.98, 0, 'hips');
     add(J.hips, geo('pelvis' + f, () => roundedBox(0.36 * (f ? 1.02 : 1), 0.22, 0.24, 2, 0.35)), M.pants, 0, 0, 0);
@@ -207,26 +207,26 @@
         const g = roundedBox(torsoW, torsoH, 0.27, 3, 0.3, FRONT_ATLAS);
         // effiler vers la taille
         const p = g.attributes.position;
-        for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = U.lerp(0.78, 1.0, (y + torsoH / 2) / torsoH); p.setX(i, p.getX(i) * k); }
+        for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = U.lerp(f ? 0.76 : 0.68, 1.0, Math.pow((y + torsoH / 2) / torsoH, 0.8)); p.setX(i, p.getX(i) * k); }
         g.computeVertexNormals();
         return g;
       }), M.torso, 0, 0.26, 0);
     }
     // cou + tête
     J.neck = grp(J.chest, 0, 0.52, 0, 'neck');
-    if (sk.full !== 'banana') add(J.neck, geo('neck', () => new THREE.CylinderGeometry(0.07, 0.08, 0.12, 8)), M.skin, 0, 0.03, 0);
+    if (sk.full !== 'banana') add(J.neck, geo('neck', () => new THREE.CylinderGeometry(f ? 0.065 : 0.078, f ? 0.075 : 0.09, 0.12, 10)), M.skin, 0, 0.03, 0);
     J.head = grp(J.neck, 0, 0.1, 0.01, 'head');
     buildHead(sk, M, J, add, grp, f);
-    J.head.scale.setScalar(1.1); // tête légèrement stylisée
+    J.head.scale.setScalar(f ? 0.98 : 0.96); // tête à taille réaliste
     // bras
     for (const side of [-1, 1]) {
       const s = side < 0 ? 'L' : 'R';
       const sh = grp(J.chest, side * (torsoW / 2 + 0.035), 0.44, 0, 'sh' + s);
-      add(sh, geo('shoulderBall' + f, () => new THREE.SphereGeometry(f ? 0.075 : 0.088, 10, 8)), M.sleeve, 0, -0.02, 0);
-      add(sh, geo('uArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.05 : 0.06, 0.2, 4, 10)), M.sleeve, 0, -0.15, 0);
+      add(sh, geo('shoulderBall' + f, () => new THREE.SphereGeometry(f ? 0.078 : 0.1, 12, 10)), M.sleeve, 0, -0.02, 0);
+      add(sh, geo('uArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.052 : 0.07, 0.2, 4, 12)), M.sleeve, 0, -0.15, 0);
       const el = grp(sh, 0, -0.3, 0, 'el' + s);
       add(el, geo('elbow' + f, () => new THREE.SphereGeometry(f ? 0.048 : 0.056, 8, 6)), M.sleeve2, 0, 0, 0);
-      add(el, geo('fArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.045 : 0.052, 0.18, 4, 10)), M.sleeve2, 0, -0.13, 0);
+      add(el, geo('fArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.046 : 0.058, 0.18, 4, 12)), M.sleeve2, 0, -0.13, 0);
       const hd = grp(el, 0, -0.28, 0, 'hand' + s);
       add(hd, geo('hand', () => roundedBox(0.095, 0.115, 0.105, 2, 0.5)), M.gloves, 0, -0.03, 0.01);
       add(hd, geo('thumb', () => new THREE.CapsuleGeometry(0.022, 0.04, 3, 6)), M.gloves, side * -0.045, -0.02, 0.04).rotation.z = side * 0.5;
@@ -236,7 +236,7 @@
     for (const side of [-1, 1]) {
       const s = side < 0 ? 'L' : 'R';
       const th = grp(J.hips, side * 0.1, -0.04, 0, 'th' + s);
-      add(th, geo('thighC', () => new THREE.CapsuleGeometry(0.083, 0.3, 4, 10)), M.pants, 0, -0.21, 0);
+      add(th, geo('thighC' + f, () => new THREE.CapsuleGeometry(f ? 0.082 : 0.09, 0.3, 4, 12)), M.pants, 0, -0.21, 0);
       const kn = grp(th, 0, -0.43, 0, 'kn' + s);
       add(kn, geo('knee', () => new THREE.SphereGeometry(0.072, 8, 6)), M.pants2, 0, 0, 0);
       add(kn, geo('shinC', () => new THREE.CapsuleGeometry(0.068, 0.3, 4, 10)), M.pants2, 0, -0.2, 0);

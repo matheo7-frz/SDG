@@ -182,10 +182,19 @@
       N.track(); N.emit();
     });
     ch.on('broadcast', { event: 'start' }, ({ payload }) => N.onStart(payload));
-    ch.subscribe((s) => { if (s === 'SUBSCRIBED') ch.track({ id: me, pseudo: N.profile.pseudo, avatar: N.profile.avatar_url, skin: G.Store.data.equipped.skin, t: Date.now() }); });
+    ch.on('broadcast', { event: 'emote' }, ({ payload }) => { if (payload && payload.from !== me && G.Menu.onMateEmote) G.Menu.onMateEmote(payload.from, payload.emote); });
+    N.ready = false;
+    ch.subscribe((s) => { if (s === 'SUBSCRIBED') N.trackParty(); });
     N.emit();
   };
+  N.trackParty = function () {
+    if (!N.partyCh || !N.profile) return;
+    N.partyCh.track({ id: N.me(), pseudo: N.profile.pseudo, avatar: N.profile.avatar_url, skin: G.Store.data.equipped.skin, ready: !!N.ready, t: N.partyT || (N.partyT = Date.now()) });
+  };
+  N.setReady = function (b) { N.ready = !!b; N.trackParty(); N.emit(); };
+  N.lobbyEmote = function (emote) { if (N.partyCh) N.partyCh.send({ type: 'broadcast', event: 'emote', payload: { from: N.me(), emote } }); };
   N.leaveParty = function (silent) {
+    N.partyT = 0; N.ready = false;
     if (N.partyCh) { try { N.partyCh.untrack(); } catch (e) {} N.removeChannel(N.partyCh); }
     N.partyCh = null; N.party = null;
     if (!silent) { N.track(); N.emit(); }
