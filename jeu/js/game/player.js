@@ -110,10 +110,10 @@
       if (B.edit) {
         const r = this.aimRay();
         if (m.left) B.editPaint(r.o, r.d, m.leftPressed, S);
-        if (m.leftReleased) { B.editRelease(); if (S.editConfirmRelease && B.edit && B.edit.touched) { B.confirmEdit(); if (this.editReturnBuild) this.enterBuild(this.buildType); return; } }
+        if (m.leftReleased) { B.editRelease(); if ((S.editMode ? S.editMode === 'unappui' : S.editConfirmRelease) && B.edit && B.edit.touched) { B.confirmEdit(); if (this.editReturnBuild) this.enterBuild(this.buildType); return; } }
         if (In.hit('editReset')) B.editReset();
-        const editKeyUp = S.simpleEdit && !In.down('edit') && this.editHeld;
-        if ((!S.simpleEdit && In.hit('edit')) || editKeyUp || In.hit('buildToggle') || In.wasPressed('Escape')) {
+        const editKeyUp = (S.editMode ? S.editMode === 'maintien' : S.simpleEdit) && !In.down('edit') && this.editHeld;
+        if ((!(S.editMode ? S.editMode === 'maintien' : S.simpleEdit) && In.hit('edit')) || editKeyUp || In.hit('buildToggle') || In.wasPressed('Escape')) {
           this.editHeld = false; B.confirmEdit();
           if (this.editReturnBuild && !In.hit('buildToggle')) this.enterBuild(this.buildType);
         }

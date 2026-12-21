@@ -24,4 +24,4 @@ Ouvre **SDG Launcher** : https://matheo7-frz.github.io/SDG/
 - `version.json` : version actuelle, notes de mise à jour, liste des fichiers
 - `outils/publier.py` : met à jour `version.json` avant de publier une nouvelle version
 
-Liens : [Kick](https://kick.com/math-0235) · [Twitch](https://www.twitch.tv/math_0235) · [TikTok](https://www.tiktok.com/@math_0235)
+Liens : [Kick](https://kick.com/math-0235) · [Twitch](https://www.twitch.tv/math_0235) · [TikTok](https://www.tiktok.com/@mat_0230)

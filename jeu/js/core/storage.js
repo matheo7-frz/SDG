@@ -25,6 +25,7 @@
       turboBuild: true,         // maintenir le clic pour construire en continu
       turboDelay: 0.12,         // délai entre deux pièces en construction turbo
       turboEdit: true,          // maintenir le clic et glisser pour sélectionner plusieurs cases
+      editMode: 'unappui',      // 'unappui' : 1 appui + clic, relâcher = validé ; 'classique' ; 'maintien'
       simpleEdit: false,        // maintenir la touche d'édition, relâcher pour valider
       easyEdit: false,          // portée plus grande et visée plus tolérante en édition
       editConfirmRelease: false,// valider l'édition en relâchant le clic

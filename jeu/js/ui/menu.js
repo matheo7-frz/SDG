@@ -703,9 +703,8 @@
       toggle('autoMaterial', 'Changement de matériau auto', 'Quand un matériau est épuisé, on passe au suivant tout seul.') +
       head('Édition') +
       toggle('turboEdit', 'Édition turbo', 'Maintenez le clic et glissez sur les cases pour en sélectionner plusieurs d\'un coup.') +
-      toggle('simpleEdit', 'Édition simple (maintien)', 'Maintenez la touche d\'édition pour modifier, relâchez-la pour valider. Rapide pour faire une porte ou une fenêtre.') +
+      choice('editMode', 'Mode d\'édition', [['unappui', 'Un appui'], ['classique', 'Classique'], ['maintien', 'Maintien']], 'Un appui : appuie UNE fois sur la touche d\'édition, sélectionne les cases au clic, relâche le clic = c\'est validé et tu reviens direct en construction. Classique : appuie pour entrer, appuie encore pour valider. Maintien : garde la touche enfoncée, relâche pour valider.') +
       toggle('easyEdit', 'Édition facile', 'Portée plus grande et visée tolérante : la case la plus proche du réticule est prise même si vous visez un peu à côté.') +
-      toggle('editConfirmRelease', 'Valider au relâchement du clic', 'L\'édition est confirmée dès que vous relâchez le clic gauche.') +
       toggle('editFromBuild', 'Éditer depuis le mode construction', 'La touche d\'édition marche aussi en tenant les pièces. Après l\'édition, vous revenez en construction.') +
       `<div class="sub" style="margin-top:8px">Clic droit (modifiable dans Touches) : réinitialiser l'édition. Les touches de construction et d'édition se changent dans l'onglet « Touches ».</div>`;
     else if (MN.setTab === 'Sensibilité') body = head('Souris') +
