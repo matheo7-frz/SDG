@@ -19,5 +19,13 @@ for dp, dn, fn in os.walk('jeu'):
         p = os.path.join(dp, f).replace(os.sep, '/')
         files.append([p, os.path.getsize(p)])
 v['fichiers'] = sorted(files)
+ui = []
+for p in ['index.html', 'manifest.webmanifest']:
+    ui.append([p, os.path.getsize(p)])
+for d in ['launcher', 'icons']:
+    for f in sorted(os.listdir(d)):
+        p = d + '/' + f
+        ui.append([p, os.path.getsize(p)])
+v['launcher_fichiers'] = ui
 json.dump(v, open('version.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('version', v.get('version'), '-', len(files), 'fichiers', sum(f[1] for f in files) // 1024, 'Ko')

@@ -2,7 +2,15 @@
 
 Jeu battle royale en 3D dans le navigateur (Three.js), **fait par math_0235**.
 
-## Jouer
+## Installer (Windows)
+1. Télécharge **[SDG-Launcher-Setup.exe](https://github.com/matheo7-frz/SDG/raw/main/telecharger/SDG-Launcher-Setup.exe)**.
+2. Lance-le et clique sur **INSTALLER** : SDG Launcher s'installe (raccourcis bureau + menu Démarrer).
+3. Dans SDG Launcher, clique sur **INSTALLER** pour télécharger SDG, puis **JOUER**.
+
+Les mises à jour du jeu arrivent toutes seules dans le launcher.
+Désinstallation : Paramètres Windows > Applications > SDG Launcher.
+
+## Jouer dans le navigateur
 Ouvre **SDG Launcher** : https://matheo7-frz.github.io/SDG/
 
 - Clique sur **INSTALLER**, puis **JOUER**.

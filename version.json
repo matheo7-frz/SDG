@@ -1,5 +1,5 @@
 {
- "version": "1.4.0",
+ "version": "1.4.1",
  "date": "2026-12-21",
  "cartes": [
   {
@@ -24,6 +24,14 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.4.1",
+   "date": "2026-12-21",
+   "notes": [
+    "SDG Launcher existe maintenant en programme Windows (.exe) : installateur, raccourcis bureau et menu Démarrer, mises à jour depuis GitHub.",
+    "Le launcher se met lui-même à jour en même temps que le jeu."
+   ]
+  },
   {
    "version": "1.4.0",
    "date": "2026-12-21",
@@ -328,6 +336,40 @@
   [
    "jeu/js/world/vegetation.js",
    22238
+  ]
+ ],
+ "launcher_fichiers": [
+  [
+   "index.html",
+   4380
+  ],
+  [
+   "manifest.webmanifest",
+   491
+  ],
+  [
+   "launcher/app.js",
+   15516
+  ],
+  [
+   "launcher/fond.jpg",
+   162116
+  ],
+  [
+   "launcher/style.css",
+   8874
+  ],
+  [
+   "icons/favicon.png",
+   2111
+  ],
+  [
+   "icons/icon-192.png",
+   7090
+  ],
+  [
+   "icons/icon-512.png",
+   20033
   ]
  ]
 }

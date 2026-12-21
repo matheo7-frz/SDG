@@ -96,3 +96,5 @@ h2 { font: 400 34px Impact, "Arial Black", sans-serif; letter-spacing: 1px; colo
 #toast.show { transform: translateX(-50%) translateY(0); }
 
 @media (max-width: 800px) { #side { width: 70px; } .brand div, .nav { font-size: 0; } .nav i { font-size: 18px; } .credit, .socials { display: none; } .logo { font-size: 90px; } main { padding: 24px; } }
+
+.native #btn-install-app { display: none !important; }

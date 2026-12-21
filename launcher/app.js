@@ -14,13 +14,26 @@
   let online = null;            // contenu de version.json en ligne
   let installed = LS.get('installed', null); // { version, date }
   let busy = false;
+  // Mode programme (.exe SDG Launcher) : le programme télécharge les fichiers sur le disque
+  const NATIVE = !!(window.chrome && window.chrome.webview);
+  const nat = { wait: {}, on: {} };
+  if (NATIVE) {
+    window.chrome.webview.addEventListener('message', (e) => {
+      const m = e.data || {};
+      if (nat.wait[m.type]) { const f = nat.wait[m.type]; delete nat.wait[m.type]; f(m); }
+      if (nat.on[m.type]) nat.on[m.type](m);
+    });
+    document.documentElement.classList.add('native');
+  }
+  const natSend = (o) => window.chrome.webview.postMessage(o);
+  const natAsk = (o, type) => new Promise((res) => { nat.wait[type] = res; natSend(o); });
 
   const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2800); };
   const fmtMo = (b) => (b / 1048576).toFixed(1).replace('.', ',') + ' Mo';
   const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
 
   // ---------- service worker (hors ligne) ----------
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // ---------- navigation ----------
   document.querySelectorAll('.nav[data-page]').forEach((b) => b.onclick = () => {
@@ -32,6 +45,7 @@
 
   // ---------- état du bouton principal ----------
   async function gameCached() {
+    if (NATIVE) return !!installed;
     if (!installed || !('caches' in window)) return false;
     return caches.has(CACHE_PREFIX + installed.version);
   }
@@ -53,6 +67,16 @@
 
   // ---------- vérification de la version en ligne ----------
   async function check(manual) {
+    if (NATIVE) {
+      const m = await natAsk({ cmd: 'check' }, 'versions');
+      online = m.online || null;
+      installed = m.local ? { version: m.local.version, date: m.local.date } : null;
+      if (online) renderNews(); else if (m.local) { online = null; renderNewsFrom(m.local); }
+      await refresh();
+      if (online && opts.auto && !busy && (!installed || cmpVer(online.version, installed.version) > 0)) download(true);
+      if (manual) toast(!online ? 'Impossible de joindre GitHub (hors ligne ?)' : installed && cmpVer(online.version, installed.version) <= 0 ? 'SDG est à jour (version ' + online.version + ')' : 'Nouvelle version : ' + online.version);
+      return;
+    }
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error(r.status);
@@ -70,6 +94,30 @@
   // ---------- téléchargement / mise à jour ----------
   async function download(auto) {
     if (busy || !online) return;
+    if (NATIVE) {
+      busy = true;
+      const btn = $('btn-main'); btn.disabled = true; btn.textContent = installed ? 'MISE À JOUR…' : 'INSTALLATION…';
+      $('dl').classList.remove('hidden');
+      $('dl-txt').textContent = (installed ? 'Mise à jour vers ' : 'Installation de ') + 'SDG ' + online.version;
+      const t0 = performance.now();
+      nat.on.progress = (m) => {
+        const p = m.total ? m.done / m.total : 1, s = (performance.now() - t0) / 1000;
+        $('dl-fill').style.width = (p * 100).toFixed(1) + '%'; $('dl-pct').textContent = Math.floor(p * 100) + ' %';
+        $('dl-info').textContent = fmtMo(m.done) + ' / ' + fmtMo(m.total) + (s > 0.5 ? ' · ' + fmtMo(m.done / s) + '/s' : '');
+      };
+      const m = await natAsk({ cmd: 'update' }, 'done');
+      busy = false;
+      if (m.ok) {
+        const wasUpdate = !!installed;
+        installed = { version: online.version, date: online.date };
+        $('dl-txt').textContent = 'SDG ' + online.version + ' est prêt !';
+        toast(wasUpdate ? 'Mise à jour installée : SDG ' + online.version : 'SDG est installé !');
+        if (m.uiChanged) { setTimeout(() => location.reload(), 1200); return; }
+        setTimeout(() => $('dl').classList.add('hidden'), 2500);
+      } else { $('dl-txt').textContent = 'Échec du téléchargement — réessaie'; toast('Le téléchargement a échoué : vérifie ta connexion'); }
+      refresh();
+      return;
+    }
     if (!('caches' in window)) { toast('Ce navigateur ne permet pas l\'installation hors ligne'); return; }
     busy = true;
     const btn = $('btn-main'); btn.disabled = true; btn.textContent = installed ? 'MISE À JOUR…' : 'INSTALLATION…';
@@ -126,11 +174,13 @@
 
   // ---------- lancer le jeu ----------
   function play() {
+    if (NATIVE) { if (opts.fs) natSend({ cmd: 'fullscreen', on: true }); location.href = 'jeu/index.html?launcher=1'; return; }
     if (opts.fs && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
     location.href = 'jeu/index.html?launcher=1';
   }
 
   // ---------- actualités / notes ----------
+  function renderNewsFrom(v) { const o = online; online = v; renderNews(); online = o; }
   function renderNews() {
     if (!online) return;
     const cards = online.cartes || [];
@@ -165,8 +215,8 @@
   $('o-auto').onchange = (e) => { opts.auto = e.target.checked; LS.set('auto', opts.auto); };
   $('o-fs').onchange = (e) => { opts.fs = e.target.checked; LS.set('fs', opts.fs); };
   $('o-check').onclick = () => check(true);
-  $('o-repair').onclick = async () => { if (busy) return; for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX)) await caches.delete(k); installed = null; LS.set('installed', null); await check(false); if (!opts.auto) download(false); };
-  $('o-uninstall').onclick = async () => { if (busy || !confirm('Supprimer les fichiers du jeu de ce PC ? (ta progression est gardée)')) return; for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX)) await caches.delete(k); installed = null; LS.set('installed', null); toast('Jeu désinstallé'); refresh(); };
+  $('o-repair').onclick = async () => { if (busy) return; if (NATIVE) { await natAsk({ cmd: 'uninstall' }, 'uninstalled'); installed = null; await check(false); if (!opts.auto) download(false); return; } for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX)) await caches.delete(k); installed = null; LS.set('installed', null); await check(false); if (!opts.auto) download(false); };
+  $('o-uninstall').onclick = async () => { if (busy || !confirm('Supprimer les fichiers du jeu de ce PC ? (ta progression est gardée)')) return; if (NATIVE) { await natAsk({ cmd: 'uninstall' }, 'uninstalled'); installed = null; toast('Jeu désinstallé'); refresh(); return; } for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX)) await caches.delete(k); installed = null; LS.set('installed', null); toast('Jeu désinstallé'); refresh(); };
 
   // installation comme application (sans .exe)
   let installEvt = null;
@@ -179,7 +229,8 @@
   $('btn-install-app').onclick = installApp; $('o-app').onclick = installApp;
   window.addEventListener('appinstalled', () => { $('btn-install-app').style.display = 'none'; });
 
-  $('about').textContent = 'SDG Launcher 1.0 — les fichiers du jeu sont gardés dans le navigateur, et ta progression aussi. Jeu et launcher fait par math_0235.';
+  $('about').textContent = NATIVE ? 'SDG Launcher 1.0 (programme Windows) — le jeu est installé dans ton dossier AppData, et il se met à jour depuis GitHub. Jeu et launcher fait par math_0235.' : 'SDG Launcher 1.0 — les fichiers du jeu sont gardés dans le navigateur, et ta progression aussi. Jeu et launcher fait par math_0235.';
+  if (NATIVE) { $('o-app').closest('.opt').style.display = 'none'; }
   window.addEventListener('online', () => check(false));
   window.addEventListener('offline', () => { online = null; refresh(); });
   refresh();
