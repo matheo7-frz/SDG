@@ -27,8 +27,10 @@
         else if (d.unlocked.indexOf(id) < 0) d.unlocked.push(id); // gratuit : directement dans le casier
         CS.list.push(it);
       }
+      CS.onlyNew();
       G.Store.save();
       if (G.Menu && G.Menu.screen === 'casier') G.Menu.renderLocker();
+      if (G.Menu && G.Menu.preview && G.Menu.setPreview) G.Menu.setPreview();
     }).catch(() => {});
   };
 
@@ -192,6 +194,32 @@
     animate0.call(CH, c, dt);
     if (c.custom && c.custom.ready) CS.apply(c);
   };
+  // ---------- seulement les skins 3D : les anciennes tenues disparaissent ----------
+  // (Bob reste la tenue de base tant qu'il n'y a aucun skin 3D gratuit)
+  const isOld = (it) => it && it.cat === 'skin' && !it.custom;
+  const free3D = () => CS.list.filter((it) => !it.shop);
+  CS.onlyNew = function () {
+    for (const it of C.list) if (isOld(it)) { it.shop = false; it.legacy = true; }
+    C.PASS = [null].concat(C.PASS.slice(1).filter((id) => !isOld(C.items[id])));
+    C.PASS_TIERS = C.PASS.length - 1;
+    const d = G.Store.data, eq = d && d.equipped;
+    if (eq && isOld(C.items[eq.skin])) {
+      const f = free3D()[0];
+      eq.skin = f ? f.id : 'skin_recrue';
+      G.Store.save();
+    }
+  };
+  const byCat0 = C.byCat;
+  C.byCat = (cat) => {
+    if (cat !== 'skin') return byCat0(cat);
+    const list = CS.list.slice();
+    return free3D().length ? list : [C.items.skin_recrue].concat(list);
+  };
+  C.skinsForBots = () => (CS.list.length ? CS.list.slice() : [C.items.skin_recrue]);
+  const pool0 = C.shopPool;
+  C.shopPool = () => pool0().filter((it) => !isOld(it));
+  CS.onlyNew();
+  setTimeout(CS.onlyNew, 0);
   const price0 = C.price;
   C.price = (it) => (it && it.price) || price0(it);
   setTimeout(CS.load, 0);

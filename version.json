@@ -1,5 +1,5 @@
 {
- "version": "1.14.1",
+ "version": "1.15.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,14 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.15.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Seulement les skins 3D : les anciennes tenues ne sont plus dans la boutique, le passe ni le casier (Bob reste la tenue de base s'il n'y a aucun skin 3D gratuit)",
+    "Les bots portent les skins 3D"
+   ]
+  },
   {
    "version": "1.14.1",
    "date": "2026-12-22",
@@ -400,7 +408,7 @@
   ],
   [
    "jeu/js/game/customskins.js",
-   11435
+   12658
   ],
   [
    "jeu/js/game/duo.js",
