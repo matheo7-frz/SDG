@@ -1,5 +1,5 @@
 {
- "version": "1.11.1",
+ "version": "1.11.2",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.11.2",
+   "date": "2026-12-22",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.11.1",
    "date": "2026-12-22",
@@ -551,12 +558,16 @@
    34721
   ],
   [
+   "jeu/sons/mort/Fortnite-Death-Sound---Bouton-sonore.mp3",
+   16425
+  ],
+  [
    "jeu/sons/musique-danse-house/Sommet-du-chaos-1080p.mp3",
    1788485
   ],
   [
    "jeu/sons/sons.json",
-   225
+   309
   ]
  ],
  "launcher_fichiers": [
