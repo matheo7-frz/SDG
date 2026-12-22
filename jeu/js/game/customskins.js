@@ -181,6 +181,24 @@
     }
   };
 
+  // ---------- icône du casier / de la boutique avec le vrai modèle 3D ----------
+  const iconWait = {};
+  CS.icon = function (it, done) {
+    if (iconWait[it.id]) return; iconWait[it.id] = true;
+    const c = CH.build(it.id, {});
+    let tries = 0;
+    const tick = () => {
+      if (!c.custom || !c.custom.ready) { if (++tries < 200) return setTimeout(tick, 100); iconWait[it.id] = false; return; }
+      for (let i = 0; i < 3; i++) CH.animate(c, 0.016);
+      c.root.updateMatrixWorld(true);
+      const box = new THREE.Box3(new THREE.Vector3(-0.45, 0.75, -0.3), new THREE.Vector3(0.45, 2.15, 0.3));
+      const url = G.WModels.renderIcon(c.root, null, { ry: 0.35, rx: 0.05, zoom: 0.9, box });
+      CH.dispose(c);
+      done(url);
+    };
+    tick();
+  };
+
   // ---------- branchement dans le jeu ----------
   const build0 = CH.build;
   CH.build = function (skinId, opts) {

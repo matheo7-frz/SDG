@@ -522,6 +522,11 @@
     if (MN.icons[it.id]) return MN.icons[it.id];
     const WM = G.WModels;
     let url;
+    if (it.cat === 'skin' && it.custom && G.CustomSkins) {
+      // skin 3D : on dessine son vrai modèle dès qu'il est chargé
+      G.CustomSkins.icon(it, (u) => { MN.icons[it.id] = u; if (MN.screen === 'casier') MN.renderLocker(); else if (MN.screen === 'boutique') MN.renderShop(); });
+      return emptyIcon('…');
+    }
     if (it.cat === 'skin' || it.cat === 'emote') {
       const c = CH.build(it.cat === 'skin' ? it.id : G.Store.data.equipped.skin, {});
       if (it.cat === 'emote') { c.anim.emote = it.id; c.anim.emoteT = 0.45; }

@@ -28,7 +28,7 @@
    "version": "1.15.1",
    "date": "2026-12-22",
    "notes": [
-    "Mise à jour des sons du jeu."
+    "Casier et boutique : les skins 3D ont leur vraie image (plus l'image de Bob)"
    ]
   },
   {
@@ -415,7 +415,7 @@
   ],
   [
    "jeu/js/game/customskins.js",
-   12658
+   13421
   ],
   [
    "jeu/js/game/duo.js",
@@ -583,7 +583,7 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   83272
+   83600
   ],
   [
    "jeu/js/ui/social.js",
