@@ -222,7 +222,12 @@
           vec3 hv = normalize(normalize(sunDir) + v);
           float spec = pow(max(dot(n, hv), 0.0), 180.0);
           col *= light;
-          col += sunCol * spec * 1.6 * (1.0 - night*0.8);
+          // style cartoon SDG : reflets du soleil en éclats nets + petites lignes de vagues claires
+          float glint = step(0.55, spec) * 0.9 + spec * 0.7;
+          col += sunCol * glint * 1.4 * (1.0 - night*0.8);
+          float wl = n2(p*0.07 + vec2(time*0.05, -time*0.04)) + 0.6*n2(p*0.21 + vec2(-time*0.12, time*0.08));
+          float lines = smoothstep(0.035, 0.0, abs(fract(wl*3.0) - 0.5) - 0.44) * smoothstep(2.0, 6.0, depth) * smoothstep(fogFar*0.6, 40.0, vFog);
+          col = mix(col, col + vec3(0.16, 0.2, 0.22), lines * 0.6 * light);
           // écume sur les rives
           float foamN = n2(p*0.9 + vec2(time*0.6, 0.0));
           float foamBand = smoothstep(0.9, 0.0, depth) * (0.6 + 0.4*sin(depth*12.0 - time*2.5 + foamN*3.0));
