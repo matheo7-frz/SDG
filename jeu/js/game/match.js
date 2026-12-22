@@ -47,6 +47,9 @@
     Game.state = 'warmup';
     Game.time = 0;
     if (G.Menu) G.Menu.hideAll();
+    // la musique de danse du salon ne doit pas continuer pendant la partie
+    if (G.Menu && G.Menu.stopEmoteSnd) G.Menu.stopEmoteSnd();
+    if (G.player && G.player.stopEmote) G.player.stopEmote();
     G.Audio.stopMusic(1);
     // remise à zéro du monde
     G.World.reset();
@@ -546,6 +549,7 @@
     G.HUD.notify('RÉAPPARITION — ' + p.name.toUpperCase(), 2.5);
   };
   M.leave = function () {
+    if (G.player && G.player.stopEmote) G.player.stopEmote();
     if (G.Net && G.Net.match) G.Net.matchEnd();
     if (G.Creative) G.Creative.leave();
     Game.state = 'menu';

@@ -136,13 +136,13 @@
       if (sx !== 0) {
         const ox = p.x;
         p.x += sx;
-        if (blockedAt(list, p.x, p.y, p.z, r, h, stepH)) { p.x = ox; c.blocked = true; v.x *= 0.0; }
+        if (blockedAt(list, p.x, p.y, p.z, r, h, stepH, ox, p.z)) { p.x = ox; c.blocked = true; v.x *= 0.0; }
       }
       // --- Z ---
       if (sz !== 0) {
         const oz = p.z;
         p.z += sz;
-        if (blockedAt(list, p.x, p.y, p.z, r, h, stepH)) { p.z = oz; c.blocked = true; v.z *= 0.0; }
+        if (blockedAt(list, p.x, p.y, p.z, r, h, stepH, p.x, oz)) { p.z = oz; c.blocked = true; v.z *= 0.0; }
       }
       // --- Y ---
       const oy = p.y;
@@ -188,10 +188,19 @@
     return su - y > stepH && y + h > su - c.th - 0.02 && y < su;
   }
 
-  function blockedAt(list, x, y, z, r, h, stepH) {
+  // profondeur d'enfoncement horizontale dans une boîte (0 si on n'y est pas)
+  function pen(c, x, z, r) {
+    const px = Math.min(x + r - c.minX, c.maxX - (x - r)), pz = Math.min(z + r - c.minZ, c.maxZ - (z - r));
+    return px <= 0 || pz <= 0 ? 0 : Math.min(px, pz);
+  }
+  function blockedAt(list, x, y, z, r, h, stepH, ox, oz) {
     for (let i = 0; i < list.length; i++) {
       const c = list[i];
-      if (c._in === moveId) continue;
+      if (c._in === moveId) {
+        // déjà un peu dans un mur : on peut en sortir, mais plus jamais s'y enfoncer (fini de traverser les murs)
+        if (c.kind === 0 && ox !== undefined && pen(c, x, z, r) > pen(c, ox, oz, r) + 1e-4) return true;
+        continue;
+      }
       if (c.kind === 0) {
         if (x + r <= c.minX || x - r >= c.maxX || z + r <= c.minZ || z - r >= c.maxZ) continue;
         if (y + h <= c.minY || y >= c.maxY) continue;

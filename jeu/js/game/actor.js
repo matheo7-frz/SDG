@@ -386,7 +386,9 @@
       if (this.isPlayer || this.nearPlayer) {
         const sp = this.isPlayer ? null : [this.pos.x, this.pos.y + 1, this.pos.z];
         // son perso de potion de bouclier (coupé à la fin de l'utilisation)
-        this.useSnd = c.kind === 'shield' && G.Audio.hasCustom('shield') ? G.Audio.playCustom('shield', { pos: sp, maxDur: this.useT + 0.9, range: [6, 60] }) : null;
+        const dur = Math.min(5, this.useT + 0.4);
+        this.useSnd = c.kind === 'shield' && G.Audio.hasCustom('shield') ? G.Audio.playCustom('shield', { pos: sp, maxDur: dur, range: [6, 60] })
+          : G.Audio.hasCustom('o:' + c.sound) ? G.Audio.playCustom('o:' + c.sound, { pos: sp, maxDur: dur, range: [6, 60] }) : null;
         if (!this.useSnd) G.Audio.play(c.sound, { pos: sp, n: Math.min(n, 10) });
       }
       return true;

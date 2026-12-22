@@ -117,8 +117,8 @@
     const e = A.ent('furniture', 'stone', 400, { yield: 25 });
     A.box(f, e, 'cylConcrete', 0, 0.4, 0, 7, 0.8, 7, 0xd8d0c4);
     A.box(f, e, 'water', 0, 0.75, 0, 6.2, 0.05, 6.2, null, false);
-    A.box(f, e, 'cylConcrete', 0, 1.4, 0, 1.2, 2.0, 1.2, 0xd8d0c4, false);
-    A.deco(f, e, 'cylConcrete', 0, 2.5, 0, 3, 0.3, 3, 0xd8d0c4);
+    A.box(f, e, 'cylConcrete', 0, 1.4, 0, 1.2, 2.0, 1.2, 0xd8d0c4);   // pilier solide (on ne passe plus au travers)
+    A.box(f, e, 'cylConcrete', 0, 2.5, 0, 3, 0.3, 3, 0xd8d0c4);
     A.deco(f, e, 'water', 0, 3.1, 0, 0.5, 1.2, 0.5, null);
     block(x, z, 5);
     T.paintCircle(x, z, 6, '#c8c0b0');

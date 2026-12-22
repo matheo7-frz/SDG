@@ -1,5 +1,5 @@
 {
- "version": "1.22.2",
+ "version": "1.22.1",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -25,14 +25,17 @@
  ],
  "historique": [
   {
-   "version": "1.22.2",
+   "version": "1.22.1",
    "date": "2026-12-22",
    "notes": [
-    "Mise à jour des sons du jeu."
+    "Potions : ton son perso dure 5 secondes max (plus la musique entière).",
+    "Fini de traverser les murs quand on est collé ou qu'un mur est construit sur soi.",
+    "La musique de danse du salon s'arrête quand la partie commence.",
+    "Fontaine de la ville : le pilier est maintenant solide."
    ]
   },
   {
-   "version": "1.22.1",
+   "version": "1.22.2",
    "date": "2026-12-22",
    "notes": [
     "Mise à jour des sons du jeu."
@@ -493,7 +496,7 @@
   ],
   [
    "jeu/js/core/audio.js",
-   91392
+   91802
   ],
   [
    "jeu/js/core/input.js",
@@ -501,7 +504,7 @@
   ],
   [
    "jeu/js/core/physics.js",
-   16788
+   17329
   ],
   [
    "jeu/js/core/storage.js",
@@ -513,7 +516,7 @@
   ],
   [
    "jeu/js/game/actor.js",
-   51187
+   51350
   ],
   [
    "jeu/js/game/augment.js",
@@ -617,7 +620,7 @@
   ],
   [
    "jeu/js/game/match.js",
-   49918
+   50180
   ],
   [
    "jeu/js/game/mech.js",
@@ -761,7 +764,7 @@
   ],
   [
    "jeu/js/world/pois.js",
-   54195
+   53347
   ],
   [
    "jeu/js/world/structures.js",

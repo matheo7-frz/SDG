@@ -516,7 +516,14 @@
     if (lp && lp.t === now && lp.n > 3) return;
     if (lp && lp.t === now) lp.n++; else A.lastPlay[key] = { t: now, n: 1 };
     const r = RANGES[name] || [8, 120];
-    if (A.custom['o:' + name]) { A.playCustom('o:' + name, { pos: opts.pos, vol: opts.vol, range: r, delay: opts.delay }); return; }
+    if (A.custom['o:' + name]) {
+      // un seul son perso à la fois pour un même bruit, coupé au bout de 5 s maximum
+      const prev = A.ovrPlaying && A.ovrPlaying[name];
+      if (prev && !opts.pos && A.ctx.currentTime - prev.t < 0.08) return;
+      const h = A.playCustom('o:' + name, { pos: opts.pos, vol: opts.vol, range: r, delay: opts.delay, maxDur: opts.maxDur || 5 });
+      if (h && !opts.pos) { if (prev && prev.h) prev.h.stop(); (A.ovrPlaying = A.ovrPlaying || {})[name] = { h, t: A.ctx.currentTime }; }
+      return h;
+    }
     if (name === 'pump' && A.hasCustom('pump')) { A.playCustom('pump', { pos: opts.pos, vol: opts.vol, range: r }); return; }
     if (bankPlay(name, opts, r)) return;
     const o = out(opts, r[0], r[1]);
