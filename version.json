@@ -1,5 +1,5 @@
 {
- "version": "1.22.1",
+ "version": "1.22.2",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.22.2",
+   "date": "2026-12-22",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.22.1",
    "date": "2026-12-22",
@@ -822,7 +829,11 @@
   ],
   [
    "jeu/sons/sons.json",
-   470
+   573
+  ],
+  [
+   "jeu/sons/tir-fusil-pompe/LES-DIFFERENTS-BRUIT-DU-SPAS-12-SUR-FORTNITE.mp3",
+   300027
   ],
   [
    "jeu/sons/victoire/Fortnite-Victory-Royale-Sound-Effect.mp3",
