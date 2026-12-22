@@ -1,0 +1,15 @@
+SKINS 3D DE SDG — deux rangées :
+
+  jeu/skins/boutique/NomDuPerso/   → skin PAYANT (dans la boutique, 1200 SDG-Coins par défaut)
+  jeu/skins/casier/NomDuPerso/     → skin GRATUIT (directement dans le casier de tout le monde)
+
+Dans le dossier du perso : un seul fichier 3D (.fbx passé par Mixamo, pose T-pose).
+Le nom du dossier = le nom du skin.
+
+Facultatif : un fichier info.txt dans le dossier du perso :
+  nom=Kenzo
+  prix=1500          (boutique seulement)
+  rarete=légendaire  (commun, peu commun, rare, épique, légendaire)
+  description=Le roi des toits
+
+Le dépôt est public : n'y mets pas de personnages d'autres jeux, films ou séries.

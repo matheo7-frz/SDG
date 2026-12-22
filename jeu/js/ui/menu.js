@@ -640,6 +640,7 @@
     let h = `<h2 class="fn">BOUTIQUE D'OBJETS</h2><div class="shop-timer sub">Nouveaux objets dans <b id="shop-timer">${hh}:${U.fmt2(mm)}:${U.fmt2(ss)}</b> · Vous avez <span class="vb">S</span><b>${fmtVb(d.vbucks || 0)}</b> SDG-Coins (+100 par niveau, +300 par Victoire SDG)</div>
       <div class="shop-sec fn">À LA UNE</div><div class="shop-feat">${featured.map((it) => shopCard(it, true)).join('')}</div>
       <div class="shop-sec fn">OBJETS DU JOUR</div><div class="shop-daily">${daily.map((it) => shopCard(it, false)).join('')}</div>
+      ${(() => { const x = (G.CustomSkins ? G.CustomSkins.list : []).filter((it) => it.shop); return x.length ? `<div class="shop-sec fn">SKINS 3D</div><div class="shop-daily">${x.map((it) => shopCard(it, false)).join('')}</div>` : ''; })()}
       <div class="shop-info" id="shop-info"></div>`;
     p.innerHTML = h;
     p.querySelectorAll('.card').forEach((c) => {

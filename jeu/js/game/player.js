@@ -333,6 +333,8 @@
         this.recoilY += (Math.random() - 0.5) * w.recoil * 0.6 * k;
         this.shake = Math.max(this.shake, w.cat === 'shotgun' || w.cat === 'sniper' ? 0.25 : w.cat === 'explosive' ? 0.3 : 0.06);
         G.HUD.crosshairKick();
+        // sensation de tir SDG : petit coup de zoom, plus fort au fusil à pompe / sniper / explosif
+        this.fovKick = Math.min(6, (this.fovKick || 0) + (c.aim ? 0.4 : 1) * (w.cat === 'shotgun' ? 3.2 : w.cat === 'sniper' ? 2.5 : w.cat === 'explosive' ? 3.5 : w.cat === 'pistol' ? 1.1 : 0.7));
       }
     }
 
@@ -366,7 +368,8 @@
       this.camDist = U.damp(this.camDist, dist, 10, dt);
       this.camRight = U.damp(this.camRight || right, right, 10, dt);
       this.camUp = U.damp(this.camUp || up, up, 10, dt);
-      cam.fov = U.damp(cam.fov, fov, aiming ? 18 : 10, dt);
+      this.fovKick = U.damp(this.fovKick || 0, 0, 14, dt);
+      cam.fov = U.damp(cam.fov, fov, aiming ? 18 : 10, dt) + this.fovKick * dt * 9;
       cam.updateProjectionMatrix();
       // pivot
       const h = this.crouching ? 1.25 : 1.62;

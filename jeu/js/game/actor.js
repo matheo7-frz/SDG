@@ -328,6 +328,7 @@
         G.Audio.play(sfx, { pos: [x, y, z] });
         if (crit) G.Audio.play('weakspot', { pos: this.isPlayer ? null : [x, y, z] });
         if (this.isPlayer || this.nearPlayer) G.FX.harvest(x, y, z, h.nx, h.ny, h.nz, mat, crit);
+        if (this.isPlayer) { this.shake = Math.max(this.shake || 0, crit ? 0.14 : 0.07); this.fovKick = (this.fovKick || 0) + (crit ? 1.4 : 0.6); if (G.HUD.crosshairKick) G.HUD.crosshairKick(); }
         if (this.isPlayer) G.FX.damageNumber(x, y, z, dmg, crit ? 'weak' : 'build');
         // nouveau point faible
         if (!e.dead && e.yield > 0) this.placeWeak(e, x, y, z, h.nx, h.ny, h.nz, ox, oy, oz);

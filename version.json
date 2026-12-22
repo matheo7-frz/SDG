@@ -1,5 +1,5 @@
 {
- "version": "1.13.1",
+ "version": "1.14.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,15 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.14.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Skins 3D en deux rangées : jeu/skins/boutique (payants) et jeu/skins/casier (gratuits) ; section SKINS 3D dans la boutique",
+    "Tir plus vivant : petit coup de zoom à chaque tir (plus fort au pompe, sniper, lance-roquettes), viseur qui s'écarte",
+    "Pioche : petite secousse et viseur qui réagit à chaque coup, plus fort sur les coups critiques"
+   ]
+  },
   {
    "version": "1.13.1",
    "date": "2026-12-22",
@@ -324,7 +333,7 @@
   ],
   [
    "jeu/js/game/actor.js",
-   50873
+   51069
   ],
   [
    "jeu/js/game/augment.js",
@@ -384,7 +393,7 @@
   ],
   [
    "jeu/js/game/customskins.js",
-   11402
+   11435
   ],
   [
    "jeu/js/game/duo.js",
@@ -448,7 +457,7 @@
   ],
   [
    "jeu/js/game/player.js",
-   28052
+   28434
   ],
   [
    "jeu/js/game/ranked.js",
@@ -552,7 +561,7 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   83030
+   83272
   ],
   [
    "jeu/js/ui/social.js",

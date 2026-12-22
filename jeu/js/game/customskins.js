@@ -20,7 +20,7 @@
         const id = 'skin_x_' + String(e.id || e.dossier).toLowerCase().replace(/[^a-z0-9]+/g, '_');
         if (C.items[id]) continue;
         const base = C.items.skin_recrue;
-        const it = Object.assign({}, base, { id, cat: 'skin', name: e.nom || e.dossier, rarity: e.rarete || 'épique', desc: e.description || 'Skin 3D', custom: { file: 'skins/' + encodeURIComponent(e.dossier) + '/' + encodeURIComponent(e.fichier) } });
+        const it = Object.assign({}, base, { id, cat: 'skin', name: e.nom || e.dossier, rarity: e.rarete || 'épique', desc: e.description || 'Skin 3D', custom: { file: 'skins/' + String(e.dossier).split('/').map(encodeURIComponent).join('/') + '/' + encodeURIComponent(e.fichier) } });
         delete it.styles; delete it.shop; delete it.botOnly;
         C.items[id] = it; C.list.push(it);
         if (e.prix > 0) { it.shop = true; it.price = e.prix; }
