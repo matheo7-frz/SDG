@@ -153,6 +153,10 @@
 
     perceive(dt) {
       const ai = this.ai;
+      // optimisation à 100 joueurs : chaque bot regarde autour de lui ~8 fois par seconde (décalés), pas à chaque image
+      ai.pT = (ai.pT == null ? Math.random() * 0.12 : ai.pT) - dt;
+      if (ai.pT > 0 && !(this.lastAttacker && G.Game.time - this.lastAttackTime < 0.2)) return;
+      ai.pT = ai.target ? 0.08 : 0.14;
       const eye = this.eyePos();
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
       let best = null, bestScore = -1e9;

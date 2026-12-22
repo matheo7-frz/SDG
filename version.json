@@ -1,5 +1,5 @@
 {
- "version": "1.19.2",
+ "version": "1.19.3",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.19.3",
+   "date": "2026-12-22",
+   "notes": [
+    "Plus fluide à 100 joueurs : les bots réfléchissent un peu moins souvent (8 fois par seconde au lieu de chaque image), sans changer leur façon de jouer"
+   ]
+  },
   {
    "version": "1.19.2",
    "date": "2026-12-22",
@@ -444,7 +451,7 @@
   ],
   [
    "jeu/js/game/bot.js",
-   46488
+   46815
   ],
   [
    "jeu/js/game/bounty.js",
