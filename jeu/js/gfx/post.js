@@ -36,12 +36,15 @@
       depthTest: false, depthWrite: false, toneMapped: false,
     });
     compMat = new THREE.ShaderMaterial({
-      uniforms: { tex: { value: null }, bloom: { value: null }, strength: { value: PP.strength }, vig: { value: 0.18 } },
+      uniforms: { tex: { value: null }, bloom: { value: null }, strength: { value: PP.strength }, vig: { value: 0.18 }, px: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
       vertexShader: VS,
-      fragmentShader: `uniform sampler2D tex; uniform sampler2D bloom; uniform float strength; uniform float vig; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tex; uniform sampler2D bloom; uniform float strength; uniform float vig; uniform vec2 px; varying vec2 vUv;
         vec3 safe(vec3 c) { if (!(c.r >= 0.0 && c.r < 1e4)) c.r = 0.0; if (!(c.g >= 0.0 && c.g < 1e4)) c.g = 0.0; if (!(c.b >= 0.0 && c.b < 1e4)) c.b = 0.0; return c; }
         void main(){
-          vec3 c = safe(texture2D(tex, vUv).rgb) + safe(texture2D(bloom, vUv).rgb) * strength;
+          vec3 c0 = safe(texture2D(tex, vUv).rgb);
+          // netteté : contours plus francs, style cartoon
+          vec3 nb = safe(texture2D(tex, vUv + vec2(px.x, 0.0)).rgb) + safe(texture2D(tex, vUv - vec2(px.x, 0.0)).rgb) + safe(texture2D(tex, vUv + vec2(0.0, px.y)).rgb) + safe(texture2D(tex, vUv - vec2(0.0, px.y)).rgb);
+          vec3 c = max(c0 + (c0 - nb * 0.25) * 0.45, vec3(0.0)) + safe(texture2D(bloom, vUv).rgb) * strength;
           vec2 d = vUv - 0.5; c *= 1.0 - dot(d, d) * vig * 2.0;
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -49,7 +52,7 @@
           // style cartoon SDG : couleurs plus vives, contraste doux, ombres légèrement bleutées, lumières chaudes
           vec3 g = gl_FragColor.rgb;
           float lum = dot(g, vec3(0.299, 0.587, 0.114));
-          g = mix(vec3(lum), g, 1.22);
+          g = mix(vec3(lum), g, 1.27);
           g = (g - 0.5) * 1.06 + 0.5;
           g += vec3(0.018, 0.008, -0.012) * smoothstep(0.45, 1.0, lum) + vec3(-0.012, 0.0, 0.022) * (1.0 - smoothstep(0.0, 0.4, lum));
           gl_FragColor.rgb = clamp(g, 0.0, 1.0);
@@ -122,7 +125,7 @@
       r.setRenderTarget(rtA); r.render(qScene, qCam);
     }
     // composition finale à l'écran
-    compMat.uniforms.tex.value = rtMain.texture; compMat.uniforms.bloom.value = rtA.texture;
+    compMat.uniforms.tex.value = rtMain.texture; compMat.uniforms.bloom.value = rtA.texture; compMat.uniforms.px.value.set(1 / w, 1 / h);
     compMat.uniforms.strength.value = PP.strength;
     quad.material = compMat;
     r.setRenderTarget(null);

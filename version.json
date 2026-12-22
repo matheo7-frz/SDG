@@ -1,5 +1,5 @@
 {
- "version": "1.18.0",
+ "version": "1.19.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,14 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.19.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Déplacements plus nerveux : course et sprint un peu plus rapides, départs et arrêts plus nets, meilleur contrôle en l'air, saut un peu plus haut",
+    "Image plus nette et couleurs plus vives (style cartoon SDG)"
+   ]
+  },
   {
    "version": "1.18.0",
    "date": "2026-12-22",
@@ -402,7 +410,7 @@
   ],
   [
    "jeu/js/game/actor.js",
-   51069
+   51187
   ],
   [
    "jeu/js/game/augment.js",
@@ -586,7 +594,7 @@
   ],
   [
    "jeu/js/gfx/post.js",
-   6635
+   7095
   ],
   [
    "jeu/js/gfx/sky.js",

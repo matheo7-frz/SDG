@@ -3,8 +3,8 @@
 // ============================================================
 (function () {
   const U = G.U, I = G.Items, P = G.Phys, CH = G.Char, CB = G.Combat;
-  const GRAV = 24, JUMP = 8.3;
-  const RUN = 6.0, SPRINT = 8.3, CROUCH = 3.2, ADS = 4.0, SWIM = 4.3;
+  const GRAV = 24, JUMP = 8.6;
+  const RUN = 6.3, SPRINT = 8.8, CROUCH = 3.2, ADS = 4.0, SWIM = 4.3;
 
   let _bGeo = null, _sGeo = null;
   const BALLOON_GEO = () => _bGeo || (_bGeo = new THREE.SphereGeometry(0.34, 12, 10));
@@ -621,7 +621,7 @@
       let wx = fx * c.mz + rx * c.mx, wz = fz * c.mz + rz * c.mx;
       const wl = Math.hypot(wx, wz);
       if (wl > 1) { wx /= wl; wz /= wl; }
-      const accel = this.grounded || this.swimming ? 12 : this.flingT > 0 ? 0.3 : 2.2;
+      const accel = this.grounded || this.swimming ? (this.isPlayer ? 18 : 12) : this.flingT > 0 ? 0.3 : (this.isPlayer ? 3.4 : 2.2); // joueur : départs et arrêts plus nets, meilleur contrôle en l'air
       if (this.flingT > 0) this.flingT = this.grounded ? 0 : this.flingT - dt;
       const grappling = this.grapple && G.Extras.updateGrapple(this, dt);
       if (sliding && !grappling) {
