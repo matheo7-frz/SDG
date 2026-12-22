@@ -1,0 +1,3 @@
+nom=ROCKSTAR
+rarete=épique
+description=Modèle 3D 
