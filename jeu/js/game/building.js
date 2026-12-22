@@ -3,7 +3,7 @@
 // ============================================================
 (function () {
   const U = G.U, W = G.World, P = G.Phys, I = G.Items;
-  const B = { T: 4, H: 3.6, map: new Map(), pieces: [], COST: 10 };
+  const B = { T: 5, H: 4, map: new Map(), pieces: [], COST: 10 };
   G.Build = B;
   const T = B.T, H = B.H, TH = 0.22;
   B.TYPES = ['wall', 'floor', 'ramp', 'roof'];
@@ -99,7 +99,7 @@
   };
   B.roofGeo = function () {
     if (geoCache.c) return geoCache.c;
-    const g = new THREE.ConeGeometry(T * 0.7071, 1.4, 4, 1, false);
+    const g = new THREE.ConeGeometry(T * 0.7071, 1.6, 4, 1, false);
     g.rotateY(Math.PI / 4);
     g.translate(0, 0.7, 0);
     return (geoCache.c = g);

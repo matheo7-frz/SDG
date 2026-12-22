@@ -1,5 +1,5 @@
 {
- "version": "1.16.0",
+ "version": "1.17.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,14 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.17.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Constructions plus grandes : 5 m de large et 4 m de haut (avant 4 m sur 3,6 m)",
+    "Nouvelle potion de bouclier en 3D (modèle Neon Nebula Boba par SimBytes, CC BY-NC)"
+   ]
+  },
   {
    "version": "1.16.0",
    "date": "2026-12-22",
@@ -407,7 +415,7 @@
   ],
   [
    "jeu/js/game/building.js",
-   23284
+   23282
   ],
   [
    "jeu/js/game/bus.js",
@@ -543,7 +551,7 @@
   ],
   [
    "jeu/js/game/weaponmodels.js",
-   30768
+   31867
   ],
   [
    "jeu/js/game/wildlife.js",
@@ -640,6 +648,14 @@
   [
    "jeu/js/world/vegetation.js",
    24249
+  ],
+  [
+   "jeu/modeles/CREDITS.txt",
+   200
+  ],
+  [
+   "jeu/modeles/potion.glb",
+   2719452
   ],
   [
    "jeu/skins/casier/ROCKSTAR/info.txt",

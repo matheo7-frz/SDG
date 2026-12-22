@@ -278,7 +278,25 @@
     return c;
   }
   WM.weapon = (id, rarity, wrapId) => cachedClone('w:' + id + ':' + rarity + ':' + (wrapId || ''), () => buildWeapon(id, rarity, wrapId));
-  WM.consumable = (id) => cachedClone('c:' + id, () => buildConsumable(id));
+  WM.consumable = (id) => cachedClone('c:' + id, () => (id === 'shieldpot' && WM.potionGLB ? potionFromGLB() : buildConsumable(id)));
+  // potion de bouclier : modèle 3D « Neon Nebula Boba » par SimBytes (Sketchfab, CC BY-NC 4.0)
+  function potionFromGLB() {
+    const g = new THREE.Group(), m = WM.potionGLB.clone(true);
+    const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const k = 0.36 / Math.max(sz.x, sz.y, sz.z);
+    m.scale.setScalar(k); m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (o.material && o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace; } });
+    g.add(m);
+    return g;
+  }
+  if (location.protocol !== 'file:' && window.THREE_EX && THREE_EX.GLTFLoader) {
+    new THREE_EX.GLTFLoader().load('modeles/potion.glb', (gl) => {
+      WM.potionGLB = gl.scene;
+      delete tpl['c:shieldpot'];
+      for (const k in WM.icons) if (k.indexOf('it_shieldpot') === 0) delete WM.icons[k];
+      if (G.Loot && G.Loot.refreshModels) G.Loot.refreshModels('shieldpot');
+    }, undefined, () => {});
+  }
   WM.ammoBox = (type) => cachedClone('a:' + type, () => buildAmmoBox(type));
   WM.material = (type) => cachedClone('m:' + type, () => buildMaterial(type));
   WM.forItem = function (it, wrap) {
