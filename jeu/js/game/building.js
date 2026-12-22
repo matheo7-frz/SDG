@@ -244,7 +244,7 @@
       if (actor && actor.anim) actor.anim.build = 1;
     }
     if (actor) actor.stats.builds = (actor.stats.builds || 0) + 1;
-    if (actor && actor.isPlayer && G.Net && G.Net.match) G.Net.sendBuild({ type: t.type, dir: t.dir, yOff: t.yOff, i: t.i, j: t.j, k: t.k, x: t.x, y: t.y, z: t.z, rotY: t.rotY, key: t.key }, mat);
+    if (actor && (actor.isPlayer || actor.isBot && G.Net && G.Net.isHost && G.Net.isHost()) && G.Net && G.Net.match) G.Net.sendBuild({ type: t.type, dir: t.dir, yOff: t.yOff, i: t.i, j: t.j, k: t.k, x: t.x, y: t.y, z: t.z, rotY: t.rotY, key: t.key }, mat);
     // pousse les personnages coincés dans un sol/toit
     return e;
   };

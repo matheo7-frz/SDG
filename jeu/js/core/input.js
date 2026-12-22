@@ -157,7 +157,7 @@
     if (c && !I.locked) {
       try {
         const p = c.requestPointerLock({ unadjustedMovement: false });
-        if (p && p.catch) p.catch(() => { try { c.requestPointerLock(); } catch (e) {} });
+        if (p && p.catch) p.catch(() => { try { const q = c.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (e) {} });
       } catch (e) { try { c.requestPointerLock(); } catch (e2) {} }
     }
   };

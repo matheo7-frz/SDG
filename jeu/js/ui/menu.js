@@ -312,7 +312,7 @@
             <div class="ms" id="mode-sub"></div>
             <button class="btn mc-change" id="mc-change">CHANGER DE MODE ▾</button>
             <div class="mc-opts hidden" id="mc-opts">
-            <div class="opt-row"><span class="lbl">Mode</span><span class="chip" data-mode="solo">Solo</span><span class="chip" data-mode="duo">Duo</span><span class="chip" data-mode="squad">Section (4)</span><span class="chip" data-mode="rumble">Équipe contre équipe</span><span class="chip" data-mode="playground">Terrain de jeu</span><span class="chip" data-mode="creative">🎨 Créatif</span></div>
+            <div class="opt-row"><span class="lbl">Mode</span><span class="chip" data-mode="solo">Solo</span><span class="chip" data-mode="duo">Duo</span><span class="chip" data-mode="trio">Trio</span><span class="chip" data-mode="squad">Escouade</span><span class="chip" data-mode="rumble">Équipe contre équipe</span><span class="chip" data-mode="playground">Terrain de jeu</span><span class="chip" data-mode="creative">🎨 Créatif</span></div>
             <div class="opt-row"><span class="lbl">Construction</span><span class="chip" data-zb="0">Avec construction</span><span class="chip" data-zb="1">Zéro construction</span></div>
             <div class="opt-row" id="rk-row"><span class="lbl">Partie</span><span class="chip" data-rk="0">Normale</span><span class="chip" data-rk="1">Classée</span><span id="rk-mini"></span></div>
             <div class="opt-row"><span class="lbl">Difficulté</span><span class="chip" data-d="0">Facile</span><span class="chip" data-d="1">Normal</span><span class="chip" data-d="2">Difficile</span><span class="chip" data-d="3">Pro</span></div>
@@ -491,13 +491,13 @@
     const s = G.Store.data.settings;
     MN.root.querySelectorAll('[data-d]').forEach((c) => c.classList.toggle('sel', +c.dataset.d === s.difficulty));
     MN.root.querySelectorAll('[data-b]').forEach((c) => c.classList.toggle('sel', +c.dataset.b === s.bots));
-    const duo = s.mode === 'duo', sq = s.mode === 'squad', pg = s.mode === 'playground', rb = s.mode === 'rumble';
-    const mode = s.mode === 'creative' ? 'creative' : duo ? 'duo' : sq ? 'squad' : pg ? 'playground' : rb ? 'rumble' : 'solo';
-    const tsize = sq ? 4 : duo ? 2 : 1;
+    const duo = s.mode === 'duo', trio = s.mode === 'trio', sq = s.mode === 'squad', pg = s.mode === 'playground', rb = s.mode === 'rumble';
+    const mode = s.mode === 'creative' ? 'creative' : duo ? 'duo' : trio ? 'trio' : sq ? 'squad' : pg ? 'playground' : rb ? 'rumble' : 'solo';
+    const tsize = sq ? 4 : trio ? 3 : duo ? 2 : 1;
     MN.root.querySelectorAll('[data-mode]').forEach((c) => c.classList.toggle('sel', c.dataset.mode === mode));
     const rk = !!s.ranked && !pg && !rb;
     MN.root.querySelectorAll('[data-zb]').forEach((c) => { c.classList.toggle('sel', (c.dataset.zb === '1') === !!s.zeroBuild); c.style.opacity = pg ? 0.35 : ''; c.style.pointerEvents = pg ? 'none' : ''; });
-    document.getElementById('mode-title').textContent = s.mode === 'creative' ? 'MODE CRÉATIF · TON ÎLE' : pg ? 'TERRAIN DE JEU' : rb ? 'ÉQUIPE CONTRE ÉQUIPE' : (duo ? 'DUO' : sq ? 'SECTION' : 'SOLO') + (rk ? ' · CLASSÉ' : ' · BATTLE ROYALE') + (s.zeroBuild && !pg ? ' · ZÉRO CONSTRUCTION' : '');
+    document.getElementById('mode-title').textContent = s.mode === 'creative' ? 'MODE CRÉATIF · TON ÎLE' : pg ? 'TERRAIN DE JEU' : rb ? 'ÉQUIPE CONTRE ÉQUIPE' : (duo ? 'DUO' : trio ? 'TRIO' : sq ? 'ESCOUADE' : 'SOLO') + (rk ? ' · CLASSÉ' : ' · BATTLE ROYALE') + (s.zeroBuild && !pg ? ' · ZÉRO CONSTRUCTION' : '');
     MN.root.querySelectorAll('[data-rk]').forEach((c) => { c.classList.toggle('sel', (c.dataset.rk === '1') === !!s.ranked); c.style.opacity = pg || rb ? 0.35 : ''; c.style.pointerEvents = pg || rb ? 'none' : ''; });
     const ri = G.Ranked.info(G.Ranked.data().pts);
     document.getElementById('rk-mini').innerHTML = pg || rb ? '' : `${G.Ranked.badge(ri, 22)}<span class="rk-mini-t" style="color:${ri.color}">${ri.name}</span>`;
@@ -935,7 +935,7 @@
     const next = () => { if (k >= list.length) return; const u = list[k++], im = new Image(); im.onload = () => { MN.coverURL = u; }; im.onerror = next; im.src = u + '?v=' + (G.VERSION || ''); };
     next();
   })();
-  const MODE_NAMES = { solo: 'BATTLE ROYALE · SOLO', duo: 'BATTLE ROYALE · DUO', squad: 'BATTLE ROYALE · ESCOUADE', playground: 'TERRAIN DE JEU', creative: 'MODE CRÉATIF', team: 'COMBAT EN ÉQUIPE' };
+  const MODE_NAMES = { solo: 'BATTLE ROYALE · SOLO', duo: 'BATTLE ROYALE · DUO', trio: 'BATTLE ROYALE · TRIO', squad: 'BATTLE ROYALE · ESCOUADE', playground: 'TERRAIN DE JEU', creative: 'MODE CRÉATIF', team: 'COMBAT EN ÉQUIPE' };
   // écran de couverture plein écran ; startFn lance la partie, l'écran part quand le jeu tourne
   MN.showCover = function (startFn, ms, label) {
     const el = document.getElementById('m-cover');

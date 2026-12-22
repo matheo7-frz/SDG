@@ -85,19 +85,22 @@
     pl.heldKey = null;
     pl.reset();
     // bots
-    M.creative = S.mode === 'creative' && !M.multi;
-    M.playground = S.mode === 'playground' || M.creative;
-    M.rumble = S.mode === 'rumble';
+    const MM = M.multi, mode = MM ? MM.mode : S.mode;
+    M.mode = mode;
+    const isHost = !!(MM && G.Net && MM.host === G.Net.me());
+    M.creative = mode === 'creative';
+    M.playground = mode === 'playground' || M.creative;
+    M.rumble = mode === 'rumble';
     M.ranked = !!S.ranked && !M.playground && !M.rumble;
     M.zeroBuild = !!S.zeroBuild && !M.playground;
     // multijoueur : pas de bots, même graine pour tout le monde (bus, tempête)
     M.rng = M.multi ? U.RNG(M.multi.seed) : null;
-    if (M.multi) { M.playground = false; M.rumble = false; M.ranked = false; M.zeroBuild = !!M.multi.zb; }
-    const baseDiff = M.ranked ? G.Ranked.botDiff() : S.difficulty;
+    if (MM) { M.ranked = false; M.zeroBuild = !!MM.zb && !M.playground; }
+    const baseDiff = MM ? MM.diff : M.ranked ? G.Ranked.botDiff() : S.difficulty;
     M.botDiff = baseDiff;
     M.teamScore = [0, 0]; M.RUMBLE_TARGET = 40;
     G.Storm.PHASES = M.rumble ? G.Storm.RUMBLE_PHASES : G.Storm.phasesFor(Math.round(baseDiff));
-    const n = M.multi ? 0 : M.playground ? 0 : M.rumble ? 31 : S.bots;
+    const n = MM ? (isHost ? MM.bots : 0) : M.playground ? 0 : M.rumble ? 31 : S.bots;
     const skins = G.Cosmetics.skinsForBots();
     const backs = G.Cosmetics.byCat('back'), picks = G.Cosmetics.byCat('pickaxe'), gliders = G.Cosmetics.byCat('glider'), trails = G.Cosmetics.byCat('trail'), wraps = G.Cosmetics.byCat('wrap');
     const names = U.shuffle(G.BOT_NAMES.slice());
@@ -111,13 +114,22 @@
       M.bots.push(b);
     }
     const remotes = M.multi && G.Net ? G.Net.matchStart(M.multi) : [];
-    M.total = n + 1 + remotes.length;
+    M.total = (MM ? MM.bots : n) + 1 + remotes.length;
     M.alive = M.total;
     // île d'attente
     const sp = G.POI.spawnPoints;
     const all = [pl].concat(M.bots);
-    G.Duo.setup(pl, M.bots, M.multi ? 1 : M.rumble ? 16 : S.mode === 'squad' ? 4 : S.mode === 'duo' ? 2 : 1);
-    for (const r of remotes) { const q = sp[(Math.random() * sp.length) | 0]; r.pos.set(q[0], G.Phys.supportAt(q[0], q[1], 60, 0.3, 0) + 0.05, q[1]); r.team = 1000 + remotes.indexOf(r); }
+    const tsize = M.rumble ? 16 : mode === 'squad' ? 4 : mode === 'trio' ? 3 : mode === 'duo' ? 2 : 1;
+    if (!MM) G.Duo.setup(pl, M.bots, tsize);
+    else {
+      // à plusieurs : le groupe forme une équipe (duo, trio, escouade), les bots remplissent les autres équipes
+      G.Duo.setup(pl, [], 1);
+      const together = MM.party && tsize > 1;
+      pl.team = together ? 0 : 999;
+      M.bots.forEach((b, i) => { b.team = tsize > 1 ? 1 + Math.floor(i / tsize) : 2000 + i; b.isTeammate = false; });
+      if (M.rumble) { pl.team = 0; M.bots.forEach((b, i) => { b.team = i < 16 - 1 - remotes.length ? 0 : 1; }); }
+    }
+    for (const r of remotes) { const q = sp[(Math.random() * sp.length) | 0]; r.pos.set(q[0], G.Phys.supportAt(q[0], q[1], 60, 0.3, 0) + 0.05, q[1]); r.team = (MM && MM.party && tsize > 1) || M.rumble ? 0 : 1000 + remotes.indexOf(r); }
     if (G.Crown) G.Crown.setup();
     if (G.Aug) G.Aug.setup();
     if (G.Medal) G.Medal.clear();

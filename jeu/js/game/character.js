@@ -247,6 +247,17 @@
     const ex = sk.extra || [];
     if (ex.includes('belt')) add(J.hips, geo('belt', () => new THREE.BoxGeometry(0.38, 0.06, 0.26)), M.dark, 0, 0.08, 0);
     if (ex.includes('vest')) add(J.chest, geo('vest', () => roundedBox(torsoW + 0.04, 0.34, 0.3, 2, 0.2)), M.acc, 0, 0.3, 0);
+    if (ex.includes('bag')) {
+      const bm = mat(sk.bag || 0x4a5030);
+      const strap = add(J.chest, geo('bagStrap', () => new THREE.BoxGeometry(0.06, 0.78, 0.02)), bm, 0.0, 0.26, 0.15);
+      strap.rotation.z = 0.78;
+      const strapB = add(J.chest, geo('bagStrapB', () => new THREE.BoxGeometry(0.06, 0.7, 0.02)), bm, 0.0, 0.26, -0.15);
+      strapB.rotation.z = 0.78;
+      const bag = add(J.hips, geo('bagBox', () => roundedBox(0.28, 0.22, 0.1, 2, 0.3)), bm, -0.24, 0.02, 0.06);
+      bag.rotation.y = 0.35;
+      add(J.hips, geo('bagFlap', () => roundedBox(0.29, 0.1, 0.11, 2, 0.3)), mat(sk.bag2 || 0x3a4026), -0.24, 0.1, 0.065).rotation.y = 0.35;
+    }
+    if (ex.includes('fingerless')) for (const s of ['L', 'R']) if (J['hand' + s]) add(J['hand' + s], geo('fingerTips', () => roundedBox(0.096, 0.04, 0.106, 2, 0.5)), M.skin, 0, -0.085, 0.01);
     if (ex.includes('scarf')) add(J.chest, geo('scarf', () => new THREE.TorusGeometry(0.12, 0.05, 6, 10)), M.scarf, 0, 0.5, 0).rotation.x = Math.PI / 2;
     if (ex.includes('cape')) {
       J.cape = grp(J.chest, 0, 0.48, -0.15);

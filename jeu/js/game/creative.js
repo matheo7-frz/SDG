@@ -63,7 +63,11 @@
     const i = G.World.ents.indexOf(e); if (i >= 0) G.World.ents.splice(i, 1);
     e.dead = true; p.e = null; p.m = null;
   }
+  const multi = () => !!(G.Net && G.Net.match);
+  const host = () => !multi() || G.Net.isHost();
+  const pack = (p) => ({ t: p.t, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), r: p.r, c: p.c || 0 });
   function save() {
+    if (!host()) return; // à plusieurs, c'est l'île de l'hôte
     try { localStorage.setItem(KEY, JSON.stringify(CR.props.map((p) => ({ t: p.t, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), r: p.r, c: p.c || 0 })))); } catch (e) {}
   }
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
@@ -72,9 +76,10 @@
   CR.enter = function () {
     if (CR.active) CR.leave();
     CR.active = true; CR.lights = 0; CR.flying = false; CR.lastJump = -9;
-    CR.props = load(); CR.props.forEach(build);
+    CR.props = host() ? load() : []; CR.props.forEach(build);
     const pl = G.player;
-    pl.infiniteMats = true; pl.infiniteAmmo = true; pl.invulnerable = true;
+    pl.infiniteMats = true; pl.infiniteAmmo = true; pl.invulnerable = !multi(); // à plusieurs : on peut s'affronter (1v1, 2v2…)
+    CR.syncT = 1;
     pl.mats = { wood: 999, stone: 999, metal: 999 };
     const sp = CR.props.find((p) => p.t === 'depart');
     if (sp) { pl.pos.set(sp.x, sp.y + 0.3, sp.z); pl.vel.set(0, 0, 0); }
@@ -126,6 +131,7 @@
   // ---------- chaque image ----------
   const tmpV = new THREE.Vector3();
   CR.update = function (dt) {
+    if (CR.active && multi() && G.Net.isHost()) { CR.syncT -= dt; if (CR.syncT <= 0) { CR.syncT = 5; G.Net.mSend({ t: 'cp', a: 'all', list: CR.props.slice(0, 400).map(pack) }); } }
     if (!CR.active) return;
     const pl = G.player, In = G.Input;
     const modal = G.HUD.modalOpen() || CR.open;
@@ -174,6 +180,7 @@
     if (CAT[CR.sel].spawn) { for (const q of CR.props.filter((q) => q.t === 'depart')) { unbuild(q); CR.props.splice(CR.props.indexOf(q), 1); } }
     if (CR.props.length >= 1500) { G.HUD.notify('Limite de 1500 objets atteinte', 2); return; }
     build(p); CR.props.push(p); save();
+    if (multi()) G.Net.mSend({ t: 'cp', a: 'add', p: pack(p) });
     G.Audio.play('build', { mat: 'stone', pos: [g.x, g.y + 1, g.z] });
   }
   function remove() {
@@ -183,11 +190,23 @@
       let best = null, bd = 2.5; const pt = h ? tmpV.set(h.x, h.y, h.z) : null;
       if (pt) for (const p of CR.props) { const d = Math.hypot(p.x - pt.x, p.y - pt.y, p.z - pt.z); if (d < bd) { bd = d; best = p; } }
       if (!best) return;
-      unbuild(best); CR.props.splice(CR.props.indexOf(best), 1); save(); G.Audio.play('destroy', { mat: 'wood' }); return;
+      unbuild(best); CR.props.splice(CR.props.indexOf(best), 1); save(); if (multi()) G.Net.mSend({ t: 'cp', a: 'del', p: pack(best) }); G.Audio.play('destroy', { mat: 'wood' }); return;
     }
     const p = h.ent.creative;
     unbuild(p); CR.props.splice(CR.props.indexOf(p), 1); save();
+    if (multi()) G.Net.mSend({ t: 'cp', a: 'del', p: pack(p) });
     G.Audio.play('destroy', { mat: 'stone', pos: [h.x, h.y, h.z] });
   }
+  // objets posés par les autres joueurs de la partie
+  const same = (a, b) => a.t === b.t && Math.abs(a.x - b.x) < 0.05 && Math.abs(a.y - b.y) < 0.05 && Math.abs(a.z - b.z) < 0.05;
+  CR.netProp = function (m) {
+    if (!CR.active) return;
+    if (m.a === 'add' && m.p && !CR.props.some((q) => same(q, m.p))) { const p = Object.assign({}, m.p); build(p); CR.props.push(p); save(); }
+    else if (m.a === 'del' && m.p) { const q = CR.props.find((x) => same(x, m.p)); if (q) { unbuild(q); CR.props.splice(CR.props.indexOf(q), 1); save(); } }
+    else if (m.a === 'all' && !host() && Array.isArray(m.list)) {
+      // l'île de l'hôte : on ajoute ce qui manque
+      for (const p0 of m.list) if (!CR.props.some((q) => same(q, p0))) { const p = Object.assign({}, p0); build(p); CR.props.push(p); }
+    }
+  };
   const esc = (s) => String(s || '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
 })();

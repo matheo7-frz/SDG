@@ -273,6 +273,7 @@
       if (this.heldModel && this.heldModel.userData.minigun) this.heldModel.rotation.z += 0.6;
       if (this.onFired) this.onFired(w, r);
       if (this.isPlayer && G.Net && G.Net.match && muzzle && aimD) G.Net.sendShot(it, muzzle, { x: aimO.x + aimD.x * 90, y: aimO.y + aimD.y * 90, z: aimO.z + aimD.z * 90 });
+      else if (this.isBot && G.Net && G.Net.match && muzzle && aimD && Math.random() < 0.5) G.Net.sendBotShot(this, it, muzzle, { x: aimO.x + aimD.x * 60, y: aimO.y + aimD.y * 60, z: aimO.z + aimD.z * 60 });
       if (it.ammo <= 0 && !w.burst && !w.noAmmo) this.autoReloadPending = true;
       return true;
     }

@@ -25,11 +25,7 @@
     // groupe affiché dans le salon
     const lobby = MN.root.querySelector('#m-lobby .play-wrap');
     const pb = document.createElement('div'); pb.id = 'soc-party'; lobby.insertBefore(pb, lobby.firstChild);
-    // mode « en ligne »
-    const row = MN.root.querySelector('#m-lobby .opt-row');
-    const chip = document.createElement('span'); chip.className = 'chip'; chip.dataset.online = '1'; chip.textContent = '🌐 En ligne';
-    row.appendChild(chip);
-    chip.addEventListener('click', () => { const s = G.Store.data.settings; s.online = !s.online; G.Store.save(); G.Audio.play('ui_click'); MN.refreshLobby(); });
+    G.Store.data.settings.online = false; // plus de mode « en ligne » à part : les vrais joueurs arrivent tout seuls en solo
     // toasts
     const toast = document.createElement('div'); toast.id = 'soc-toasts'; document.body.appendChild(toast);
     N.on(() => { MN.refreshSocial(); });
@@ -54,9 +50,7 @@
   MN.refreshLobby = function () {
     origRefreshLobby.call(MN);
     const s = G.Store.data.settings;
-    const chip = MN.root.querySelector('[data-online]');
-    if (chip) chip.classList.toggle('sel', !!s.online);
-    if (s.online) {
+    if (false) {
       MN.root.querySelectorAll('[data-mode]').forEach((c) => c.classList.remove('sel'));
       const mt = document.getElementById('mode-title'); if (mt) mt.textContent = 'EN LIGNE · PARTIE PUBLIQUE';
       const ms = document.getElementById('mode-sub'); if (ms) ms.textContent = 'Jusqu\'à 16 vrais joueurs, chacun pour soi. Connexion Discord nécessaire.';
@@ -74,9 +68,12 @@
       N.startGroupMatch();
       return;
     }
-    if (s.online) {
-      if (!N.loggedIn()) { MN.netToast('Connecte-toi avec Discord pour jouer en ligne'); MN.showTab('amis'); return; }
-      if (N.queue) N.leaveQueue(); else { G.Audio.play('ui_play'); N.joinQueue(); }
+    // solo et connecté avec Discord : on cherche de vrais joueurs quelques secondes, sinon partie avec des bots
+    if (N.queue) { N.leaveQueue(); MN.refreshSocial(); return; }
+    if (s.mode === 'solo' && N.loggedIn() && !s.ranked) {
+      G.Input.requestLock();
+      G.Audio.play('ui_play'); N.joinQueue();
+      N.onQueueAlone = () => { MN.refreshSocial(); origStart.call(MN); };
       MN.refreshSocial();
       return;
     }

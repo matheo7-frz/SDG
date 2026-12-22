@@ -384,6 +384,12 @@
       for (const t in victim.mats) if (victim.mats[t] > 0) drops.push({ kind: 'mat', type: t, amount: victim.mats[t] });
       G.Net.sendDeath(killer, o, drops);
     }
+    if (victim.isBot && G.Net && G.Net.match && G.Net.isHost()) {
+      const drops = [];
+      for (const s of victim.slots) if (s) drops.push({ kind: 'item', item: s });
+      for (const t in victim.ammo) if (victim.ammo[t] > 0) drops.push({ kind: 'ammo', type: t, amount: Math.min(victim.ammo[t], 60) });
+      G.Net.sendBotDeath(victim, killer, o, drops);
+    }
     victim.downed = false;
     victim.die(killer, o);
     if (killer && killer !== victim && !victim.npc && !victim.isCreature) { killer.stats.kills++; if (killer.onKill) killer.onKill(victim); }

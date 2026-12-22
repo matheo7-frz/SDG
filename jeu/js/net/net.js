@@ -205,25 +205,27 @@
   // le chef du groupe (ou l'hôte d'une partie publique) envoie la même graine à tout le monde
   N.startGroupMatch = function () {
     if (!N.party || !N.isLeader() || N.partySize() < 2) return false;
-    const payload = { matchId: N.me() + '-' + Date.now().toString(36), seed: (Math.random() * 2147483647) | 0, at: Date.now() + 2500, peers: N.party.members.map((m) => ({ id: m.id, pseudo: m.pseudo, skin: m.skin })), zb: !!G.Store.data.settings.zeroBuild, bots: N.botsFor() };
+    const S = G.Store.data.settings;
+    const payload = { matchId: N.me() + '-' + Date.now().toString(36), seed: (Math.random() * 2147483647) | 0, at: Date.now() + 2500, peers: N.party.members.map((m) => ({ id: m.id, pseudo: m.pseudo, skin: m.skin })), zb: !!S.zeroBuild, host: N.me(), mode: S.mode, party: true, bots: N.botsFor(S.mode, N.partySize()), diff: S.difficulty };
     N.partyCh.send({ type: 'broadcast', event: 'start', payload });
     return true;
   };
-  N.botsFor = () => 0;
+  // nombre de bots : on remplit la partie comme en solo (pas de bots en créatif / terrain de jeu)
+  N.botsFor = (mode, humans) => (mode === 'creative' || mode === 'playground') ? 0 : mode === 'rumble' ? Math.max(0, 32 - humans) : Math.max(0, (G.Store.data.settings.bots + 1) - humans);
   N.onStart = function (p) {
     if (!p || !p.peers || !p.peers.some((m) => m.id === N.me())) return;
     if (G.Game.state !== 'menu') return;
-    G.Match.multi = { id: p.matchId, seed: p.seed, peers: p.peers.filter((m) => m.id !== N.me()), zb: p.zb, public: !!p.public };
+    G.Match.multi = { id: p.matchId, seed: p.seed, peers: p.peers.filter((m) => m.id !== N.me()), zb: p.zb, public: !!p.public, host: p.host || p.peers[0].id, mode: p.mode || 'solo', party: !!p.party, bots: p.bots || 0, diff: p.diff == null ? 1 : p.diff };
     if (G.Menu && G.Menu.netStarting) G.Menu.netStarting(p);
     setTimeout(() => { if (G.Game.state === 'menu') G.Match.start(); }, Math.max(200, p.at - Date.now()));
   };
 
   // ---------- parties publiques (avec des inconnus) ----------
-  const QUEUE_MAX = 16, QUEUE_WAIT = 25000;
+  const QUEUE_MAX = 16, QUEUE_WAIT = 9000;
   N.joinQueue = function () {
     if (!N.profile || N.queue) return;
     const me = N.me();
-    const ch = channel('sdg-file', { presence: { key: me }, broadcast: { self: true } });
+    const ch = channel('sdg-file-solo', { presence: { key: me }, broadcast: { self: true } });
     N.queue = { ch, since: Date.now(), players: [] };
     ch.on('presence', { event: 'sync' }, () => {
       if (!N.queue) return;
@@ -240,7 +242,11 @@
       if (!pl.length || pl[0].id !== me) return;
       const waited = Date.now() - pl[0].t;
       if (pl.length >= QUEUE_MAX || (pl.length >= 2 && waited > QUEUE_WAIT)) {
-        q.ch.send({ type: 'broadcast', event: 'start', payload: { matchId: 'pub-' + me + '-' + Date.now().toString(36), seed: (Math.random() * 2147483647) | 0, at: Date.now() + 3000, peers: pl.map((m) => ({ id: m.id, pseudo: m.pseudo, skin: m.skin })), zb: false, public: true } });
+        const S = G.Store.data.settings;
+        q.ch.send({ type: 'broadcast', event: 'start', payload: { matchId: 'pub-' + me + '-' + Date.now().toString(36), seed: (Math.random() * 2147483647) | 0, at: Date.now() + 3000, peers: pl.map((m) => ({ id: m.id, pseudo: m.pseudo, skin: m.skin })), zb: !!S.zeroBuild, public: true, host: me, mode: 'solo', party: false, bots: N.botsFor('solo', pl.length), diff: S.difficulty } });
+      } else if (pl.length < 2 && Date.now() - q.since > QUEUE_WAIT) {
+        // personne d'autre : partie normale avec des bots
+        N.leaveQueue(); if (N.onQueueAlone) N.onQueueAlone();
       }
     }, 1000);
     N.setStatus('file');
@@ -331,7 +337,7 @@
   // appelé au début d'une partie multijoueur (depuis Match.start)
   N.matchStart = function (multi) {
     N.matchEnd(true);
-    N.match = { id: multi.id, t0: performance.now(), sendT: 0, lastSent: null };
+    N.match = { id: multi.id, t0: performance.now(), sendT: 0, lastSent: null, host: multi.host, botT: 0, infoT: 0 };
     for (const p of multi.peers) {
       const r = new RemoteActor(p);
       r.reset();
@@ -355,9 +361,12 @@
     if (G.Match) G.Match.multi = null;
     if (!silent) N.setStatus('menu');
   };
-  N.mSend = function (payload) {
+  N.isHost = () => !!(N.match && N.match.host === N.me());
+  N.botIdx = (b) => G.Match.bots.indexOf(b);
+  N.netIdOf = (a) => !a ? null : a.isPlayer ? N.me() : a.isRemote ? a.netId : (a.isBot && N.isHost() && N.botIdx(a) >= 0) ? 'b:' + N.botIdx(a) : null;
+  N.mSend = function (payload, asId) {
     if (!N.matchCh) return;
-    payload.i = N.me();
+    payload.i = asId || N.me();
     N.matchCh.send({ type: 'broadcast', event: 'g', payload });
   };
   const r2 = (v) => Math.round(v * 100) / 100;
@@ -382,6 +391,21 @@
       if (key !== M.lastSent || M.idle > 1) { N.mSend(st); M.lastSent = key; M.idle = 0; } else M.idle = (M.idle || 0) + 0.1;
       M.sendT = moving ? 0.1 : 0.25;
     }
+    // l'hôte fait jouer les bots et envoie leur état à tout le monde
+    if (N.isHost() && G.Match.bots.length) {
+      M.botT -= dt; M.infoT -= dt;
+      if (M.infoT <= 0) { M.infoT = 3; N.mSend({ t: 'bi', b: G.Match.bots.map((b, i) => [i, b.name, b.cos.skin, b.team]) }); }
+      if (M.botT <= 0) {
+        M.botT = 0.12;
+        const arr = [];
+        G.Match.bots.forEach((b, i) => {
+          if (b.dead) return;
+          const cw = b.curWeapon ? (b.curWeapon() || b.cur()) : null;
+          arr.push([i, r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), r2(b.yaw), b.state, Math.round(b.health), Math.round(b.shield), cw ? cw.id : '', cw ? cw.rarity : 0, b.char.anim.mode || 'ground', (b.crouching ? 1 : 0) | (b.buildMode ? 2 : 0) | (b.control && b.control.aim ? 4 : 0) | (G.Game.time - (b.lastShot || -9) < 0.15 ? 8 : 0) | (b.grounded ? 16 : 0), b.emoteId || '']);
+        });
+        N.mSend({ t: 'bs', b: arr, al: G.Match.alive });
+      }
+    }
     // mise à jour et affichage des autres joueurs
     const cam = G.camera.position;
     for (const r of N.remotes.values()) {
@@ -399,6 +423,33 @@
     if (!m || !N.match) return;
     const r = N.remotes.get(m.i);
     switch (m.t) {
+      case 'bi': // liste des bots de l'hôte
+        if (N.isHost()) return;
+        for (const e of m.b) {
+          const id = 'b:' + e[0];
+          if (N.remotes.has(id) || (N.deadBots && N.deadBots.has(id))) continue;
+          const pb = new RemoteActor({ id, pseudo: e[1], skin: e[2] });
+          pb.isPuppet = true; pb.team = e[3]; pb.reset(); pb.state = 'lobby'; pb.inLobby = true; pb.invulnerable = true;
+          N.remotes.set(id, pb);
+        }
+        return;
+      case 'bs': { // état des bots
+        if (N.isHost()) return;
+        const now = performance.now();
+        if (m.al) G.Match.alive = Math.min(G.Match.alive, m.al);
+        for (const e of m.b) {
+          const pb = N.remotes.get('b:' + e[0]); if (!pb || pb.dead) continue;
+          const prev = pb.net, dtp = prev ? Math.max(0.05, (now - prev.rt) / 1000) : 0.12;
+          const fl = e[11];
+          const n = { p: [e[1], e[2], e[3]], v: prev ? [(e[1] - prev.p[0]) / dtp, (e[2] - prev.p[1]) / dtp, (e[3] - prev.p[2]) / dtp] : [0, 0, 0], y: e[4], pi: 0, st: e[5], h: e[6], s: e[7], w: e[8], r: e[9], am: e[10], c: fl & 1, b: fl & 2 ? 1 : 0, ai: fl & 4 ? 1 : 0, gr: fl & 16 ? 1 : 0, e: e[12] || '', cl: 0, rt: now };
+          if (Math.hypot(n.v[0], n.v[2]) > 40) n.v = [0, 0, 0];
+          if (!prev) { pb.pos.set(e[1], e[2], e[3]); pb.yaw = e[4]; }
+          pb.net = n;
+          pb.invulnerable = n.st === 'lobby' || n.st === 'bus';
+          if (fl & 8) { pb.char.anim.fire = 1; if (!pb._snd || now - pb._snd > 180) { pb._snd = now; const w = I.WEAPONS[n.w]; if (w && w.sound) G.Audio.play(w.sound, { pos: n.p, noRack: true }); } }
+        }
+        return;
+      }
       case 's':
         if (!r || r.dead) return;
         m.rt = performance.now();
@@ -412,16 +463,34 @@
         { const w = I.WEAPONS[m.w]; if (w && w.sound) G.Audio.play(w.sound, { pos: m.o, noRack: true }); }
         if (G.FX && m.e) G.FX.tracer(m.o[0], m.o[1], m.o[2], m.e[0], m.e[1], m.e[2], (I.WEAPONS[m.w] && I.WEAPONS[m.w].tracer) || 0xffd080, 0.04);
         break;
-      case 'hit': // on nous a touché
+      case 'hit': { // on nous a touché (ou un bot de l'hôte a été touché)
+        const by = m.by ? (m.by === N.me() ? G.player : N.remotes.get(m.by)) : r;
+        if (m.to && m.to.startsWith('b:')) {
+          if (!N.isHost()) return;
+          const b = G.Match.bots[+m.to.slice(2)];
+          if (b && !b.dead) G.Combat.damageActor(b, m.d, { by: by || null, head: !!m.hd, weapon: m.w, explosion: !!m.x, netHit: true });
+          return;
+        }
         if (m.to !== N.me() || G.player.dead) return;
-        G.Combat.damageActor(G.player, m.d, { by: r || null, head: !!m.hd, weapon: m.w, explosion: !!m.x, netHit: true });
+        G.Combat.damageActor(G.player, m.d, { by: by || null, head: !!m.hd, weapon: m.w, explosion: !!m.x, netHit: true });
         break;
+      }
       case 'dead': {
-        if (!r || r.dead) return;
+        const rv = m.bi != null ? N.remotes.get('b:' + m.bi) : r;
+        if (m.bi != null) { (N.deadBots = N.deadBots || new Set()).add('b:' + m.bi); }
+        if (!rv || rv.dead) return;
         const killer = m.k === N.me() ? G.player : (m.k ? N.remotes.get(m.k) : null);
         if (m.drops && m.drops.length && G.Loot) G.Loot.spill(m.drops, m.p[0], m.p[1], m.p[2], 1);
-        r.invulnerable = false;
-        G.Combat.eliminate(r, killer, { weapon: m.w, head: !!m.hd, storm: !!m.sm, fall: !!m.fl, noDrop: true, net: true });
+        rv.invulnerable = false;
+        G.Combat.eliminate(rv, killer, { weapon: m.w, head: !!m.hd, storm: !!m.sm, fall: !!m.fl, noDrop: true, net: true });
+        break;
+      }
+      case 'cp': // objet du mode créatif posé / retiré par quelqu'un d'autre
+        if (G.Creative && G.Creative.netProp) G.Creative.netProp(m);
+        break;
+      case 'f2': { // tir d'un bot (effet)
+        const pb = N.remotes.get('b:' + m.bi); if (!pb) return;
+        if (G.FX && m.e) G.FX.tracer(m.o[0], m.o[1], m.o[2], m.e[0], m.e[1], m.e[2], (I.WEAPONS[m.w] && I.WEAPONS[m.w].tracer) || 0xffd080, 0.04);
         break;
       }
       case 'bp': // construction
@@ -451,10 +520,14 @@
   // ---------- appels depuis le jeu ----------
   // un de nos tirs touche un autre joueur : c'est lui qui applique les dégâts
   N.hitRemote = function (t, dmg, o) {
-    if (!o || !o.by || !o.by.isPlayer || t.dead || t.invulnerable) return 0;
+    if (!o || !o.by || t.dead || t.invulnerable) return 0;
+    const byBot = o.by.isBot && N.isHost();
+    if (!o.by.isPlayer && !byBot) return 0;
+    if (byBot && t.isPuppet) return 0;
     dmg = Math.round(dmg);
     if (dmg <= 0) return 0;
-    N.mSend({ t: 'hit', to: t.netId, d: dmg, hd: o.head ? 1 : 0, w: o.weapon || '', x: o.explosion ? 1 : 0 });
+    N.mSend({ t: 'hit', to: t.netId, d: dmg, hd: o.head ? 1 : 0, w: o.weapon || '', x: o.explosion ? 1 : 0, by: N.netIdOf(o.by) });
+    if (byBot) return dmg;
     const p = o.point || [t.pos.x, t.pos.y + 1.4, t.pos.z];
     G.FX.damageNumber(p[0], p[1], p[2], dmg, o.head ? 'head' : t.shield > 0 ? 'shield' : 'hp');
     G.HUD.hitmarker(o.head, t.health + t.shield <= dmg);
@@ -467,8 +540,14 @@
   N.sendDeath = function (killer, o, drops) {
     if (!N.match) return;
     const p = G.player.pos;
-    N.mSend({ t: 'dead', k: killer && killer.isRemote ? killer.netId : null, w: o.weapon || '', hd: o.head ? 1 : 0, sm: o.storm ? 1 : 0, fl: o.fall ? 1 : 0, p: [r2(p.x), r2(p.y), r2(p.z)], drops });
+    N.mSend({ t: 'dead', k: N.netIdOf(killer !== G.player ? killer : null), w: o.weapon || '', hd: o.head ? 1 : 0, sm: o.storm ? 1 : 0, fl: o.fall ? 1 : 0, p: [r2(p.x), r2(p.y), r2(p.z)], drops });
   };
+  N.sendBotDeath = function (b, killer, o, drops) {
+    if (!N.match || !N.isHost()) return;
+    const i = N.botIdx(b); if (i < 0) return;
+    N.mSend({ t: 'dead', bi: i, k: N.netIdOf(killer), w: o.weapon || '', hd: o.head ? 1 : 0, sm: o.storm ? 1 : 0, fl: o.fall ? 1 : 0, p: [r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)], drops });
+  };
+  N.sendBotShot = function (b, it, o, e) { if (N.match && N.isHost()) N.mSend({ t: 'f2', bi: N.botIdx(b), w: it.id, o: [r2(o.x), r2(o.y), r2(o.z)], e: e ? [r2(e.x), r2(e.y), r2(e.z)] : null }); };
   N.sendBuild = function (t, mat) { if (N.match) N.mSend({ t: 'bp', tg: t, m: mat }); };
   N.sendEdit = function (key, mask, rd) { if (N.match) N.mSend({ t: 'be', k: key, mask, rd }); };
   N.sendBuildDamage = function (key, d) { if (N.match) N.mSend({ t: 'bd', k: key, d: Math.round(d) }); };

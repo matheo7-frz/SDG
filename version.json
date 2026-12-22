@@ -1,5 +1,5 @@
 {
- "version": "1.11.3",
+ "version": "1.12.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,18 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.12.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Modes Battle Royale : Solo, Duo, Trio, Escouade — plus de mode « En ligne » à part",
+    "Jouer en groupe contre des bots : le chef du groupe fait jouer les bots, tout le monde les voit et peut les éliminer",
+    "Ton groupe est dans la même équipe en Duo / Trio / Escouade",
+    "Solo connecté avec Discord : le jeu cherche de vrais joueurs quelques secondes, sinon partie avec des bots",
+    "Créatif à plusieurs : l'île du chef, objets partagés, 1v1 / 2v2 possibles (on peut se toucher, réapparition)",
+    "Nouveau skin : Rôdeur (boutique)"
+   ]
+  },
   {
    "version": "1.11.3",
    "date": "2026-12-22",
@@ -282,7 +294,7 @@
   ],
   [
    "jeu/js/core/input.js",
-   10200
+   10247
   ],
   [
    "jeu/js/core/physics.js",
@@ -298,7 +310,7 @@
   ],
   [
    "jeu/js/game/actor.js",
-   50665
+   50873
   ],
   [
    "jeu/js/game/augment.js",
@@ -326,7 +338,7 @@
   ],
   [
    "jeu/js/game/building.js",
-   23224
+   23284
   ],
   [
    "jeu/js/game/bus.js",
@@ -334,19 +346,19 @@
   ],
   [
    "jeu/js/game/character.js",
-   66269
+   67124
   ],
   [
    "jeu/js/game/combat.js",
-   41104
+   41470
   ],
   [
    "jeu/js/game/cosmetics.js",
-   31740
+   32234
   ],
   [
    "jeu/js/game/creative.js",
-   15472
+   17022
   ],
   [
    "jeu/js/game/crown.js",
@@ -398,7 +410,7 @@
   ],
   [
    "jeu/js/game/match.js",
-   44995
+   45690
   ],
   [
    "jeu/js/game/mech.js",
@@ -514,7 +526,7 @@
   ],
   [
    "jeu/js/net/net.js",
-   29207
+   34661
   ],
   [
    "jeu/js/ui/hud.js",
@@ -522,11 +534,11 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   82885
+   83030
   ],
   [
    "jeu/js/ui/social.js",
-   19196
+   18958
   ],
   [
    "jeu/js/world/arch.js",
