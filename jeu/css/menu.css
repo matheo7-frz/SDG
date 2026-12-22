@@ -413,3 +413,11 @@
 .card.shop-card .price { background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.85)); height: 24px; }
 .shop-info { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(0,0,0,0.3); padding: 10px 12px; }
 .shop-info:empty { display: none; }
+
+/* écran de fin de partie SDG : place qui « tombe », cadres violets */
+.res-title .rp { animation: resPop 0.6s cubic-bezier(.2,1.5,.4,1) both; }
+.res-title .rt { animation: resPop 0.6s 0.12s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes resPop { from { opacity: 0; transform: skewX(-8deg) scale(1.8); } to { opacity: 1; transform: skewX(-8deg) scale(1); } }
+.res-box { background: linear-gradient(170deg, rgba(58,16,110,0.85), rgba(20,5,44,0.85)); border: 0; border-top: 4px solid #ffa020; box-shadow: 0 8px 22px rgba(0,0,0,0.4); animation: resIn 0.45s 0.25s ease-out both; }
+@keyframes resIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.res-btns .btn { animation: resIn 0.4s 0.45s ease-out both; }

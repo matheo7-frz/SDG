@@ -1,5 +1,5 @@
 {
- "version": "1.19.9",
+ "version": "1.20.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.20.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Écran de fin de partie plus beau : ta place arrive avec un effet, cadres violets SDG, boutons qui apparaissent en douceur"
+   ]
+  },
   {
    "version": "1.19.9",
    "date": "2026-12-22",
@@ -429,7 +436,7 @@
   ],
   [
    "jeu/css/menu.css",
-   37701
+   38449
   ],
   [
    "jeu/css/style.css",
