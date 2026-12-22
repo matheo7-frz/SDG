@@ -1,1 +1,12 @@
-[]
+[
+ {
+  "id": "casier_Teto",
+  "dossier": "casier/Teto",
+  "fichier": "Teto-pour-Mixamo.fbx",
+  "nom": "Teto",
+  "prix": 0,
+  "rarete": "épique",
+  "rangee": "casier",
+  "description": "Modèle 3D par xunbile (Sketchfab, CC BY)"
+ }
+]

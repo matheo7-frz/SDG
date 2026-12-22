@@ -1,5 +1,5 @@
 {
- "version": "1.14.0",
+ "version": "1.14.1",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.14.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.14.0",
    "date": "2026-12-22",
@@ -596,8 +603,16 @@
    24249
   ],
   [
+   "jeu/skins/casier/Teto/Teto-pour-Mixamo.fbx",
+   13088448
+  ],
+  [
+   "jeu/skins/casier/Teto/info.txt",
+   78
+  ],
+  [
    "jeu/skins/skins.json",
-   2
+   233
   ],
   [
    "jeu/sons/boire/Shield-Fortnite---Bouton-sonore.mp3",
