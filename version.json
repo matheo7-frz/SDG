@@ -1,5 +1,5 @@
 {
- "version": "1.20.0",
+ "version": "1.21.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,15 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.21.0",
+   "date": "2026-12-22",
+   "notes": [
+    "En groupe : plus de mode trop petit (à 2 pas de solo), des bots complètent l'équipe.",
+    "Noms des coéquipiers au-dessus de leur tête, sur la carte et dans le panneau.",
+    "Plus de tir allié entre potes en ligne : pas de dégâts, pas de chiffres."
+   ]
+  },
   {
    "version": "1.20.0",
    "date": "2026-12-22",
@@ -436,7 +445,7 @@
   ],
   [
    "jeu/css/menu.css",
-   38449
+   38532
   ],
   [
    "jeu/css/style.css",
@@ -520,7 +529,7 @@
   ],
   [
    "jeu/js/game/combat.js",
-   41470
+   41561
   ],
   [
    "jeu/js/game/cosmetics.js",
@@ -544,7 +553,7 @@
   ],
   [
    "jeu/js/game/duo.js",
-   10558
+   10897
   ],
   [
    "jeu/js/game/events.js",
@@ -584,7 +593,7 @@
   ],
   [
    "jeu/js/game/match.js",
-   49032
+   49510
   ],
   [
    "jeu/js/game/mech.js",
@@ -700,15 +709,15 @@
   ],
   [
    "jeu/js/net/net.js",
-   35127
+   35338
   ],
   [
    "jeu/js/ui/hud.js",
-   73584
+   73571
   ],
   [
    "jeu/js/ui/menu.js",
-   86202
+   87826
   ],
   [
    "jeu/js/ui/social.js",

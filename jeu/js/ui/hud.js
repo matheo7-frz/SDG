@@ -815,17 +815,17 @@
   const mateMk = [];
   function updateTeam(pl, dt) {
     const D = G.Duo, $ = H.$;
-    const mates = (D.active ? D.mates : []).concat(G.Folk ? G.Folk.hired : []);
+    const mates = D.allies().concat(G.Folk ? G.Folk.hired : []);
     $('team-panel').classList.toggle('hidden', !mates.length);
     if (mates.length) {
       let key = '';
-      for (const m of mates) key += m.name + (m.dead ? 'D' : m.downed ? 'd' : 'o') + Math.ceil(m.health) + ':' + Math.ceil(m.shield) + ':' + m.stats.kills + '|';
+      for (const m of mates) key += m.name + (m.dead ? 'D' : m.downed ? 'd' : 'o') + Math.ceil(m.health) + ':' + Math.ceil(m.shield) + ':' + (m.stats ? m.stats.kills : 0) + '|';
       if (key !== teamKey) {
         teamKey = key;
         $('team-panel').innerHTML = mates.map((m, i) => {
           const st = m.dead ? 'dead' : m.downed ? 'down' : 'ok';
           const hp = Math.max(0, m.health), sh = Math.max(0, m.shield);
-          return `<div class="tm ${st}"><div class="tm-ico">${st === 'dead' ? '✖' : st === 'down' ? '✚' : i + 2}</div><div class="tm-body"><div class="tm-name">${esc(m.name)}<span>${st === 'dead' ? 'ÉLIMINÉ' : st === 'down' ? 'À TERRE' : m.stats.kills + ' élim.'}</span></div>` +
+          return `<div class="tm ${st}"><div class="tm-ico">${st === 'dead' ? '✖' : st === 'down' ? '✚' : i + 2}</div><div class="tm-body"><div class="tm-name">${esc(m.name)}<span>${st === 'dead' ? 'ÉLIMINÉ' : st === 'down' ? 'À TERRE' : (m.stats ? m.stats.kills : 0) + ' élim.'}</span></div>` +
             `<div class="tm-bar sh"><div style="width:${sh}%"></div></div><div class="tm-bar hp ${st === 'down' ? 'bleed' : ''}"><div style="width:${hp}%"></div></div></div></div>`;
         }).join('');
       }
@@ -1042,7 +1042,7 @@
       if (m[0] < 0 || m[1] < 0 || m[0] > S || m[1] > S) continue;
       ctx.fillStyle = '#3ac8ff'; ctx.beginPath(); ctx.arc(m[0], m[1], 3.2, 0, 7); ctx.fill();
     }
-    if (G.Duo.active) for (const mate of G.Duo.mates) {
+    for (const mate of G.Duo.allies()) {
       if (mate.dead) continue;
       const mp = mate.state === 'bus' ? G.Bus.pos : mate.pos;
       const m = toMM(mp.x, mp.z), cl = (v) => U.clamp(v, 6, S - 6);
@@ -1127,7 +1127,7 @@
     // marqueur
     if (H.ping) { const m = toC(H.ping.x, H.ping.z); ctx.fillStyle = '#ffd83a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(m[0] - 9, m[1] - 18); ctx.lineTo(m[0] + 9, m[1] - 18); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     // coéquipier
-    if (G.Duo.active) for (const mate of G.Duo.mates) {
+    for (const mate of G.Duo.allies()) {
       if (mate.dead) continue;
       const mp = mate.state === 'bus' ? G.Bus.pos : mate.pos;
       const m = toC(mp.x, mp.z);

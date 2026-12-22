@@ -127,7 +127,16 @@
       G.Duo.setup(pl, [], 1);
       const together = MM.party && tsize > 1;
       pl.team = together ? 0 : 999;
-      M.bots.forEach((b, i) => { b.team = tsize > 1 ? 1 + Math.floor(i / tsize) : 2000 + i; b.isTeammate = false; });
+      // bots coéquipiers pour compléter l'équipe du groupe (ils suivent l'hôte)
+      const humains = 1 + (MM.peers ? MM.peers.length : 0);
+      const fill = together && !M.rumble ? Math.max(0, Math.min(M.bots.length, tsize - humains)) : 0;
+      G.Duo.mates = [];
+      M.bots.forEach((b, i) => {
+        if (i < fill) { b.team = 0; b.isTeammate = true; b.leader = pl; b.mateIdx = i + 1; G.Duo.mates.push(b); return; }
+        const j = i - fill;
+        b.team = tsize > 1 ? 1 + Math.floor(j / tsize) : 2000 + i; b.isTeammate = false;
+      });
+      G.Duo.mate = G.Duo.mates[0] || null;
       if (M.rumble) { pl.team = 0; M.bots.forEach((b, i) => { b.team = i < 16 - 1 - remotes.length ? 0 : 1; }); }
     }
     for (const r of remotes) { const q = sp[(Math.random() * sp.length) | 0]; r.pos.set(q[0], G.Phys.supportAt(q[0], q[1], 60, 0.3, 0) + 0.05, q[1]); r.team = (MM && MM.party && tsize > 1) || M.rumble ? 0 : 1000 + remotes.indexOf(r); }

@@ -124,12 +124,31 @@
   // Coéquipiers IA affichés à côté du joueur dans le salon (duo / section)
   MN.lobbyMates = [];
   MN.mateEmotes = {};
+  // En groupe : impossible de choisir un mode trop petit (à 2 : pas de solo ; à 3 : pas de duo…)
+  const MODE_TAILLE = { solo: 1, duo: 2, trio: 3, squad: 4 };
+  MN.partyCount = () => (G.Net && G.Net.party ? G.Net.partySize() : 1);
+  MN.modeAllowed = function (mode, n) {
+    n = n || MN.partyCount();
+    if (n <= 1) return true;
+    if (MODE_TAILLE[mode]) return MODE_TAILLE[mode] >= n;
+    if (mode === 'duel') return n === 2;
+    return true;   // équipe contre équipe, terrain de jeu, créatif
+  };
+  MN.enforcePartyMode = function () {
+    const s = G.Store.data.settings, n = MN.partyCount();
+    if (MN.modeAllowed(s.mode, n)) return false;
+    s.mode = n <= 2 ? 'duo' : n === 3 ? 'trio' : 'squad';
+    G.Store.save();
+    G.HUD && G.HUD.notify && G.HUD.notify('Groupe de ' + n + ' : mode ' + (s.mode === 'squad' ? 'escouade' : s.mode), 2.5);
+    return true;
+  };
   MN.refreshLobbyMates = function () {
     const N = G.Net, inLobby = MN.tab === 'salon' && MN.screen === 'salon';
     const party = inLobby && N && N.party ? N.party.members.filter((m) => m.id !== N.me()).slice(0, 3) : [];
     const sig = inLobby + '|' + party.map((m) => m.id + ':' + (m.skin || '')).join(',');
     if (MN.mateSig === sig) return;
     MN.mateSig = sig;
+    if (MN.enforcePartyMode()) setTimeout(() => MN.refreshLobby(), 0);
     for (const m of MN.lobbyMates) G.Char.dispose(m.c);
     MN.lobbyMates = [];
     party.forEach((pm, i) => {
@@ -384,7 +403,7 @@
     root.querySelectorAll('[data-zb]').forEach((c) => c.addEventListener('click', () => { G.Store.data.settings.zeroBuild = c.dataset.zb === '1'; G.Store.save(); MN.refreshLobby(); G.Audio.play('ui_click'); }));
     root.querySelectorAll('[data-rk]').forEach((c) => c.addEventListener('click', () => { G.Store.data.settings.ranked = c.dataset.rk === '1'; G.Store.save(); MN.refreshLobby(); G.Audio.play('ui_click'); }));
     root.querySelectorAll('[data-d]').forEach((c) => c.addEventListener('click', () => { G.Store.data.settings.difficulty = +c.dataset.d; G.Store.save(); MN.refreshLobby(); G.Audio.play('ui_click'); }));
-    root.querySelectorAll('[data-mode]').forEach((c) => c.addEventListener('click', () => { G.Store.data.settings.mode = c.dataset.mode; G.Store.save(); MN.refreshLobby(); G.Audio.play('ui_click'); }));
+    root.querySelectorAll('[data-mode]').forEach((c) => c.addEventListener('click', () => { if (!MN.modeAllowed(c.dataset.mode)) { G.Audio.play('ui_back'); return; } G.Store.data.settings.mode = c.dataset.mode; G.Store.save(); MN.refreshLobby(); G.Audio.play('ui_click'); }));
     root.querySelectorAll('[data-b]').forEach((c) => c.addEventListener('click', () => { G.Store.data.settings.bots = +c.dataset.b; G.Store.save(); MN.refreshLobby(); G.Audio.play('ui_click'); }));
     const ni = $('name-input');
     ni.addEventListener('change', () => { G.Store.data.name = ni.value.trim().slice(0, 16) || 'Joueur'; G.Store.save(); if (G.player) G.player.name = G.Store.data.name; });
@@ -517,13 +536,19 @@
     const b = document.getElementById('chal-badge'); b.textContent = left; b.style.display = left ? 'inline-block' : 'none';
   };
   MN.refreshLobby = function () {
+    MN.enforcePartyMode();
     const s = G.Store.data.settings;
     MN.root.querySelectorAll('[data-d]').forEach((c) => c.classList.toggle('sel', +c.dataset.d === s.difficulty));
     MN.root.querySelectorAll('[data-b]').forEach((c) => c.classList.toggle('sel', +c.dataset.b === s.bots));
     const duo = s.mode === 'duo', trio = s.mode === 'trio', sq = s.mode === 'squad', pg = s.mode === 'playground', rb = s.mode === 'rumble';
     const mode = s.mode === 'duel' ? 'duel' : s.mode === 'creative' ? 'creative' : duo ? 'duo' : trio ? 'trio' : sq ? 'squad' : pg ? 'playground' : rb ? 'rumble' : 'solo';
     const tsize = sq ? 4 : trio ? 3 : duo ? 2 : 1;
-    MN.root.querySelectorAll('[data-mode]').forEach((c) => c.classList.toggle('sel', c.dataset.mode === mode));
+    MN.root.querySelectorAll('[data-mode]').forEach((c) => {
+      c.classList.toggle('sel', c.dataset.mode === mode);
+      const ok = MN.modeAllowed(c.dataset.mode);
+      c.classList.toggle('locked', !ok);
+      c.title = ok ? '' : 'Ton groupe est trop grand pour ce mode';
+    });
     const rk = !!s.ranked && !pg && !rb;
     MN.root.querySelectorAll('[data-zb]').forEach((c) => { c.classList.toggle('sel', (c.dataset.zb === '1') === !!s.zeroBuild); c.style.opacity = pg ? 0.35 : ''; c.style.pointerEvents = pg ? 'none' : ''; });
     document.getElementById('mode-title').textContent = s.mode === 'duel' ? 'DUEL 1V1 · PREMIER À 5' : s.mode === 'creative' ? 'MODE CRÉATIF · TON ÎLE' : pg ? 'TERRAIN DE JEU' : rb ? 'ÉQUIPE CONTRE ÉQUIPE' : (duo ? 'DUO' : trio ? 'TRIO' : sq ? 'ESCOUADE' : 'SOLO') + (rk ? ' · CLASSÉ' : ' · BATTLE ROYALE') + (s.zeroBuild && !pg ? ' · ZÉRO CONSTRUCTION' : '');
@@ -536,6 +561,7 @@
     else if (rb) document.getElementById('mode-sub').textContent = '2 équipes de 16 · réapparition · siphon (+50 par élimination) · première équipe à 40 éliminations';
     else if (pg) document.getElementById('mode-sub').textContent = 'Seul sur l\'île · pas de tempête · ressources infinies · touche O : véhicules, objets, événements';
     else if (rk) document.getElementById('mode-sub').textContent = (s.bots + 1) + ' joueurs · Rang ' + ri.name + ' (' + G.Ranked.data().pts + ' pts) · bots adaptés à votre rang';
+    else if (MN.partyCount() > 1 && tsize > MN.partyCount()) document.getElementById('mode-sub').textContent = 'Groupe de ' + MN.partyCount() + ' · ' + (tsize - MN.partyCount()) + ' bot' + (tsize - MN.partyCount() > 1 ? 's' : '') + ' coéquipier' + (tsize - MN.partyCount() > 1 ? 's' : '') + ' complète' + (tsize - MN.partyCount() > 1 ? 'nt' : '') + ' ton équipe · ' + (s.bots + 1) + ' joueurs';
     else document.getElementById('mode-sub').textContent = (s.bots + 1) + ' joueurs' + (tsize > 1 ? ' · ' + Math.ceil((s.bots + 1) / tsize) + ' équipes de ' + tsize : '') + ' · Bots ' + ['faciles', 'normaux', 'difficiles', 'pros'][s.difficulty] + ' · Île de 1,6 km';
     document.getElementById('name-input').value = G.Store.data.name;
     MN.refreshLobbyMates();

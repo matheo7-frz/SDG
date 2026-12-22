@@ -270,7 +270,7 @@ table.ctrl td.k { color: #ffd83a; font-weight: bold; white-space: nowrap; }
 .tm-bar.hp div { background: #5ce65c; }
 .tm-bar.hp.bleed div { background: #ff4040; }
 .mate-marker { position: absolute; left: 0; top: 0; pointer-events: none; text-align: center; width: 160px; margin-left: -80px; margin-top: -46px; }
-.mate-marker .mk-name { font: bold 13px Arial, sans-serif; color: #7fe0ff; text-shadow: 0 0 3px #000, 0 1px 2px #000; white-space: nowrap; }
+.mate-marker .mk-name { font: bold 15px Arial, sans-serif; color: #7fe0ff; text-shadow: 0 0 3px #000, 0 1px 2px #000; white-space: nowrap; }
 .mate-marker .mk-dist { font: 11px Arial, sans-serif; color: #dff; text-shadow: 0 1px 2px #000; min-height: 12px; }
 .mate-marker .mk-arrow { color: #3ac8ff; font-size: 16px; line-height: 14px; text-shadow: 0 1px 2px #000; }
 .mate-marker.down .mk-name, .mate-marker.down .mk-arrow { color: #ff6060; animation: blink 0.8s infinite; }

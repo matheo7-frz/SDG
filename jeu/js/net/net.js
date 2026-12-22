@@ -205,6 +205,7 @@
   // le chef du groupe (ou l'hôte d'une partie publique) envoie la même graine à tout le monde
   N.startGroupMatch = function () {
     if (!N.party || !N.isLeader() || N.partySize() < 2) return false;
+    if (G.Menu && G.Menu.enforcePartyMode) G.Menu.enforcePartyMode();
     const S = G.Store.data.settings;
     const payload = { matchId: N.me() + '-' + Date.now().toString(36), seed: (Math.random() * 2147483647) | 0, at: Date.now() + 2500, peers: N.party.members.map((m) => ({ id: m.id, pseudo: m.pseudo, skin: m.skin })), zb: !!S.zeroBuild, host: N.me(), mode: S.mode, party: true, bots: N.botsFor(S.mode, N.partySize()), diff: S.difficulty };
     N.partyCh.send({ type: 'broadcast', event: 'start', payload });
@@ -477,6 +478,7 @@
           return;
         }
         if (m.to !== N.me() || G.player.dead) return;
+        if (by && G.Duo && G.Duo.sameTeam(by, G.player)) return;
         G.Combat.damageActor(G.player, m.d, { by: by || null, head: !!m.hd, weapon: m.w, explosion: !!m.x, netHit: true });
         break;
       }
@@ -526,6 +528,7 @@
   // un de nos tirs touche un autre joueur : c'est lui qui applique les dégâts
   N.hitRemote = function (t, dmg, o) {
     if (!o || !o.by || t.dead || t.invulnerable) return 0;
+    if (G.Duo && G.Duo.sameTeam(o.by, t)) return 0;   // coéquipier : rien
     const byBot = o.by.isBot && N.isHost();
     if (!o.by.isPlayer && !byBot) return 0;
     if (byBot && t.isPuppet) return 0;

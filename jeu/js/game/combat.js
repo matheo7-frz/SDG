@@ -311,10 +311,10 @@
   const by_isPlayer = (o) => !!(o && o.by && o.by.isPlayer);
   CB.damageActor = function (t, dmg, o) {
     if (!t || t.dead || t.invulnerable) return 0;
-    if (t.isRemote) return G.Net.hitRemote(t, dmg, o || {});
     o = o || {};
-    // pas de tir allié
-    if (o.by && o.by !== t && G.Duo && G.Duo.sameTeam(o.by, t)) return 0;
+    // pas de tir allié (vérifié AVANT les joueurs en ligne : pas de dégâts, pas de chiffres)
+    if (o.by && o.by !== t && !o.storm && !o.fall && G.Duo && G.Duo.sameTeam(o.by, t)) return 0;
+    if (t.isRemote) return G.Net.hitRemote(t, dmg, o);
     // les combats entre bots durent plus longtemps
     if (o.by && o.by.isBot && t.isBot && !o.storm) dmg *= G.Match && G.Match.rumble ? 0.85 : 0.38;
     // difficulté : les bots (et les boss) font moins mal au joueur en facile

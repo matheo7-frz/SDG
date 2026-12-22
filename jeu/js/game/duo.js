@@ -24,6 +24,19 @@
     }
   };
   D.isMate = (a) => D.mates.indexOf(a) >= 0;
+  // tous les alliés à afficher (nom au-dessus de la tête, carte, panneau)
+  D.allies = function () {
+    const pl = G.player, out = D.mates.slice();
+    const M = G.Match;
+    if (pl && M && G.Net && G.Net.match && G.Net.remoteList) {
+      for (const r of G.Net.remoteList()) {
+        if (r === pl || out.indexOf(r) >= 0 || r.team == null || r.team !== pl.team) continue;
+        if (M.rumble && r.isPuppet) continue;   // équipe contre équipe : seulement les vrais joueurs
+        out.push(r);
+      }
+    }
+    return out;
+  };
   D.aliveMate = () => D.mates.find((m) => !m.dead && !m.downed) || D.mates.find((m) => !m.dead) || null;
   D.sameTeam = (a, b) => a && b && a !== b && a.team != null && a.team === b.team;
   D.teamOf = (a) => [G.player].concat(G.Match.bots).filter((x) => x.team === a.team);
