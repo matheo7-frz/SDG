@@ -1,0 +1,3 @@
+nom=Teto
+rarete=épique
+description=Modèle 3D par xunbile (Sketchfab, CC BY)
