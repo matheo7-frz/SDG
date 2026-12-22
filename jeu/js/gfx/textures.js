@@ -25,7 +25,7 @@
   };
 
   function noiseFill(ctx, w, h, base, amp, size) {
-    const img = ctx.getImageData(0, 0, w, h);
+    const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height); // toute la toile (même en haute définition)
     const d = img.data;
     for (let i = 0; i < d.length; i += 4) {
       const n = (rng() - 0.5) * amp;
@@ -73,7 +73,7 @@
 
   // ---------- Matériaux de construction du joueur ----------
   defs.buildWood = () => {
-    const S = 256, c = mk(S, S), x = c.getContext('2d');
+    const S = 256, c = mk(S * 2, S * 2), x = c.getContext('2d'); x.scale(2, 2); // haute définition
     x.fillStyle = '#b9824a'; x.fillRect(0, 0, S, S);
     // planches verticales
     const n = 6, pw = S / n;
@@ -105,7 +105,7 @@
     return T.toTexture(c);
   };
   defs.buildStone = () => {
-    const S = 256, c = mk(S, S), x = c.getContext('2d');
+    const S = 256, c = mk(S * 2, S * 2), x = c.getContext('2d'); x.scale(2, 2); // haute définition
     x.fillStyle = '#6d6a66'; x.fillRect(0, 0, S, S);
     const rows = 5, rh = S / rows;
     for (let r = 0; r < rows; r++) {
@@ -128,7 +128,7 @@
     return T.toTexture(c);
   };
   defs.buildMetal = () => {
-    const S = 256, c = mk(S, S), x = c.getContext('2d');
+    const S = 256, c = mk(S * 2, S * 2), x = c.getContext('2d'); x.scale(2, 2); // haute définition
     const g = x.createLinearGradient(0, 0, S, 0);
     for (let i = 0; i <= 16; i++) g.addColorStop(i / 16, i % 2 ? '#8d949b' : '#b8bec4');
     x.fillStyle = g; x.fillRect(0, 0, S, S);
