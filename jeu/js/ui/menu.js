@@ -312,7 +312,7 @@
             <div class="ms" id="mode-sub"></div>
             <button class="btn mc-change" id="mc-change">CHANGER DE MODE ▾</button>
             <div class="mc-opts hidden" id="mc-opts">
-            <div class="opt-row"><span class="lbl">Mode</span><span class="chip" data-mode="solo">Solo</span><span class="chip" data-mode="duo">Duo</span><span class="chip" data-mode="trio">Trio</span><span class="chip" data-mode="squad">Escouade</span><span class="chip" data-mode="rumble">Équipe contre équipe</span><span class="chip" data-mode="playground">Terrain de jeu</span><span class="chip" data-mode="creative">🎨 Créatif</span></div>
+            <div class="opt-row"><span class="lbl">Mode</span><span class="chip" data-mode="solo">Solo</span><span class="chip" data-mode="duo">Duo</span><span class="chip" data-mode="trio">Trio</span><span class="chip" data-mode="squad">Escouade</span><span class="chip" data-mode="rumble">Équipe contre équipe</span><span class="chip" data-mode="duel">⚔ Duel 1v1</span><span class="chip" data-mode="playground">Terrain de jeu</span><span class="chip" data-mode="creative">🎨 Créatif</span></div>
             <div class="opt-row"><span class="lbl">Construction</span><span class="chip" data-zb="0">Avec construction</span><span class="chip" data-zb="1">Zéro construction</span></div>
             <div class="opt-row" id="rk-row"><span class="lbl">Partie</span><span class="chip" data-rk="0">Normale</span><span class="chip" data-rk="1">Classée</span><span id="rk-mini"></span></div>
             <div class="opt-row"><span class="lbl">Difficulté</span><span class="chip" data-d="0">Facile</span><span class="chip" data-d="1">Normal</span><span class="chip" data-d="2">Difficile</span><span class="chip" data-d="3">Pro</span></div>
@@ -436,7 +436,7 @@
     MN.previewSkin = null; MN.previewBack = null; MN.previewMode = null; MN.previewPick = null; MN.previewWrap = null; MN.previewGlider2 = null;
     MN.camX = 0; MN.previewX = 0;
     if (tab === 'salon') { document.getElementById('m-lobby').classList.remove('hidden'); MN.refreshLobby(); }
-    else if (tab === 'boutique') { document.getElementById('m-shop').classList.remove('hidden'); MN.previewX = -2.3; MN.camX = -0.9; MN.renderShop(); }
+    else if (tab === 'boutique') { document.getElementById('m-shop').classList.remove('hidden'); MN.previewX = -3.1; MN.camX = -1.5; MN.renderShop(); }
     else if (tab === 'pass') { document.getElementById('m-pass').classList.remove('hidden'); MN.previewX = -2.1; MN.camX = -0.8; MN.renderPass(); }
     else if (tab === 'defis') { document.getElementById('m-defis').classList.remove('hidden'); MN.previewX = -2.1; MN.camX = -0.8; MN.renderChallenges(); }
     else if (tab === 'casier') { document.getElementById('m-casier').classList.remove('hidden'); MN.previewX = 2.0; MN.camX = 0.8; MN.lockerOpen = null; MN.renderLocker(); }
@@ -492,18 +492,19 @@
     MN.root.querySelectorAll('[data-d]').forEach((c) => c.classList.toggle('sel', +c.dataset.d === s.difficulty));
     MN.root.querySelectorAll('[data-b]').forEach((c) => c.classList.toggle('sel', +c.dataset.b === s.bots));
     const duo = s.mode === 'duo', trio = s.mode === 'trio', sq = s.mode === 'squad', pg = s.mode === 'playground', rb = s.mode === 'rumble';
-    const mode = s.mode === 'creative' ? 'creative' : duo ? 'duo' : trio ? 'trio' : sq ? 'squad' : pg ? 'playground' : rb ? 'rumble' : 'solo';
+    const mode = s.mode === 'duel' ? 'duel' : s.mode === 'creative' ? 'creative' : duo ? 'duo' : trio ? 'trio' : sq ? 'squad' : pg ? 'playground' : rb ? 'rumble' : 'solo';
     const tsize = sq ? 4 : trio ? 3 : duo ? 2 : 1;
     MN.root.querySelectorAll('[data-mode]').forEach((c) => c.classList.toggle('sel', c.dataset.mode === mode));
     const rk = !!s.ranked && !pg && !rb;
     MN.root.querySelectorAll('[data-zb]').forEach((c) => { c.classList.toggle('sel', (c.dataset.zb === '1') === !!s.zeroBuild); c.style.opacity = pg ? 0.35 : ''; c.style.pointerEvents = pg ? 'none' : ''; });
-    document.getElementById('mode-title').textContent = s.mode === 'creative' ? 'MODE CRÉATIF · TON ÎLE' : pg ? 'TERRAIN DE JEU' : rb ? 'ÉQUIPE CONTRE ÉQUIPE' : (duo ? 'DUO' : trio ? 'TRIO' : sq ? 'ESCOUADE' : 'SOLO') + (rk ? ' · CLASSÉ' : ' · BATTLE ROYALE') + (s.zeroBuild && !pg ? ' · ZÉRO CONSTRUCTION' : '');
+    document.getElementById('mode-title').textContent = s.mode === 'duel' ? 'DUEL 1V1 · PREMIER À 5' : s.mode === 'creative' ? 'MODE CRÉATIF · TON ÎLE' : pg ? 'TERRAIN DE JEU' : rb ? 'ÉQUIPE CONTRE ÉQUIPE' : (duo ? 'DUO' : trio ? 'TRIO' : sq ? 'ESCOUADE' : 'SOLO') + (rk ? ' · CLASSÉ' : ' · BATTLE ROYALE') + (s.zeroBuild && !pg ? ' · ZÉRO CONSTRUCTION' : '');
     MN.root.querySelectorAll('[data-rk]').forEach((c) => { c.classList.toggle('sel', (c.dataset.rk === '1') === !!s.ranked); c.style.opacity = pg || rb ? 0.35 : ''; c.style.pointerEvents = pg || rb ? 'none' : ''; });
     const ri = G.Ranked.info(G.Ranked.data().pts);
     document.getElementById('rk-mini').innerHTML = pg || rb ? '' : `${G.Ranked.badge(ri, 22)}<span class="rk-mini-t" style="color:${ri.color}">${ri.name}</span>`;
     MN.root.querySelectorAll('[data-d]').forEach((c) => { c.style.opacity = pg || rk ? 0.35 : ''; c.style.pointerEvents = pg || rk ? 'none' : ''; });
     MN.root.querySelectorAll('[data-b]').forEach((c) => { c.style.opacity = pg || rb ? 0.35 : ''; c.style.pointerEvents = pg || rb ? 'none' : ''; });
-    if (rb) document.getElementById('mode-sub').textContent = '2 équipes de 16 · réapparition · siphon (+50 par élimination) · première équipe à 40 éliminations';
+    if (s.mode === 'duel') document.getElementById('mode-sub').textContent = 'Arène 1 contre 1 · armes et matériaux à fond · manches rapides · premier à 5 (en groupe : contre ton ami)';
+    else if (rb) document.getElementById('mode-sub').textContent = '2 équipes de 16 · réapparition · siphon (+50 par élimination) · première équipe à 40 éliminations';
     else if (pg) document.getElementById('mode-sub').textContent = 'Seul sur l\'île · pas de tempête · ressources infinies · touche O : véhicules, objets, événements';
     else if (rk) document.getElementById('mode-sub').textContent = (s.bots + 1) + ' joueurs · Rang ' + ri.name + ' (' + G.Ranked.data().pts + ' pts) · bots adaptés à votre rang';
     else document.getElementById('mode-sub').textContent = (s.bots + 1) + ' joueurs' + (tsize > 1 ? ' · ' + Math.ceil((s.bots + 1) / tsize) + ' équipes de ' + tsize : '') + ' · Bots ' + ['faciles', 'normaux', 'difficiles', 'pros'][s.difficulty] + ' · Île de 1,6 km';
@@ -643,8 +644,8 @@
     const left = 86400000 - (Date.now() % 86400000);
     const hh = Math.floor(left / 3600000), mm = Math.floor(left / 60000) % 60, ss = Math.floor(left / 1000) % 60;
     let h = `<h2 class="fn">BOUTIQUE D'OBJETS</h2><div class="shop-timer sub">Nouveaux objets dans <b id="shop-timer">${hh}:${U.fmt2(mm)}:${U.fmt2(ss)}</b> · Vous avez <span class="vb">S</span><b>${fmtVb(d.vbucks || 0)}</b> SDG-Coins (+100 par niveau, +300 par Victoire SDG)</div>
-      <div class="shop-sec fn">À LA UNE</div><div class="shop-feat">${featured.map((it) => shopCard(it, true)).join('')}</div>
-      <div class="shop-sec fn">OBJETS DU JOUR</div><div class="shop-daily">${daily.map((it) => shopCard(it, false)).join('')}</div>
+      <div class="shop-cols"><div class="shop-col1"><div class="shop-sec fn">À LA UNE</div><div class="shop-feat">${featured.map((it) => shopCard(it, true)).join('')}</div></div>
+      <div class="shop-col2"><div class="shop-sec fn">OBJETS DU JOUR</div><div class="shop-daily">${daily.map((it) => shopCard(it, false)).join('')}</div></div></div>
       ${(() => { const x = (G.CustomSkins ? G.CustomSkins.list : []).filter((it) => it.shop); return x.length ? `<div class="shop-sec fn">SKINS 3D</div><div class="shop-daily">${x.map((it) => shopCard(it, false)).join('')}</div>` : ''; })()}
       <div class="shop-info" id="shop-info"></div>`;
     p.innerHTML = h;
@@ -941,7 +942,7 @@
     const next = () => { if (k >= list.length) return; const u = list[k++], im = new Image(); im.onload = () => { MN.coverURL = u; }; im.onerror = next; im.src = u + '?v=' + (G.VERSION || ''); };
     next();
   })();
-  const MODE_NAMES = { solo: 'BATTLE ROYALE · SOLO', duo: 'BATTLE ROYALE · DUO', trio: 'BATTLE ROYALE · TRIO', squad: 'BATTLE ROYALE · ESCOUADE', playground: 'TERRAIN DE JEU', creative: 'MODE CRÉATIF', team: 'COMBAT EN ÉQUIPE' };
+  const MODE_NAMES = { duel: 'DUEL 1V1', solo: 'BATTLE ROYALE · SOLO', duo: 'BATTLE ROYALE · DUO', trio: 'BATTLE ROYALE · TRIO', squad: 'BATTLE ROYALE · ESCOUADE', playground: 'TERRAIN DE JEU', creative: 'MODE CRÉATIF', team: 'COMBAT EN ÉQUIPE' };
   // écran de couverture plein écran ; startFn lance la partie, l'écran part quand le jeu tourne
   MN.showCover = function (startFn, ms, label) {
     const el = document.getElementById('m-cover');

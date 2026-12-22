@@ -1,5 +1,5 @@
 {
- "version": "1.17.1",
+ "version": "1.18.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,14 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.18.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Nouvelle boutique : « À la une » en grand à gauche, objets du jour à droite, cartes qui brillent, aperçu du perso",
+    "Nouveau mode DUEL 1V1 : arène, armes et matériaux à fond, manches rapides, premier à 5 (contre un bot, ou contre ton ami en groupe)"
+   ]
+  },
   {
    "version": "1.17.1",
    "date": "2026-12-22",
@@ -350,7 +358,7 @@
   ],
   [
    "jeu/css/menu.css",
-   35400
+   37701
   ],
   [
    "jeu/css/style.css",
@@ -498,7 +506,7 @@
   ],
   [
    "jeu/js/game/match.js",
-   45690
+   49032
   ],
   [
    "jeu/js/game/mech.js",
@@ -622,7 +630,7 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   83632
+   84068
   ],
   [
    "jeu/js/ui/social.js",

@@ -89,7 +89,8 @@
     M.mode = mode;
     const isHost = !!(MM && G.Net && MM.host === G.Net.me());
     M.creative = mode === 'creative';
-    M.playground = mode === 'playground' || M.creative;
+    M.duel = mode === 'duel';
+    M.playground = mode === 'playground' || M.creative || M.duel;
     M.rumble = mode === 'rumble';
     M.ranked = !!S.ranked && !M.playground && !M.rumble;
     M.zeroBuild = !!S.zeroBuild && !M.playground;
@@ -100,7 +101,7 @@
     M.botDiff = baseDiff;
     M.teamScore = [0, 0]; M.RUMBLE_TARGET = 40;
     G.Storm.PHASES = M.rumble ? G.Storm.RUMBLE_PHASES : G.Storm.phasesFor(Math.round(baseDiff));
-    const n = MM ? (isHost ? MM.bots : 0) : M.playground ? 0 : M.rumble ? 31 : S.bots;
+    const n = M.duel ? (MM ? 0 : 1) : MM ? (isHost ? MM.bots : 0) : M.playground ? 0 : M.rumble ? 31 : S.bots;
     const skins = G.Cosmetics.skinsForBots();
     const backs = G.Cosmetics.byCat('back'), picks = G.Cosmetics.byCat('pickaxe'), gliders = G.Cosmetics.byCat('glider'), trails = G.Cosmetics.byCat('trail'), wraps = G.Cosmetics.byCat('wrap');
     const names = U.shuffle(G.BOT_NAMES.slice());
@@ -162,6 +163,12 @@
       pl.inLobby = false; pl.state = 'ground'; pl.invulnerable = true;
       const cx = -40, cz = 150; pl.pos.set(cx, G.Terrain.height(cx, cz) + 0.6, cz); pl.vel.set(0, 0, 0);
       G.Creative.enter();
+    }
+    // DUEL SDG : arène, manches rapides, le premier à 5 gagne
+    if (M.duel) {
+      Game.state = 'playing'; M.warmupT = 0;
+      M.duelScore = [0, 0]; M.duelT = 0; M.DUEL_WIN = 5; M.duelC = null;
+      M.duelSetup();
     }
     M.respawnT = 0;
     G.HUD.show(true);
@@ -252,6 +259,7 @@
     if (victim.npc) { G.NPC.onDeath(victim, killer, o); return; }
     if (victim.isCreature) return;
     if (M.rumble) { M.rumbleKill(victim, killer, o); return; }
+    if (M.duel) { M.duelKill(victim, killer, o); return; }
     if (M.playground) {
       if (victim.isPlayer) { M.respawnT = 3; G.HUD.showDeath(killer, o); M.spectate = null; }
       return;
@@ -409,6 +417,60 @@
     if (!win) G.Audio.playMusic('defeat');
   };
   // Terrain de jeu : équipement complet, matériaux et munitions infinis
+  // ---------- DUEL SDG ----------
+  M.DUEL_C = { x: 60, z: 120 };
+  M.duelFoes = () => M.bots.concat(G.Net && G.Net.match ? G.Net.remoteList().filter((r) => !r.isPuppet) : []);
+  M.duelSpawn = function (a, side) {
+    const C = M.DUEL_C, x = C.x + side * 14, z = C.z;
+    a.dead = false; a.downed = false; a.inLobby = false; a.invulnerable = false;
+    a.state = 'ground'; a.vel.set(0, 0, 0);
+    a.pos.set(x, G.Terrain.height(x, z) + 0.3, z);
+    a.yaw = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+    if (a.isPlayer) { a.camYaw = a.yaw + Math.PI; }
+    for (let i = 0; i < 5; i++) a.slots[i] = null;
+    M.playgroundLoadout(a);
+    a.slots[2] = I.make('smg', 3); a.slots[3] = I.make('shieldpot', null, 2); a.slots[4] = null;
+    a.char.root.visible = true;
+    if (a.isBot) { a.ai.target = G.player; a.ai.mode = 'fight'; a.ai.nav = null; }
+  };
+  M.duelArena = function () {
+    // une zone plate sur la terre ferme, la même pour tout le monde (graine fixe)
+    const rng = U.RNG(4242);
+    for (let i = 0; i < 60; i++) {
+      const q = G.Terrain.randomLandPoint(rng, 0, 0, 380, 2);
+      const h = G.Terrain.height(q[0], q[1]);
+      if (h < 1) continue;
+      let flat = true;
+      for (const [dx, dz] of [[14, 0], [-14, 0], [0, 14], [0, -14]]) if (Math.abs(G.Terrain.height(q[0] + dx, q[1] + dz) - h) > 2.5) flat = false;
+      if (flat) return { x: q[0], z: q[1] };
+    }
+    return { x: G.MapData.spawnIsland.x, z: G.MapData.spawnIsland.z };
+  };
+  M.duelSetup = function () {
+    if (!M.duelC) { M.duelC = M.duelArena(); M.DUEL_C = M.duelC; }
+    // on efface les constructions de la manche précédente autour de l'arène
+    for (const e of G.Build.pieces.slice()) if (!e.dead && Math.hypot(e.t.x - M.DUEL_C.x, e.t.z - M.DUEL_C.z) < 70) G.World.damage(e, 99999, { silent: true });
+    const host = !G.Net || !G.Net.match || G.Net.isHost();
+    M.duelSpawn(G.player, host ? -1 : 1);
+    M.bots.forEach((b) => M.duelSpawn(b, 1));
+    G.HUD.els.death.classList.add('hidden'); G.HUD.els.spect.classList.add('hidden'); M.spectate = null;
+    G.HUD.notify('DUEL — ' + M.duelScore[0] + ' : ' + M.duelScore[1] + ' — PREMIER À ' + M.DUEL_WIN, 2.5);
+  };
+  M.duelKill = function (victim, killer) {
+    if (M.duelT > 0) return;
+    const meWon = !victim.isPlayer;
+    M.duelScore[meWon ? 0 : 1]++;
+    G.Audio.play(meWon ? 'levelup' : 'ui_back');
+    if (M.duelScore[0] >= M.DUEL_WIN || M.duelScore[1] >= M.DUEL_WIN) {
+      const win = M.duelScore[0] >= M.DUEL_WIN;
+      G.HUD.notify((win ? 'VICTOIRE ' : 'DÉFAITE ') + M.duelScore[0] + ' – ' + M.duelScore[1], 5);
+      Game.state = 'ended'; M.placement = win ? 1 : 2;
+      setTimeout(() => { if (!M.endShown) M.showEnd(win); }, 3500);
+      return;
+    }
+    G.HUD.notify((meWon ? 'MANCHE GAGNÉE ' : 'MANCHE PERDUE ') + M.duelScore[0] + ' – ' + M.duelScore[1], 2);
+    M.duelT = 2.5;
+  };
   M.playgroundLoadout = function (a) {
     a.infiniteMats = true; a.infiniteAmmo = true;
     a.mats = { wood: 999, stone: 999, metal: 999 };
@@ -609,7 +671,7 @@
       if (M.warmupT <= 0) M.toBus();
     }
     // --- terrain de jeu : réapparition ---
-    if (M.playground && pl.dead && dt > 0) { M.respawnT -= dt; if (M.respawnT <= 0) M.respawnPlayer(); }
+    if (M.playground && !M.duel && pl.dead && dt > 0) { M.respawnT -= dt; if (M.respawnT <= 0) M.respawnPlayer(); }
     // --- équipe contre équipe : réapparitions ---
     if (M.rumble && dt > 0 && Game.state === 'playing') for (const a of [pl].concat(M.bots)) if (a.dead && a.respawnAt && Game.time >= a.respawnAt) M.respawnActor(a);
     // --- bus ---
@@ -643,7 +705,8 @@
       G.World.update(dt);
       G.Build.update(dt);
       G.Arch.updateDoors(dt);
-      G.Storm.update(dt);
+      if (!M.duel) G.Storm.update(dt);
+      if (M.duel && M.duelT > 0) { M.duelT -= dt; if (M.duelT <= 0 && Game.state === 'playing') M.duelSetup(); }
       G.Duo.update(dt);
       G.Events.update(dt);
       if (G.UFO) G.UFO.update(dt);

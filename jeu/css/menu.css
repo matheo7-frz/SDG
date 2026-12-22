@@ -393,3 +393,23 @@
 .lk-empty { position: absolute; inset: 0 0 30px 0; display: flex; align-items: center; justify-content: center; font: 300 46px Arial, sans-serif; color: rgba(255,255,255,0.5); }
 #m-locker .panel { left: 40px; right: auto; width: min(760px, 58vw); }
 .lk-back { margin-bottom: 8px; }
+
+/* ---------- Boutique SDG (v2) ---------- */
+#m-shop .panel { left: auto; right: 24px; top: 78px; width: min(900px, 68vw); max-height: calc(100vh - 96px); background: linear-gradient(170deg, rgba(42,12,82,0.88), rgba(14,4,32,0.9)); border-top: 4px solid #ffa020; padding: 12px 18px 16px; }
+#m-shop .panel h2 { font-size: 40px; text-shadow: 0 3px 0 #4a1488; }
+.shop-cols { display: grid; grid-template-columns: 0.9fr 1.6fr; gap: 16px; }
+.shop-col1 .shop-feat { grid-template-columns: 1fr; gap: 12px; }
+.shop-col2 .shop-daily { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.shop-sec { font-size: 20px; color: #ffd83a; letter-spacing: 2px; border-bottom: 2px solid rgba(255,216,58,0.35); padding-bottom: 2px; margin: 6px 0 8px; }
+.card.shop-card { position: relative; overflow: hidden; border: 3px solid rgba(255,255,255,0.18); transform: skewX(-3deg); transition: transform .12s, border-color .12s, box-shadow .12s; box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+.card.shop-card.big { aspect-ratio: 1.25; }
+.card.shop-card:hover { transform: skewX(-3deg) translateY(-3px) scale(1.03); border-color: #fff; box-shadow: 0 10px 24px rgba(0,0,0,0.55); }
+.card.shop-card.sel { border-color: #ffd83a; box-shadow: 0 0 0 2px #ffd83a, 0 10px 24px rgba(0,0,0,0.55); }
+.card.shop-card::after { content: ''; position: absolute; top: -60%; left: -40%; width: 40%; height: 220%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); transform: rotate(20deg); animation: shopShine 4.5s ease-in-out infinite; pointer-events: none; }
+@keyframes shopShine { 0%, 70% { left: -40%; } 100% { left: 130%; } }
+.card.shop-card .ccat { position: absolute; top: 4px; left: 6px; font: bold 10px Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase; background: rgba(0,0,0,0.35); padding: 1px 5px; }
+.card.shop-card .cname { font-family: Impact, 'Arial Narrow', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.card.shop-card.big .cname { font-size: 22px; }
+.card.shop-card .price { background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.85)); height: 24px; }
+.shop-info { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(0,0,0,0.3); padding: 10px 12px; }
+.shop-info:empty { display: none; }
