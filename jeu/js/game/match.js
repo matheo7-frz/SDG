@@ -40,6 +40,7 @@
   //  Démarrage d'une partie
   // ------------------------------------------------------------
   M.start = function () {
+    { const dp = document.getElementById('daily-pop'); if (dp) dp.remove(); clearTimeout(G.Menu && G.Menu.dailyT); }
     const S = G.Store.data.settings;
     if (G.Sandbox) { G.Sandbox.close(); G.Sandbox.cleanup(); }
     if (G.FreeCam && G.FreeCam.on) G.FreeCam.toggle();

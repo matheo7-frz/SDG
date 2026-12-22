@@ -1,0 +1,3 @@
+Musique des danses : Le Robot, Tourbillon, Hype, Danse du Citron, Pas Chassés, Guitare Imaginaire
+Mets UN fichier son ici (mp3, ogg, wav ou même une vidéo mp4 : elle sera convertie toute seule).
+Sans fichier, ces danses n'ont pas de musique.

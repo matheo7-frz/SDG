@@ -49,7 +49,7 @@
       <div class="bar-row"><div class="bar-ico hp">✚</div><div class="bar hp"><div id="hp-fill"></div><div id="hp-ghost"></div></div><div class="bar-num fn" id="hp-num">100</div></div>
     </div>
     <div id="bottomright">
-      <div id="ammo-info" class="fn"><span id="ammo-mag">0</span><span class="sep">|</span><span id="ammo-res">0</span></div>
+      <div id="ammo-info" class="fn"><div id="ammo-pips"></div><span id="ammo-mag">0</span><span class="sep">|</span><span id="ammo-res">0</span></div>
       <div id="weapon-name" class="fn"></div>
       <div id="mats">
         <div class="mat" data-m="wood"><div class="mico wood"></div><span id="m-wood">0</span><div class="mgain" id="mg-wood"></div></div>
@@ -626,6 +626,14 @@
       E.ammoInfo.classList.toggle('low', !wd.noAmmo && w.ammo <= wd.mag * 0.2);
       E.wname.textContent = wd.name; E.wname.style.color = I.RARITY[w.rarity].color;
       E.ammoInfo.classList.toggle('reload', pl.reloadT > 0);
+      // toutes les balles du chargeur, visibles d'un coup (même pendant le rechargement)
+      const pips = H.$('ammo-pips'), n = wd.noAmmo ? 0 : wd.mag;
+      const pk = n ? w.id + ':' + w.ammo + ':' + n + ':' + (pl.reloadT > 0) : '';
+      if (pips.dataset.k !== pk) {
+        pips.dataset.k = pk;
+        if (!n) pips.innerHTML = '';
+        else { const show = Math.min(n, 60); let h = ''; for (let i = 0; i < show; i++) h += `<i class="${i < Math.round(w.ammo / n * show) ? 'on' : ''}"></i>`; pips.innerHTML = h; pips.className = n > 30 ? 'many' : ''; }
+      }
     } else {
       E.ammoInfo.style.display = 'none';
       const c = pl.cur();
@@ -676,6 +684,9 @@
       d.el.style.transform = `translate(-50%,-50%) rotate(${-rel}rad) translateY(-150px)`;
       d.el.style.opacity = Math.min(1, d.t);
     }
+    // le calque des menus ne doit pas bloquer la souris en partie (inventaire, etc.)
+    const MR = G.Menu && G.Menu.root;
+    if (MR) { const busy = !!MR.querySelector('.menu-screen:not(.hidden)'); const pe = busy ? '' : 'none'; if (MR.style.pointerEvents !== pe) MR.style.pointerEvents = pe; }
     // invitation à cliquer si la souris n'est pas capturée
     H.unlockT = G.Input.locked ? 0 : (H.unlockT || 0) + dt;
     const needClick = H.unlockT > 1.2 && !G.Input.locked && !H.paused && !H.fullMapOpen && !H.invOpen && !(G.Folk && G.Folk.open) && !(G.Sandbox && G.Sandbox.open) && !(G.Aug && G.Aug.open) && !G.Match.endShown && !G.Input.fakeLock;

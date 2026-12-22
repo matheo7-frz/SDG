@@ -1,5 +1,5 @@
 {
- "version": "1.10.6",
+ "version": "1.11.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,18 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.11.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Inventaire : on peut enfin déplacer les armes à la souris (un calque invisible bloquait la souris)",
+    "Toutes les balles du chargeur visibles d'un coup, même pendant le rechargement",
+    "Salon : le perso ne se retourne plus, il revient face à toi",
+    "Nouveau casier : Tenue, Effets, Emotes en grandes cases, perso à droite",
+    "Danses : plus de musiques synthétiques, un dossier de musique par style de danse",
+    "Correction : la récompense du jour ne s'affiche plus par-dessus la partie"
+   ]
+  },
   {
    "version": "1.10.6",
    "date": "2026-12-22",
@@ -214,11 +226,11 @@
   ],
   [
    "jeu/css/hud.css",
-   52851
+   53308
   ],
   [
    "jeu/css/menu.css",
-   33701
+   35400
   ],
   [
    "jeu/css/style.css",
@@ -242,7 +254,7 @@
   ],
   [
    "jeu/js/core/audio.js",
-   91120
+   91392
   ],
   [
    "jeu/js/core/input.js",
@@ -362,7 +374,7 @@
   ],
   [
    "jeu/js/game/match.js",
-   44878
+   44995
   ],
   [
    "jeu/js/game/mech.js",
@@ -382,7 +394,7 @@
   ],
   [
    "jeu/js/game/player.js",
-   28071
+   28052
   ],
   [
    "jeu/js/game/ranked.js",
@@ -482,11 +494,11 @@
   ],
   [
    "jeu/js/ui/hud.js",
-   72225
+   73117
   ],
   [
    "jeu/js/ui/menu.js",
-   81485
+   82885
   ],
   [
    "jeu/js/ui/social.js",

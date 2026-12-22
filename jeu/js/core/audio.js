@@ -888,10 +888,10 @@
     'mort': 'death', 'victoire': 'victory', 'elimination': 'elim', 'touche': 'hitmarker', 'tir-dans-la-tete': 'headshot', 'bouclier-casse': 'shield_break',
     'construction': 'build', 'edition': 'edit', 'pioche': 'swing', 'coffre': 'chest_open', 'ramasser': 'pickup', 'pas': 'step', 'saut': 'jump', 'atterrissage': 'land',
     'planeur': 'glider_open', 'bus-klaxon': 'bus_horn', 'saut-du-bus': 'bus_jump', 'tempete-alerte': 'storm_warning', 'clic-menu': 'ui_click', 'jouer': 'ui_play', 'niveau-superieur': 'levelup',
-    'musique-danse-house': 'emote_house', 'demande-ami': 'friend_request', 'invitation-groupe': 'party_invite',
+    'musique-danse-house': 'emote_house', 'musique-danse-disco': 'emote_disco', 'musique-danse-balancier': 'emote_floss', 'musique-danse-hype': 'emote_hype', 'musique-danse-chill': 'emote_chill', 'musique-danse-pompes': 'emote_march', 'demande-ami': 'friend_request', 'invitation-groupe': 'party_invite',
   };
   // sons qui ont leur propre branchement dans le jeu (les autres remplacent le son du même nom)
-  const HOOKED = { pump: 1, shield: 1, death: 1, victory: 1, emote_house: 1, friend_request: 1, party_invite: 1 };
+  const HOOKED = { pump: 1, shield: 1, death: 1, victory: 1, emote_house: 1, emote_disco: 1, emote_floss: 1, emote_hype: 1, emote_chill: 1, emote_march: 1, friend_request: 1, party_invite: 1 };
   A.custom = A.custom || {}; A.customGain = {};
   function addCustom(k, buf) {
     // volume confortable : même niveau pour tous les sons, sans pic qui fait mal aux oreilles

@@ -445,7 +445,7 @@
       const it = G.Cosmetics.items[id];
       if (it && it.music) {
         if (G.Audio.hasCustom('emote_' + it.music)) { G.Audio.stopMusic(0.2); this.emoteSnd = G.Audio.playCustom('emote_' + it.music, { loop: true }); }
-        else G.Audio.playMusic('emote_' + (it.music === 'house' ? 'hype' : it.music), { vol: 0.8 });
+        // pas de fichier déposé pour cette danse : pas de musique synthétique
       }
       if (G.Match) G.Match.challengeEvent('emote', id);
     }

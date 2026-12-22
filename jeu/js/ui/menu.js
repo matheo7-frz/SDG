@@ -173,8 +173,7 @@
       G.Audio.stopMusic(0.2);
       MN.emoteSnd = G.Audio.playCustom('emote_' + it.music, { loop: !!it.loop, maxDur: it.loop ? 0 : 12 });
       MN.emoteMusicId = id;
-    } else if (it && it.music) G.Audio.playMusic('emote_' + it.music, { vol: 0.9 });
-    else if (MN.screen !== 'title') MN.menuMusic();
+    } else if (MN.screen !== 'title' && !(G.Audio.music && G.Audio.music.name === 'menu')) MN.menuMusic();
   };
   MN.menuMusic = function () { G.Audio.playMusic('menu'); };
 
@@ -213,6 +212,11 @@
       const c = MN.preview;
       if (!MN.dragging) MN.rotV = U.damp(MN.rotV, 0, 3, dt);
       MN.rotY += MN.rotV * dt;
+      // au salon le perso reste face à la caméra : on peut le tourner un peu, il revient tout seul
+      if (MN.screen === 'salon' || MN.screen === 'amis') {
+        MN.rotY = U.clamp(MN.rotY, -0.75, 0.75);
+        if (!MN.dragging) { MN.rotY = U.damp(MN.rotY, 0.12, 2.5, dt); MN.rotV = 0; }
+      }
       c.root.rotation.y = MN.rotY + (MN.screen === 'title' ? G.clock.time * 0.25 : 0);
       c.root.position.set(MN.previewX || 0, 0, 0);
       c.anim.speed = 0; c.anim.grounded = true;
@@ -230,8 +234,8 @@
       CH.animate(m.c, dt);
     }
     for (const p of MN.pads) p.visible = MN.screen === 'salon';
-    for (const g of MN.islands) g.visible = MN.screen !== 'salon';
-    if (MN.bus) MN.bus.visible = MN.screen !== 'salon';
+    for (const g of MN.islands) g.visible = false;
+    if (MN.bus) MN.bus.visible = false;
     updateTags();
     // caméra : position selon l'écran
     const cam = MN.lobbyCam;
@@ -385,6 +389,7 @@
   };
   MN.showLobby = function () {
     if (!MN.lobbyScene) MN.init();
+    MN.root.style.pointerEvents = '';
     G.Game.state = 'menu';
     G.Input.exitLock();
     MN.hideAll();
@@ -395,7 +400,7 @@
     MN.showTab('salon');
     MN.menuMusic();
     G.Audio.stopAllLoops();
-    setTimeout(MN.dailyReward, 600);
+    clearTimeout(MN.dailyT); MN.dailyT = setTimeout(MN.dailyReward, 600);
   };
 
   // ------------------------------------------------------------
@@ -434,7 +439,7 @@
     else if (tab === 'boutique') { document.getElementById('m-shop').classList.remove('hidden'); MN.previewX = -2.3; MN.camX = -0.9; MN.renderShop(); }
     else if (tab === 'pass') { document.getElementById('m-pass').classList.remove('hidden'); MN.previewX = -2.1; MN.camX = -0.8; MN.renderPass(); }
     else if (tab === 'defis') { document.getElementById('m-defis').classList.remove('hidden'); MN.previewX = -2.1; MN.camX = -0.8; MN.renderChallenges(); }
-    else if (tab === 'casier') { document.getElementById('m-casier').classList.remove('hidden'); MN.previewX = -0.4; MN.camX = 0.2; MN.renderLocker(); }
+    else if (tab === 'casier') { document.getElementById('m-casier').classList.remove('hidden'); MN.previewX = 2.0; MN.camX = 0.8; MN.lockerOpen = null; MN.renderLocker(); }
     else if (tab === 'carriere') { document.getElementById('m-carriere').classList.remove('hidden'); MN.previewX = -2.1; MN.camX = -0.8; MN.renderCareer(); }
     MN.setPreview();
     MN.refreshTop();
@@ -694,33 +699,38 @@
   //  Casier
   // ------------------------------------------------------------
   const LOCKER_SLOTS = [['skin', 'Tenue'], ['back', 'Sac à dos'], ['pickaxe', 'Pioche'], ['glider', 'Planeur'], ['trail', 'Traînée'], ['wrap', 'Revêtement'], ['spray', 'Tag'], ['emote0', 'Emote 1'], ['emote1', 'Emote 2'], ['emote2', 'Emote 3'], ['emote3', 'Emote 4'], ['emote4', 'Emote 5'], ['emote5', 'Emote 6']];
+  const LOCKER_GROUPS = [['TENUE', ['skin', 'back', 'pickaxe', 'glider']], ['EFFETS', ['trail', 'wrap', 'spray']], ['EMOTES', ['emote0', 'emote1', 'emote2', 'emote3', 'emote4', 'emote5']]];
   MN.renderLocker = function () {
     const eq = G.Store.data.equipped;
-    let s = '';
-    for (const [k, name] of LOCKER_SLOTS) {
-      let id;
-      if (k.startsWith('emote')) id = eq.emotes[+k.slice(5)];
-      else id = eq[k];
-      const it = id ? C.items[id] : null;
-      const r = it ? C.RARITY[it.rarity] : null;
-      s += `<div class="lk-slot ${MN.lockerSlot === k ? 'sel' : ''}" data-k="${k}" style="${r ? 'background:' + r.bg : ''}">${it ? `<img src="${MN.iconFor(it)}">` : ''}<div class="lt fn">${name}</div></div>`;
-    }
-    document.getElementById('lk-slots').innerHTML = s;
-    document.querySelectorAll('.lk-slot').forEach((e) => {
+    const name = (k) => LOCKER_SLOTS.find((x) => x[0] === k)[1];
+    const tile = (k, big) => {
+      const id = k.startsWith('emote') ? eq.emotes[+k.slice(5)] : eq[k];
+      const it = id ? C.items[id] : null, r = it ? C.RARITY[it.rarity] : null;
+      return `<div class="lk-slot ${big ? 'big' : ''} ${MN.lockerOpen === k ? 'sel' : ''}" data-k="${k}" style="${r ? 'background:' + r.bg + ';--rc:' + r.color : ''}">${it ? `<img src="${MN.iconFor(it)}">` : '<div class="lk-empty">+</div>'}<div class="lt"><b class="fn">${name(k)}</b>${it ? '<span>' + esc(it.name) + '</span>' : '<span>Aucun</span>'}</div></div>`;
+    };
+    let s = '<div class="lk-title fn">CASIER</div>';
+    for (const [g, ks] of LOCKER_GROUPS) s += `<div class="lk-group"><div class="lk-gh fn">${g}</div><div class="lk-row ${g === 'EMOTES' ? 'em' : ''}">${ks.map((k) => tile(k, g === 'TENUE')).join('')}</div></div>`;
+    const slotsEl = document.getElementById('lk-slots');
+    slotsEl.innerHTML = s;
+    slotsEl.classList.toggle('hidden', !!MN.lockerOpen);
+    document.getElementById('lk-panel').classList.toggle('hidden', !MN.lockerOpen);
+    document.querySelectorAll('#lk-slots .lk-slot').forEach((e) => {
       e.addEventListener('mouseenter', () => G.Audio.play('ui_hover'));
-      e.addEventListener('click', () => { MN.lockerSlot = e.dataset.k; G.Audio.play('ui_click'); MN.renderLocker(); });
+      e.addEventListener('click', () => { MN.lockerOpen = e.dataset.k; MN.lockerSlot = e.dataset.k; G.Audio.play('ui_click'); MN.renderLocker(); });
     });
+    if (!MN.lockerOpen) { MN.refreshLobby(); return; }
     const k = MN.lockerSlot || 'skin';
     MN.lockerSlot = k;
     const cat = k.startsWith('emote') ? 'emote' : k;
     const items = C.byCat(cat);
     const curId = k.startsWith('emote') ? eq.emotes[+k.slice(5)] : eq[k];
-    let h = `<h2 class="fn">${LOCKER_SLOTS.find((x) => x[0] === k)[1].toUpperCase()}</h2><div class="sub">${items.filter((i) => G.Store.isUnlocked(i.id)).length} / ${items.length} débloqués — cliquez pour équiper, les objets verrouillés se gagnent dans le passe SDG.</div><div class="lk-grid">`;
+    let h = `<button class="btn lk-back" id="lk-back">◂ RETOUR</button><h2 class="fn">${LOCKER_SLOTS.find((x) => x[0] === k)[1].toUpperCase()}</h2><div class="sub">${items.filter((i) => G.Store.isUnlocked(i.id)).length} / ${items.length} débloqués — cliquez pour équiper, les objets verrouillés se gagnent dans le passe SDG.</div><div class="lk-grid">`;
     if (cat === 'emote') h += `<div class="card owned" data-id="__none" style="background:linear-gradient(160deg,#555,#222)"><img src="${emptyIcon('∅')}"><div class="cname">Aucune</div></div>`;
     const curBase = C.baseOf(curId);
     for (const it of items) h += cardHTML(it, { equipped: it.id === curBase, check: false });
     h += '</div><div class="lk-styles" id="lk-styles"></div><div class="lk-info" id="lk-info"></div>';
     document.getElementById('lk-panel').innerHTML = h;
+    document.getElementById('lk-back').onclick = () => { MN.lockerOpen = null; G.Audio.play('ui_back'); MN.renderLocker(); };
     document.querySelectorAll('#lk-panel .card').forEach((c) => {
       c.addEventListener('mouseenter', () => G.Audio.play('ui_hover'));
       c.addEventListener('click', () => {

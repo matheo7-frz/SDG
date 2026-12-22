@@ -376,3 +376,20 @@
 .mc-opts { text-align: left; margin-top: 8px; max-height: 46vh; overflow-y: auto; }
 .mc-opts .opt-row { flex-wrap: wrap; }
 #m-lobby #btn-play { width: 100%; margin-top: 10px; font-size: 50px; padding: 8px 0; }
+
+/* ---------- Casier SDG (v2) ---------- */
+#m-locker .lk-slots { left: 40px; top: 78px; width: min(560px, 46vw, 72vh); display: block; grid-template-columns: none; }
+.lk-title { font-size: 40px; color: #fff; text-shadow: 0 4px 0 #4a1488, 0 6px 18px rgba(0,0,0,0.6); margin-bottom: 6px; }
+.lk-group { margin-bottom: 8px; }
+.lk-gh { font-size: 18px; color: #ffd83a; letter-spacing: 2px; border-bottom: 2px solid rgba(255,216,58,0.4); margin-bottom: 8px; padding-bottom: 2px; }
+.lk-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.lk-row.em { grid-template-columns: repeat(6, 1fr); }
+#m-locker .lk-slot { aspect-ratio: 1; border: 3px solid rgba(255,255,255,0.25); background: linear-gradient(160deg, rgba(70,30,130,0.85), rgba(25,8,55,0.9)); transform: skewX(-4deg); transition: transform .12s, border-color .12s; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+#m-locker .lk-slot:hover { transform: skewX(-4deg) scale(1.05); border-color: var(--rc, #fff); }
+#m-locker .lk-slot img { inset: 6px 6px 34px 6px; width: calc(100% - 12px); height: calc(100% - 40px); }
+#m-locker .lk-slot .lt { padding: 3px 5px; background: rgba(0,0,0,0.55); text-align: left; }
+#m-locker .lk-slot .lt b { display: block; font-size: 13px; font-weight: normal; color: #ffd83a; }
+#m-locker .lk-slot .lt span { display: block; font: 11px Arial, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lk-empty { position: absolute; inset: 0 0 30px 0; display: flex; align-items: center; justify-content: center; font: 300 46px Arial, sans-serif; color: rgba(255,255,255,0.5); }
+#m-locker .panel { left: 40px; right: auto; width: min(760px, 58vw); }
+.lk-back { margin-bottom: 8px; }
