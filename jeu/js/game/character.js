@@ -42,10 +42,13 @@
   // ---------- textures de peau / visage / torse ----------
   function hex(c) { return '#' + ('000000' + c.toString(16)).slice(-6); }
   function faceTexture(sk) {
-    const c = G.Tex.canvas(256, 128), x = c.getContext('2d');
+    const c = G.Tex.canvas(512, 256), x = c.getContext('2d');
+    x.scale(2, 2); x.imageSmoothingEnabled = true;
     const f = sk.face || {};
     const skin = hex(sk.full === 'robot' ? 0x6a7a8a : sk.skin);
     x.fillStyle = skin; x.fillRect(0, 0, 256, 128);
+    // léger dégradé de peau : front plus clair, bas du visage un peu plus ombré
+    { const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(0.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(60,20,10,0.12)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
     // côté droit : peau + joues
     const fx = 0, W = 128;
     if (f.mask) { x.fillStyle = hex(f.mask); x.fillRect(fx, 62, W, 66); }
@@ -63,10 +66,17 @@
     } else {
       for (const ex of [40, 88]) {
         if (f.patch && ex === 88) { x.fillStyle = '#111'; x.beginPath(); x.ellipse(fx + ex, ey, 14, 12, 0, 0, 7); x.fill(); x.fillRect(fx, ey - 20, W, 3); continue; }
-        x.fillStyle = '#fff'; x.beginPath(); x.ellipse(fx + ex, ey, 12, 10, 0, 0, 7); x.fill();
-        x.fillStyle = f.zombie ? '#c8d040' : '#3a6a9a'; x.beginPath(); x.arc(fx + ex + 2, ey + 1, 6.5, 0, 7); x.fill();
-        x.fillStyle = '#111'; x.beginPath(); x.arc(fx + ex + 2, ey + 1, 3.5, 0, 7); x.fill();
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(fx + ex + 4, ey - 2, 1.8, 0, 7); x.fill();
+        x.fillStyle = '#fbfbf8'; x.beginPath(); x.ellipse(fx + ex, ey, 12, 10, 0, 0, 7); x.fill();
+        const irisC = f.zombie ? '#c8d040' : hex(f.eyes || (sk.body === 'f' ? 0x5a8a3a : 0x3a6a9a));
+        const ig = x.createRadialGradient(fx + ex + 2, ey + 3, 1, fx + ex + 2, ey + 1, 7); ig.addColorStop(0, '#ffffff'); ig.addColorStop(0.25, irisC); ig.addColorStop(1, '#1a1a22');
+        x.fillStyle = ig; x.beginPath(); x.arc(fx + ex + 2, ey + 1, 7, 0, 7); x.fill();
+        x.fillStyle = '#0c0c10'; x.beginPath(); x.arc(fx + ex + 2, ey + 1, 3.3, 0, 7); x.fill();
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(fx + ex + 4.5, ey - 2.5, 2.2, 0, 7); x.fill();
+        x.fillStyle = 'rgba(255,255,255,0.7)'; x.beginPath(); x.arc(fx + ex - 1, ey + 4, 1, 0, 7); x.fill();
+        // paupière + cils
+        x.strokeStyle = 'rgba(30,15,10,0.9)'; x.lineWidth = sk.body === 'f' ? 3.2 : 2.2; x.lineCap = 'round';
+        x.beginPath(); x.ellipse(fx + ex, ey + 1, 12.5, 10.5, 0, Math.PI * 1.08, Math.PI * 1.92); x.stroke();
+        if (sk.body === 'f') { const sd = ex < 64 ? -1 : 1; x.beginPath(); x.moveTo(fx + ex + sd * 11, ey - 5); x.lineTo(fx + ex + sd * 15, ey - 9); x.stroke(); }
       }
       // sourcils
       const bc = sk.hair ? hex(sk.hair.color) : '#3a2a1a';
@@ -204,7 +214,7 @@
       add(J.chest, geo('banSpot2', () => new THREE.SphereGeometry(0.03, 6, 4)), mat(0x7a5a1a), -0.15, 0.1, 0.28);
     } else {
       add(J.chest, geo('torso' + f, () => {
-        const g = roundedBox(torsoW, torsoH, 0.27, 3, 0.3, FRONT_ATLAS);
+        const g = roundedBox(torsoW, torsoH, 0.27, 4, 0.42, FRONT_ATLAS);
         // effiler vers la taille
         const p = g.attributes.position;
         for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = U.lerp(f ? 0.76 : 0.68, 1.0, Math.pow((y + torsoH / 2) / torsoH, 0.8)); p.setX(i, p.getX(i) * k); }
@@ -223,10 +233,10 @@
       const s = side < 0 ? 'L' : 'R';
       const sh = grp(J.chest, side * (torsoW / 2 + 0.035), 0.44, 0, 'sh' + s);
       add(sh, geo('shoulderBall' + f, () => new THREE.SphereGeometry(f ? 0.078 : 0.1, 12, 10)), M.sleeve, 0, -0.02, 0);
-      add(sh, geo('uArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.052 : 0.07, 0.2, 4, 12)), M.sleeve, 0, -0.15, 0);
+      add(sh, geo('uArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.052 : 0.07, 0.2, 6, 16)), M.sleeve, 0, -0.15, 0);
       const el = grp(sh, 0, -0.3, 0, 'el' + s);
       add(el, geo('elbow' + f, () => new THREE.SphereGeometry(f ? 0.048 : 0.056, 8, 6)), M.sleeve2, 0, 0, 0);
-      add(el, geo('fArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.046 : 0.058, 0.18, 4, 12)), M.sleeve2, 0, -0.13, 0);
+      add(el, geo('fArmC' + f, () => new THREE.CapsuleGeometry(f ? 0.046 : 0.058, 0.18, 6, 16)), M.sleeve2, 0, -0.13, 0);
       const hd = grp(el, 0, -0.28, 0, 'hand' + s);
       add(hd, geo('hand', () => roundedBox(0.095, 0.115, 0.105, 2, 0.5)), M.gloves, 0, -0.03, 0.01);
       add(hd, geo('thumb', () => new THREE.CapsuleGeometry(0.022, 0.04, 3, 6)), M.gloves, side * -0.045, -0.02, 0.04).rotation.z = side * 0.5;
@@ -236,10 +246,10 @@
     for (const side of [-1, 1]) {
       const s = side < 0 ? 'L' : 'R';
       const th = grp(J.hips, side * 0.1, -0.04, 0, 'th' + s);
-      add(th, geo('thighC' + f, () => new THREE.CapsuleGeometry(f ? 0.082 : 0.09, 0.3, 4, 12)), M.pants, 0, -0.21, 0);
+      add(th, geo('thighC' + f, () => new THREE.CapsuleGeometry(f ? 0.082 : 0.09, 0.3, 6, 16)), M.pants, 0, -0.21, 0);
       const kn = grp(th, 0, -0.43, 0, 'kn' + s);
       add(kn, geo('knee', () => new THREE.SphereGeometry(0.072, 8, 6)), M.pants2, 0, 0, 0);
-      add(kn, geo('shinC', () => new THREE.CapsuleGeometry(0.068, 0.3, 4, 10)), M.pants2, 0, -0.2, 0);
+      add(kn, geo('shinC', () => new THREE.CapsuleGeometry(0.068, 0.3, 6, 16)), M.pants2, 0, -0.2, 0);
       const ft = grp(kn, 0, -0.44, 0, 'ft' + s);
       add(ft, geo('foot', () => roundedBox(0.13, 0.1, 0.25, 2, 0.35)), M.shoes, 0, -0.02, 0.05);
     }
@@ -397,7 +407,7 @@
       add(h, geo('antBall', () => new THREE.SphereGeometry(0.025, 6, 4)), M.glow, 0.1, 0.44, 0);
       return;
     }
-    add(h, geo('head' + f, () => roundedBox(0.27, 0.31, 0.28, 3, 0.55, FRONT_ATLAS)), M.face, 0, 0.14, 0);
+    add(h, geo('head' + f, () => roundedBox(0.27, 0.31, 0.28, 5, 0.72, FRONT_ATLAS)), M.face, 0, 0.14, 0);
     // oreilles
     for (const s of [-1, 1]) add(h, geo('earS', () => roundedBox(0.03, 0.07, 0.05, 1, 0.5)), M.skin, s * 0.14, 0.13, 0);
     // nez
@@ -407,7 +417,7 @@
     const hatType = sk.hat ? sk.hat.type : null;
     const fullHat = ['helmet', 'astronaut', 'knight', 'hood', 'viking'].includes(hatType);
     if (hr.style !== 'none' && hr.style !== 'bald' && !(fullHat && hatType !== 'helmet' && hatType !== 'viking')) {
-      const cap = add(h, geo('hairCap', () => { const g = roundedBox(0.29, 0.17, 0.3, 3, 0.6); return g; }), M.hair, 0, 0.26, -0.01);
+      const cap = add(h, geo('hairCap', () => { const g = roundedBox(0.295, 0.18, 0.305, 5, 0.78); return g; }), M.hair, 0, 0.255, -0.01);
       if (hr.style === 'buzz') cap.scale.set(0.98, 0.7, 0.98);
       if (hr.style === 'long' || hr.style === 'bob') add(h, geo('hairBack' + hr.style, () => roundedBox(0.28, hr.style === 'long' ? 0.42 : 0.24, 0.08, 2, 0.4)), M.hair, 0, hr.style === 'long' ? 0.04 : 0.12, -0.14);
       if (hr.style === 'bob') for (const s of [-1, 1]) add(h, geo('bobSide', () => roundedBox(0.05, 0.2, 0.2, 2, 0.4)), M.hair, s * 0.145, 0.12, -0.02);

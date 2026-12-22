@@ -66,7 +66,16 @@
       scene.traverse((m) => {
         if (m.isMesh) {
           m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false;
-          const fix = (mt) => { if (!mt) return mt; mt.side = THREE.FrontSide; if (mt.map) mt.map.colorSpace = THREE.SRGBColorSpace; if (mt.shininess != null) mt.shininess = Math.min(mt.shininess, 20); return mt; };
+          const fix = (mt) => {
+            if (!mt) return mt;
+            if (mt.map) { mt.map.colorSpace = THREE.SRGBColorSpace; mt.map.anisotropy = 4; }
+            const col = mt.color ? mt.color.clone() : new THREE.Color(1, 1, 1);
+            if (mt.map && col.r + col.g + col.b < 0.3) col.setRGB(1, 1, 1); // certains exports mettent la couleur à noir
+            const nm = new THREE.MeshLambertMaterial({ map: mt.map || null, color: col, transparent: !!mt.transparent && mt.opacity < 0.99, opacity: mt.opacity, alphaTest: mt.map && mt.transparent ? 0.4 : 0 });
+            nm.emissive = col.clone().multiplyScalar(mt.map ? 1 : 0.25); nm.emissiveMap = mt.map || null; nm.emissiveIntensity = 0.28; // visage et couleurs bien lisibles, comme les persos du jeu
+            mt.dispose();
+            return nm;
+          };
           if (Array.isArray(m.material)) m.material = m.material.map(fix); else fix(m.material);
         }
       });
@@ -158,8 +167,26 @@
     b.updateMatrixWorld(true);
   }
   const ARMS = /^(Left|Right)(Shoulder|Arm|ForeArm|Hand)/;
+  CS.near = 0; CS.frame = -1;
   CS.apply = function (c) {
     const cu = c.custom;
+    // de loin (ou trop de skins 3D à l'écran), le personnage simple remplace le modèle 3D
+    const fr = G.Game ? G.Game.frameN : 0;
+    if (fr !== CS.frame) { CS.frame = fr; CS.near = 0; }
+    const inMenu = !G.Game || G.Game.state === 'menu';
+    let far = false;
+    if (!inMenu && !(c === (G.player && G.player.char))) {
+      const cp = G.camera.position, rp = c.root.getWorldPosition(_hp);
+      const d2 = cp.distanceToSquared(rp);
+      far = d2 > 42 * 42 || CS.near >= 14;
+    }
+    if (!far) CS.near++;
+    if (far !== !!cu.far) {
+      cu.far = far;
+      cu.model.visible = !far;
+      for (const o of cu.hidden) o.visible = far;
+    }
+    if (far) return;
     for (const o of cu.hidden) o.visible = false;
     c.root.updateMatrixWorld(true);
     cu.uInv.copy(cu.u.matrixWorld).invert();
@@ -237,32 +264,14 @@
     animate0.call(CH, c, dt);
     if (c.custom && c.custom.ready) CS.apply(c);
   };
-  // ---------- seulement les skins 3D : les anciennes tenues disparaissent ----------
-  // (Bob reste la tenue de base tant qu'il n'y a aucun skin 3D gratuit)
-  const isOld = (it) => it && it.cat === 'skin' && !it.custom;
-  const free3D = () => CS.list.filter((it) => !it.shop);
-  CS.onlyNew = function () {
-    for (const it of C.list) if (isOld(it)) { it.shop = false; it.legacy = true; }
-    C.PASS = [null].concat(C.PASS.slice(1).filter((id) => !isOld(C.items[id])));
-    C.PASS_TIERS = C.PASS.length - 1;
-    const d = G.Store.data, eq = d && d.equipped;
-    if (eq && isOld(C.items[eq.skin])) {
-      const f = free3D()[0];
-      eq.skin = f ? f.id : 'skin_recrue';
-      G.Store.save();
-    }
-  };
+  // ---------- les skins 3D s'ajoutent aux tenues du jeu (les bots gardent les tenues du jeu : plus fluide) ----------
+  CS.onlyNew = function () {};
   const byCat0 = C.byCat;
-  C.byCat = (cat) => {
-    if (cat !== 'skin') return byCat0(cat);
-    const list = CS.list.slice();
-    return free3D().length ? list : [C.items.skin_recrue].concat(list);
-  };
-  C.skinsForBots = () => (CS.list.length ? CS.list.slice() : [C.items.skin_recrue]);
-  const pool0 = C.shopPool;
-  C.shopPool = () => pool0().filter((it) => !isOld(it));
-  CS.onlyNew();
-  setTimeout(CS.onlyNew, 0);
+  C.byCat = (cat) => (cat === 'skin' ? byCat0(cat).filter((it) => !it.custom).concat(CS.list) : byCat0(cat));
+  const bots0 = C.skinsForBots;
+  C.skinsForBots = () => bots0().filter((it) => !it.custom);
+  // anciennes sauvegardes de la 1.15 : les tenues retirées reviennent
+  for (const it of C.list) if (it.legacy) { delete it.legacy; }
   const price0 = C.price;
   C.price = (it) => (it && it.price) || price0(it);
   setTimeout(CS.load, 0);

@@ -1,5 +1,5 @@
 {
- "version": "1.15.3",
+ "version": "1.16.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,16 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.16.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Les tenues de SDG reviennent (boutique, passe, casier) ; Teto et les autres skins 3D sont des skins en plus",
+    "Plus fluide à 100 : les bots gardent les tenues du jeu, et les skins 3D passent en version simple de loin",
+    "Personnages plus beaux : visages en haute définition, yeux plus vivants, tête et membres plus ronds",
+    "IPS et ping affichés en haut à gauche (Paramètres pour les cacher)"
+   ]
+  },
   {
    "version": "1.15.3",
    "date": "2026-12-22",
@@ -361,7 +371,7 @@
   ],
   [
    "jeu/js/core/storage.js",
-   5169
+   5168
   ],
   [
    "jeu/js/core/utils.js",
@@ -405,7 +415,7 @@
   ],
   [
    "jeu/js/game/character.js",
-   67124
+   68281
   ],
   [
    "jeu/js/game/combat.js",
@@ -429,7 +439,7 @@
   ],
   [
    "jeu/js/game/customskins.js",
-   15379
+   16086
   ],
   [
    "jeu/js/game/duo.js",
@@ -589,15 +599,15 @@
   ],
   [
    "jeu/js/net/net.js",
-   34661
+   35127
   ],
   [
    "jeu/js/ui/hud.js",
-   73117
+   73431
   ],
   [
    "jeu/js/ui/menu.js",
-   83600
+   83632
   ],
   [
    "jeu/js/ui/social.js",

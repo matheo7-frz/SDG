@@ -391,6 +391,9 @@
       if (key !== M.lastSent || M.idle > 1) { N.mSend(st); M.lastSent = key; M.idle = 0; } else M.idle = (M.idle || 0) + 0.1;
       M.sendT = moving ? 0.1 : 0.25;
     }
+    // ping : aller-retour vers les autres joueurs, toutes les 2 secondes
+    M.pingT = (M.pingT || 0) - dt;
+    if (M.pingT <= 0 && N.remotes.size) { M.pingT = 2; N.mSend({ t: 'pg', ts: performance.now() }); }
     // l'hôte fait jouer les bots et envoie leur état à tout le monde
     if (N.isHost() && G.Match.bots.length) {
       M.botT -= dt; M.infoT -= dt;
@@ -423,6 +426,8 @@
     if (!m || !N.match) return;
     const r = N.remotes.get(m.i);
     switch (m.t) {
+      case 'pg': if (!m.i.startsWith('b:')) N.mSend({ t: 'po', to: m.i, ts: m.ts }); return;
+      case 'po': if (m.to === N.me()) { const rtt = performance.now() - m.ts; N.ping = N.ping ? Math.round(N.ping * 0.6 + rtt * 0.4) : Math.round(rtt); } return;
       case 'bi': // liste des bots de l'hôte
         if (N.isHost()) return;
         for (const e of m.b) {

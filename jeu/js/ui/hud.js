@@ -647,7 +647,7 @@
       for (const t in I.AMMO) al += `<div class="am" style="--c:${I.AMMO[t].color}"><span class="amc"></span>${pl.infiniteAmmo ? '∞' : pl.ammo[t]}</div>`;
       E.ammoList.innerHTML = al;
       E.fps.classList.toggle('hidden', !S.showFps);
-      if (S.showFps) E.fps.textContent = G.clock.fps + ' IPS';
+      if (S.showFps) { const N = G.Net, ping = N && N.match && N.remotes.size ? (N.ping ? N.ping + ' ms' : '…') : null; const f = G.clock.fps; E.fps.innerHTML = `<b style="color:${f >= 50 ? '#7dff6a' : f >= 30 ? '#ffd83a' : '#ff6a6a'}">${f} IPS</b>` + (ping ? ` · ping <b style="color:${N.ping < 80 ? '#7dff6a' : N.ping < 160 ? '#ffd83a' : '#ff6a6a'}">${ping}</b>` : ''); }
     }
     // viseur
     updateCrosshair(pl, dt);

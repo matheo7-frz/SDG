@@ -19,7 +19,7 @@
       mode: 'solo',         // 'solo' | 'duo' | 'squad' | 'rumble' | 'playground'
       ranked: false,        // partie classée (solo / duo / section)
       zeroBuild: false,     // mode Zéro construction (surbouclier, pas de construction)
-      showFps: false, autoPickup: true, damageNumbers: true, builderPro: false, showTips: true, dynRes: true, bloom: true, soundViz: false,
+      showFps: true, autoPickup: true, damageNumbers: true, builderPro: false, showTips: true, dynRes: true, bloom: true, soundViz: false,
       // --- jouabilité SDG ---
       binds: null,              // touches personnalisées (null = touches par défaut)
       turboBuild: true,         // maintenir le clic pour construire en continu

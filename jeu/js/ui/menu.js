@@ -815,7 +815,7 @@
       toggle('damageNumbers', 'Chiffres de dégâts') +
       choice('crosshair', 'Couleur du réticule', [['blanc', 'Blanc'], ['vert', 'Vert'], ['jaune', 'Jaune'], ['rose', 'Rose'], ['cyan', 'Cyan']]) +
       head('Affichage') +
-      toggle('showFps', 'Afficher les IPS') + toggle('showTips', 'Astuces pendant le chargement') +
+      toggle('showFps', 'Afficher les IPS (images par seconde) et le ping') + toggle('showTips', 'Astuces pendant le chargement') +
       head('Progression') + `<div class="set-row"><div class="sl">Sauvegarde<div class="set-help">Exporte ta progression (niveau, skins, SDG-Coins, touches…) dans un fichier, pour la récupérer sur la version en ligne ou un autre PC.</div></div><div class="sc"><button class="btn" id="save-exp">Exporter</button><button class="btn" id="save-imp">Importer</button></div></div>` +
       (inGame ? '' : head('Partie') + choice('difficulty', 'Difficulté des bots', [[0, 'Facile'], [1, 'Normal'], [2, 'Difficile'], [3, 'Pro']]) + choice('bots', 'Nombre de joueurs', [[29, '30'], [49, '50'], [74, '75'], [99, '100']]));
     else if (MN.setTab === 'Construction') body = head('Construction') +
