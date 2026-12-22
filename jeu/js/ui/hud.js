@@ -565,6 +565,7 @@
     // vie / bouclier
     const hp = Math.max(0, pl.health), sh = Math.max(0, pl.shield);
     E.hpFill.style.width = hp + '%'; E.shFill.style.width = sh + '%';
+    { const hb = E.hpFill.parentNode; const low = hp > 0 && hp <= 25; if (hb && hb.classList.contains('low') !== low) hb.classList.toggle('low', low); }
     H.ghostHp = Math.max(hp, U.damp(H.ghostHp == null ? hp : H.ghostHp, hp, 3, dt));
     H.ghostSh = Math.max(sh, U.damp(H.ghostSh == null ? sh : H.ghostSh, sh, 3, dt));
     E.hpGhost.style.width = H.ghostHp + '%'; E.shGhost.style.width = H.ghostSh + '%';

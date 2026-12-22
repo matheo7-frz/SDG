@@ -1,5 +1,5 @@
 {
- "version": "1.19.7",
+ "version": "1.19.8",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.19.8",
+   "date": "2026-12-22",
+   "notes": [
+    "Barres de vie et de bouclier en 4 segments avec reflet ; la barre de vie clignote en rouge quand il te reste 25 PV ou moins"
+   ]
+  },
   {
    "version": "1.19.7",
    "date": "2026-12-22",
@@ -411,7 +418,7 @@
   ],
   [
    "jeu/css/hud.css",
-   53308
+   53950
   ],
   [
    "jeu/css/menu.css",
@@ -683,7 +690,7 @@
   ],
   [
    "jeu/js/ui/hud.js",
-   73431
+   73584
   ],
   [
    "jeu/js/ui/menu.js",
