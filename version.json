@@ -1,5 +1,5 @@
 {
- "version": "1.11.2",
+ "version": "1.11.3",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.11.3",
+   "date": "2026-12-22",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.11.2",
    "date": "2026-12-22",
@@ -566,8 +573,12 @@
    1788485
   ],
   [
+   "jeu/sons/planeur/Coraal---Bouton-sonore.mp3",
+   160765
+  ],
+  [
    "jeu/sons/sons.json",
-   309
+   382
   ]
  ],
  "launcher_fichiers": [
