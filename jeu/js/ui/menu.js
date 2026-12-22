@@ -225,6 +225,16 @@
   MN.menuMusic = function () { G.Audio.playMusic('menu'); };
 
   MN.frame = function (dt) {
+    // compteur de FPS aussi dans le salon et les menus
+    {
+      let el = document.getElementById('fps-menu');
+      if (!el) { el = document.createElement('div'); el.id = 'fps-menu'; document.body.appendChild(el); }
+      const on = !!G.Store.data.settings.showFps;
+      el.style.display = on ? '' : 'none';
+      MN.fpsT = (MN.fpsT || 0) - dt;
+      if (on && MN.fpsT <= 0) { MN.fpsT = 0.25; const f = G.clock.fps; el.innerHTML = `<b style="color:${f >= 50 ? '#7dff6a' : f >= 30 ? '#ffd83a' : '#ff6a6a'}">${f} FPS</b>`; }
+    }
+
     if (!MN.lobbyScene) return;
     // écran titre : survol de l'île en arrière-plan
     if (MN.screen === 'title') {
@@ -871,7 +881,7 @@
       toggle('damageNumbers', 'Chiffres de dégâts') +
       choice('crosshair', 'Couleur du réticule', [['blanc', 'Blanc'], ['vert', 'Vert'], ['jaune', 'Jaune'], ['rose', 'Rose'], ['cyan', 'Cyan']]) +
       head('Affichage') +
-      toggle('showFps', 'Afficher les IPS (images par seconde) et le ping') + toggle('showTips', 'Astuces pendant le chargement') +
+      toggle('showFps', 'Activer le compteur de FPS (et le ping en ligne)') + toggle('showTips', 'Astuces pendant le chargement') +
       head('Progression') + `<div class="set-row"><div class="sl">Sauvegarde<div class="set-help">Exporte ta progression (niveau, skins, SDG-Coins, touches…) dans un fichier, pour la récupérer sur la version en ligne ou un autre PC.</div></div><div class="sc"><button class="btn" id="save-exp">Exporter</button><button class="btn" id="save-imp">Importer</button></div></div>` +
       (inGame ? '' : head('Partie') + choice('difficulty', 'Difficulté des bots', [[0, 'Facile'], [1, 'Normal'], [2, 'Difficile'], [3, 'Pro']]) + choice('bots', 'Nombre de joueurs', [[29, '30'], [49, '50'], [74, '75'], [99, '100']]));
     else if (MN.setTab === 'Construction') body = head('Construction') +

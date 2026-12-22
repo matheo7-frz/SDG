@@ -488,17 +488,19 @@
   }
   X2.dropCard = function (a) {
     if (!G.Duo.active || G.Duo.rumble || !G.player) return;
-    if (!(a === G.player || G.Duo.isMate(a))) return;
+    if (!(a === G.player || G.Duo.isMate(a) || (a.isRemote && a.team === G.player.team))) return;
+    if (X2.cards.some((c) => c.owner === a)) return;
     // seulement si un coéquipier est encore en vie
     if (!G.Duo.teamOf(a).some((m) => m !== a && !m.dead && !m.downed)) return;
     const y = Math.max(a.pos.y, T.height(a.pos.x, a.pos.z), 0) + 1.0;
     const m = cardModel(a.name); m.position.set(a.pos.x, y, a.pos.z); G.scene.add(m);
     X2.cards.push({ owner: a, x: a.pos.x, y, z: a.pos.z, t: CARD_TIME, m, carrier: null });
   };
-  function removeCard(c) { G.scene.remove(c.m); c.m.traverse((o) => { if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.geometry) o.geometry.dispose(); }); const i = X2.cards.indexOf(c); if (i >= 0) X2.cards.splice(i, 1); }
-  X2.pickCard = function (a, c) {
+  function removeCard(c) { if (!c.m) return; G.scene.remove(c.m); c.m.traverse((o) => { if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.geometry) o.geometry.dispose(); }); const i = X2.cards.indexOf(c); if (i >= 0) X2.cards.splice(i, 1); }
+  X2.pickCard = function (a, c, fromNet) {
     if (c.carrier) return;
     c.carrier = a; c.m.visible = false;
+    if (!fromNet && G.Net && G.Net.match && !a.isRemote) G.Net.sendCard(c.owner, a);
     G.Audio.play('card', { pos: a.isPlayer ? null : [c.x, c.y, c.z] });
     if (a.isPlayer) G.HUD.notify('CARTE DE RENFORT DE ' + c.owner.name.toUpperCase() + ' — apportez-la à une camionnette de renfort', 4);
   };
@@ -508,11 +510,23 @@
     for (const v of X2.vans) { if (v.cd > 0) continue; const d = (v.x - x) * (v.x - x) + (v.z - z) * (v.z - z); if (d < bd) { bd = d; best = v; } }
     return best;
   };
-  X2.reboot = function (v, c, by) {
+  X2.reboot = function (v, c, by, fromNet) {
     const a = c.owner, M = G.Match;
     removeCard(c);
     v.cd = VAN_CD; vanReset(v);
     if (!a.dead || G.Game.state === 'ended') return;
+    // en ligne : on prévient tout le monde (le joueur renvoyé réapparaît chez lui et chez les autres)
+    if (!fromNet && G.Net && G.Net.match) G.Net.sendReboot(a, X2.vans.indexOf(v), by);
+    if (a.isRemote) {
+      // chez les autres : le joueur redevient visible, sa position arrive par le réseau
+      a.dead = false; a.downed = false; a.health = 100; a.shield = 0; a.invulnerable = false;
+      a.state = 'skydive'; a.char.root.visible = true; a.net = null;
+      M.alive++;
+      M.ranking = M.ranking.filter((r) => r.name !== a.name);
+      G.Audio.play('reboot', { pos: [v.x, v.y + 1, v.z] });
+      G.HUD.killFeed([null, a.name, 'a été renvoyé(e) au combat' + (by ? ' par ' + by.name : '')], by && by.isPlayer, false);
+      return;
+    }
     a.dead = false; a.downed = false; a.health = 100; a.shield = 0;
     for (let i = 0; i < 5; i++) a.slots[i] = null;
     for (const t in a.ammo) a.ammo[t] = 0;
@@ -956,9 +970,10 @@
     for (let i = X2.cards.length - 1; i >= 0; i--) {
       const c = X2.cards[i];
       if (!c.owner.dead || (c.carrier && c.carrier.dead)) { removeCard(c); continue; }
+      if (c.carrier && c.carrier.isRemote) continue;   // porté par un pote en ligne
       if (!c.carrier) {
         c.t -= dt;
-        if (c.t <= 0) { removeCard(c); if (c.owner.isPlayer || G.Duo.isMate(c.owner)) G.HUD.notify('La carte de renfort de ' + c.owner.name + ' a expiré', 2.5); continue; }
+        if (c.t <= 0) { removeCard(c); if (c.owner.isPlayer || G.Duo.isMate(c.owner) || c.owner.isRemote) G.HUD.notify('La carte de renfort de ' + c.owner.name + ' a expiré', 2.5); continue; }
         c.m.userData.card.rotation.y += dt * 2;
         c.m.position.y = c.y + Math.sin(G.Game.time * 2.5) * 0.12;
       }

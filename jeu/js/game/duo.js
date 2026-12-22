@@ -37,12 +37,15 @@
     }
     return out;
   };
-  D.aliveMate = () => D.mates.find((m) => !m.dead && !m.downed) || D.mates.find((m) => !m.dead) || null;
+  D.aliveMate = () => { const l = D.allies(); return l.find((m) => !m.dead && !m.downed) || l.find((m) => !m.dead) || null; };
   D.sameTeam = (a, b) => a && b && a !== b && a.team != null && a.team === b.team;
-  D.teamOf = (a) => [G.player].concat(G.Match.bots).filter((x) => x.team === a.team);
+  // en ligne : les autres joueurs (et les bots de l'hôte) comptent aussi
+  D.netOn = () => !!(G.Net && G.Net.match);
+  D.everyone = () => [G.player].concat(G.Match.bots, D.netOn() ? G.Net.remoteList() : []);
+  D.teamOf = (a) => D.everyone().filter((x) => x.team === a.team);
   D.teamsAlive = function () {
     const s = new Set();
-    for (const a of [G.player].concat(G.Match.bots)) if (!a.dead) s.add(a.team);
+    for (const a of D.everyone()) if (!a.dead) s.add(a.team);
     return s.size;
   };
 
@@ -82,14 +85,15 @@
   // Élimine toute une équipe dont tous les membres sont à terre
   function checkWipe() {
     const teams = {};
-    for (const a of [G.player].concat(G.Match.bots)) {
+    for (const a of D.everyone()) {
       if (a.dead) continue;
       (teams[a.team] = teams[a.team] || []).push(a);
     }
     for (const k in teams) {
       const m = teams[k];
       // le joueur en dernier pour que l'écran de fin connaisse le classement de l'équipe
-      if (m.every((a) => a.downed)) for (const a of m.sort((x, y) => (x.isPlayer ? 1 : 0) - (y.isPlayer ? 1 : 0))) if (!a.dead) CB.eliminate(a, a.downBy, { weapon: a.downWeapon, bleed: true });
+      // (en ligne : chacun n'élimine que lui-même / ses bots, les autres font pareil de leur côté)
+      if (m.every((a) => a.downed)) for (const a of m.sort((x, y) => (x.isPlayer ? 1 : 0) - (y.isPlayer ? 1 : 0))) if (!a.dead && !a.isRemote) CB.eliminate(a, a.downBy, { weapon: a.downWeapon, bleed: true });
     }
   }
 
@@ -113,13 +117,26 @@
       while (a.bleedT >= 0.6) { a.bleedT -= 0.6; a.health -= 1; }
       if (a.health <= 0) { a.downed = false; CB.eliminate(a, a.downBy, { weapon: a.downWeapon, bleed: true }); continue; }
     }
+    // alliés en ligne à terre : on envoie la réanimation à celui qui les contrôle
+    if (D.netOn()) for (const a of G.Net.remoteList()) {
+      if (a.dead || !a.downed) { if (a.reviveT) a.reviveT = 0; continue; }
+      any = true;
+      const r = a.reviveBy;
+      const ok = r && !r.isRemote && G.Game.time < (a.reviveUntil || 0) && !r.dead && !r.downed && Math.hypot(r.pos.x - a.pos.x, r.pos.z - a.pos.z) < 2.6;
+      if (ok) {
+        a.reviveT = (a.reviveT || 0) + dt;
+        r.char.anim.crouch = 1;
+        a.rvSend = (a.rvSend || 0) - dt;
+        if (a.rvSend <= 0) { a.rvSend = 0.2; G.Net.sendRevive(a, r); }
+      } else a.reviveT = Math.max(0, (a.reviveT || 0) - dt * 2);
+    }
     if (any) checkWipe();
   };
 
   // Interaction du joueur (réanimer son coéquipier)
   D.interactables = function (out) {
     if (!D.active || G.player.downed) return;
-    for (const m of D.mates) if (!m.dead && m.downed) out.push({ kind: 'revive', obj: m, x: m.pos.x, y: m.pos.y + 0.5, z: m.pos.z, name: m.name + ' est à terre', action: 'Maintenir pour réanimer (' + D.REVIVE_TIME + ' s)', range: 2.4 });
+    for (const m of D.allies()) if (!m.dead && m.downed && m.team === G.player.team) out.push({ kind: 'revive', obj: m, x: m.pos.x, y: m.pos.y + 0.5, z: m.pos.z, name: m.name + ' est à terre', action: 'Maintenir pour réanimer (' + D.REVIVE_TIME + ' s)', range: 2.4 });
   };
 
   // ------------------------------------------------------------
@@ -150,7 +167,7 @@
       }
     }
     // réanimer un autre coéquipier (section)
-    const dm = D.mates.find((m) => m !== b && !m.dead && m.downed);
+    const dm = D.teamOf(b).find((m) => m !== b && m !== pl && !m.dead && m.downed);
     if (dm) {
       const enemyNear = ai.target && !ai.target.dead && Math.hypot(ai.target.pos.x - b.pos.x, ai.target.pos.z - b.pos.z) < 12 && G.Game.time - ai.lastSeenT < 1;
       const dd = Math.hypot(dm.pos.x - b.pos.x, dm.pos.z - b.pos.z);

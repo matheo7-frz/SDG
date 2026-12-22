@@ -298,6 +298,9 @@
       a.aim = U.damp(a.aim || 0, n.ai ? 1 : 0, 14, dt);
       if (hs > 0.3) a.moveAng = U.angleDiff(Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw)), Math.atan2(-n.v[0], -n.v[2])) * -1;
       a.mode = n.am || 'ground'; a.climb = n.cl ? 1 : 0;
+      const etaitATerre = this.downed;
+      this.downed = n.am === 'down';
+      if (this.downed && !etaitATerre && G.HUD) G.HUD.killFeed([null, this.name, 'est à terre'], false, false);
       if (n.st === 'glide' && !this.glider) this.setGlider(true);
       if (n.st !== 'glide' && this.glider) this.setGlider(false);
       // arme en main
@@ -388,7 +391,7 @@
       };
       const vk = pl.vehicle && G.Extras ? G.Extras.karts.indexOf(pl.vehicle) : -1;
       if (vk >= 0) { const k = pl.vehicle; st.vk = vk; st.kp = [r2(k.pos.x), r2(k.pos.y), r2(k.pos.z)]; st.ky = r2(k.yaw); st.kv = r2(k.speed || 0); st.kr = [r2(k.pitch || 0), r2(k.roll || 0)]; }
-      const key = JSON.stringify([st.p, st.y, st.st, st.c, st.w, st.b, st.h, st.s, st.e, st.ai, st.kp, st.ky]);
+      const key = JSON.stringify([st.p, st.y, st.st, st.c, st.w, st.b, st.h, st.s, st.e, st.ai, st.kp, st.ky, st.am]);
       if (key !== M.lastSent || M.idle > 1) { N.mSend(st); M.lastSent = key; M.idle = 0; } else M.idle = (M.idle || 0) + 0.1;
       M.sendT = moving ? 0.1 : 0.25;
     }
@@ -482,6 +485,32 @@
         G.Combat.damageActor(G.player, m.d, { by: by || null, head: !!m.hd, weapon: m.w, explosion: !!m.x, netHit: true });
         break;
       }
+      case 'rv': { // un coéquipier nous réanime (ou réanime un bot de l'hôte)
+        const by = m.by === N.me() ? G.player : (m.by ? N.remotes.get(m.by) : r);
+        let t = null;
+        if (m.to === N.me()) t = G.player;
+        else if (m.to && m.to.startsWith('b:') && N.isHost()) t = G.Match.bots[+m.to.slice(2)];
+        if (!t || !by || t.dead || !t.downed) return;
+        t.reviveBy = by; t.reviveUntil = G.Game.time + 0.5;
+        break;
+      }
+      case 'ck': { // quelqu'un a ramassé une carte de renfort
+        const X2 = G.Extras2; if (!X2) return;
+        const owner = N.actorOf(m.o); if (!owner) return;
+        const c = X2.cards.find((k) => k.owner === owner && !k.carrier);
+        const by = N.actorOf(m.by);
+        if (c && by) X2.pickCard(by, c, true);
+        break;
+      }
+      case 'rb': { // quelqu'un a renvoyé un coéquipier au combat
+        const X2 = G.Extras2; if (!X2) return;
+        const owner = N.actorOf(m.o); if (!owner) return;
+        if (m.o && m.o.startsWith('b:') && N.deadBots) N.deadBots.delete(m.o);
+        const v = X2.vans[m.v]; if (!v) return;
+        const c = X2.cards.find((k) => k.owner === owner) || { owner, fake: true };
+        X2.reboot(v, c, N.actorOf(m.by), true);
+        break;
+      }
       case 'dead': {
         const rv = m.bi != null ? N.remotes.get('b:' + m.bi) : r;
         if (m.bi != null) { (N.deadBots = N.deadBots || new Set()).add('b:' + m.bi); }
@@ -489,7 +518,7 @@
         const killer = m.k === N.me() ? G.player : (m.k ? N.remotes.get(m.k) : null);
         if (m.drops && m.drops.length && G.Loot) G.Loot.spill(m.drops, m.p[0], m.p[1], m.p[2], 1);
         rv.invulnerable = false;
-        G.Combat.eliminate(rv, killer, { weapon: m.w, head: !!m.hd, storm: !!m.sm, fall: !!m.fl, noDrop: true, net: true });
+        G.Combat.eliminate(rv, killer, { weapon: m.w, head: !!m.hd, storm: !!m.sm, fall: !!m.fl, quit: !!m.q, noDrop: true, net: true });
         break;
       }
       case 'cp': // objet du mode créatif posé / retiré par quelqu'un d'autre
@@ -545,10 +574,14 @@
     return dmg;
   };
   N.sendShot = function (item, o, e) { if (N.match) N.mSend({ t: 'f', w: item.id, o: [r2(o.x), r2(o.y), r2(o.z)], e: e ? [r2(e.x), r2(e.y), r2(e.z)] : null }); };
+  N.actorOf = (id) => !id ? null : id === N.me() ? G.player : (id.startsWith('b:') && N.isHost()) ? G.Match.bots[+id.slice(2)] || null : N.remotes.get(id) || null;
+  N.sendRevive = function (t, by) { if (N.match) N.mSend({ t: 'rv', to: t.netId, by: N.netIdOf(by) }); };
+  N.sendCard = function (owner, by) { if (N.match) N.mSend({ t: 'ck', o: N.netIdOf(owner), by: N.netIdOf(by) }); };
+  N.sendReboot = function (owner, vanIdx, by) { if (N.match) N.mSend({ t: 'rb', o: N.netIdOf(owner), v: vanIdx, by: N.netIdOf(by) }); };
   N.sendDeath = function (killer, o, drops) {
     if (!N.match) return;
     const p = G.player.pos;
-    N.mSend({ t: 'dead', k: N.netIdOf(killer !== G.player ? killer : null), w: o.weapon || '', hd: o.head ? 1 : 0, sm: o.storm ? 1 : 0, fl: o.fall ? 1 : 0, p: [r2(p.x), r2(p.y), r2(p.z)], drops });
+    N.mSend({ t: 'dead', k: N.netIdOf(killer !== G.player ? killer : null), w: o.weapon || '', hd: o.head ? 1 : 0, sm: o.storm ? 1 : 0, fl: o.fall ? 1 : 0, q: o.quit ? 1 : 0, p: [r2(p.x), r2(p.y), r2(p.z)], drops });
   };
   N.sendBotDeath = function (b, killer, o, drops) {
     if (!N.match || !N.isHost()) return;

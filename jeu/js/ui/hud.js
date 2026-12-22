@@ -142,6 +142,11 @@
     $('btn-quit').onclick = () => {
       G.Audio.play('ui_back'); H.showPause(false);
       if (G.Match.endShown || G.Match.playground) { G.Match.leave(); return; }
+      if (G.Net && G.Net.match && G.player && !G.player.dead && G.Game.state !== 'ended') {
+        // en ligne : abandonner = être éliminé (les potes voient qu'on est parti)
+        G.player.invulnerable = false; G.player.downed = false;
+        G.Combat.eliminate(G.player, null, { quit: true });
+      }
       if (G.player && !G.player.dead && G.Game.state !== 'ended') { G.Match.placement = G.Match.alive; G.player.stats.placement = G.Match.alive; }
       G.Match.showEnd(false);
     };
@@ -306,6 +311,14 @@
   H.showPause = function (on) {
     H.paused = on;
     H.els.pause.classList.toggle('hidden', !on);
+    // en ligne : le jeu ne s'arrête pas, on lâche juste toutes les touches
+    const enLigne = !!(G.Net && G.Net.match);
+    if (on && enLigne) { G.Input.keys = {}; G.Input.labels = {}; G.Input.mouse.left = G.Input.mouse.right = false; }
+    const t = H.els.pause.querySelector('.pause-title'); if (t) t.textContent = enLigne ? 'MENU' : 'PAUSE';
+    let n = H.els.pause.querySelector('.pause-net');
+    if (!n) { n = document.createElement('div'); n.className = 'pause-net'; t.after(n); }
+    n.textContent = enLigne ? 'Partie en ligne : le jeu continue pendant que tu es dans le menu !' : '';
+    n.style.display = enLigne ? '' : 'none';
     if (!on) H.$('controls-box').classList.add('hidden');
   };
   H.toggleMapKey = function () { document.querySelectorAll('#fm-key .duo-only').forEach((e) => { e.style.display = G.Duo.active ? '' : 'none'; }); };
@@ -648,7 +661,7 @@
       for (const t in I.AMMO) al += `<div class="am" style="--c:${I.AMMO[t].color}"><span class="amc"></span>${pl.infiniteAmmo ? '∞' : pl.ammo[t]}</div>`;
       E.ammoList.innerHTML = al;
       E.fps.classList.toggle('hidden', !S.showFps);
-      if (S.showFps) { const N = G.Net, ping = N && N.match && N.remotes.size ? (N.ping ? N.ping + ' ms' : '…') : null; const f = G.clock.fps; E.fps.innerHTML = `<b style="color:${f >= 50 ? '#7dff6a' : f >= 30 ? '#ffd83a' : '#ff6a6a'}">${f} IPS</b>` + (ping ? ` · ping <b style="color:${N.ping < 80 ? '#7dff6a' : N.ping < 160 ? '#ffd83a' : '#ff6a6a'}">${ping}</b>` : ''); }
+      if (S.showFps) { const N = G.Net, ping = N && N.match && N.remotes.size ? (N.ping ? N.ping + ' ms' : '…') : null; const f = G.clock.fps; E.fps.innerHTML = `<b style="color:${f >= 50 ? '#7dff6a' : f >= 30 ? '#ffd83a' : '#ff6a6a'}">${f} FPS</b>` + (ping ? ` · ping <b style="color:${N.ping < 80 ? '#7dff6a' : N.ping < 160 ? '#ffd83a' : '#ff6a6a'}">${ping}</b>` : ''); }
     }
     // viseur
     updateCrosshair(pl, dt);

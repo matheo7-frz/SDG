@@ -137,6 +137,8 @@
         b.team = tsize > 1 ? 1 + Math.floor(j / tsize) : 2000 + i; b.isTeammate = false;
       });
       G.Duo.mate = G.Duo.mates[0] || null;
+      // en groupe (duo, trio, escouade) : mise à terre, réanimation et cartes de renfort comme en solo
+      if (together && !M.rumble) { G.Duo.active = true; G.Duo.size = tsize; G.Duo.rumble = false; }
       if (M.rumble) { pl.team = 0; M.bots.forEach((b, i) => { b.team = i < 16 - 1 - remotes.length ? 0 : 1; }); }
     }
     for (const r of remotes) { const q = sp[(Math.random() * sp.length) | 0]; r.pos.set(q[0], G.Phys.supportAt(q[0], q[1], 60, 0.3, 0) + 0.05, q[1]); r.team = (MM && MM.party && tsize > 1) || M.rumble ? 0 : 1000 + remotes.indexOf(r); }
@@ -277,7 +279,7 @@
     // classement (par équipe en duo : une équipe est classée quand son dernier membre tombe)
     let place = M.alive + 1;
     if (G.Duo.active) {
-      const mates = [G.player].concat(M.bots).filter((a) => a !== victim && a.team === victim.team);
+      const mates = G.Duo.teamOf(victim).filter((a) => a !== victim);
       if (mates.some((a) => !a.dead)) place = null;
       else {
         place = G.Duo.teamsAlive() + 1;
@@ -290,7 +292,8 @@
     M.ranking.unshift({ name: victim.name, place, kills: victim.stats.kills, isPlayer: victim.isPlayer, skin: victim.cos.skin, team: victim.team });
     const wname = o.storm || o.fall ? null : (o.weapon && I.withArticle(o.weapon)) || (o.explosion ? 'une explosion' : null);
     let txt;
-    if (o.storm) txt = [null, victim.name, 'a été éliminé(e) par la tempête'];
+    if (o.quit) txt = [null, victim.name, 'a quitté la partie'];
+    else if (o.storm) txt = [null, victim.name, 'a été éliminé(e) par la tempête'];
     else if (o.fall) txt = [null, victim.name, 'a fait une chute mortelle'];
     else if (o.bleed && !killer) txt = [null, victim.name, 'a succombé à ses blessures'];
     else if (o.weapon === 'meteor' && !killer) txt = [null, victim.name, 'a été écrasé(e) par la météorite !'];
@@ -304,11 +307,11 @@
     if (killer && killer.isPlayer) G.HUD.xpToast(300, 'Élimination');
     (M.log = M.log || []).push((txt[0] || '') + ' > ' + txt[1] + ' ' + txt[2] + ' @' + Math.round(Game.time));
     const D = G.Duo;
-    const pTeamAlive = () => [G.player].concat(M.bots).some((a) => !a.dead && a.team === G.player.team);
+    const pTeamAlive = () => G.Duo.teamOf(G.player).some((a) => !a.dead);
     if (victim.isPlayer) {
       M.placement = D.active ? (pTeamAlive() ? 0 : D.teamsAlive() + 1) : M.alive + 1;
       M.playerDied(killer, o);
-    } else if (D.active && D.isMate(victim) && G.player.dead && !pTeamAlive()) {
+    } else if (D.active && victim.team === G.player.team && G.player.dead && !pTeamAlive()) {
       // toute l'équipe du joueur est éliminée
       M.placement = D.teamsAlive() + 1;
       setTimeout(() => { if (!M.endShown) M.showEnd(false); }, 3500);
@@ -665,9 +668,11 @@
   Game.frame = function (dt) {
     if (G.debugFreeze) return;
     if (Game.state === 'menu' || Game.state === 'boot') { if (G.Menu) G.Menu.frame(dt); return; }
+    { const fm = document.getElementById('fps-menu'); if (fm && fm.style.display !== 'none') fm.style.display = 'none'; }
     Game.time += dt;
     const pl = G.player;
-    const paused = G.HUD.paused;
+    const enLigne = !!(G.Net && G.Net.match);
+    const paused = G.HUD.paused && !enLigne;
     if (paused) dt = 0;
     Game.shakeAmt = Math.max(0, Game.shakeAmt - dt * 1.5);
     // --- entrées joueur ---

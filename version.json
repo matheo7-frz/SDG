@@ -1,5 +1,5 @@
 {
- "version": "1.21.0",
+ "version": "1.22.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,16 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.22.0",
+   "date": "2026-12-22",
+   "notes": [
+    "En ligne : mise à terre et réanimation entre potes (maintenir E).",
+    "Cartes de renfort partagées : ramasse la carte d'un pote et ramène-le à une camionnette.",
+    "Menu pause en ligne : la partie continue, bouton Quitter la partie.",
+    "Compteur de FPS dans le salon et en partie (Paramètres : Activer le compteur de FPS)."
+   ]
+  },
   {
    "version": "1.21.0",
    "date": "2026-12-22",
@@ -441,11 +451,11 @@
   ],
   [
    "jeu/css/hud.css",
-   54576
+   54712
   ],
   [
    "jeu/css/menu.css",
-   38532
+   38685
   ],
   [
    "jeu/css/style.css",
@@ -553,7 +563,7 @@
   ],
   [
    "jeu/js/game/duo.js",
-   10897
+   11933
   ],
   [
    "jeu/js/game/events.js",
@@ -565,7 +575,7 @@
   ],
   [
    "jeu/js/game/extras2.js",
-   56912
+   57015
   ],
   [
    "jeu/js/game/folk.js",
@@ -593,7 +603,7 @@
   ],
   [
    "jeu/js/game/match.js",
-   49510
+   49918
   ],
   [
    "jeu/js/game/mech.js",
@@ -709,15 +719,15 @@
   ],
   [
    "jeu/js/net/net.js",
-   35338
+   37355
   ],
   [
    "jeu/js/ui/hud.js",
-   73571
+   74523
   ],
   [
    "jeu/js/ui/menu.js",
-   87826
+   88361
   ],
   [
    "jeu/js/ui/social.js",
