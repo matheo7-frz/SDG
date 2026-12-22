@@ -35,6 +35,20 @@
   };
 
   // ---------- chargement du modèle (une seule fois par fichier) ----------
+  // autres squelettes humains (Blender, Unity, Rigify…) : noms courants -> noms Mixamo
+  function alias(raw) {
+    let n = String(raw).replace(/^.*[:|]/, '').toLowerCase();
+    let side = '';
+    const m = n.match(/^(left|right)[ ._-]?(.*)$/) || n.match(/^(l|r)[._](.*)$/);
+    if (m) { side = m[1][0] === 'l' ? 'Left' : 'Right'; n = m[2]; }
+    else { const m2 = n.match(/^(.*?)[ ._-]?(left|right|l|r)$/); if (m2 && m2[1]) { side = m2[2][0] === 'l' ? 'Left' : 'Right'; n = m2[1]; } }
+    n = n.replace(/[ ._-]/g, '').replace(/end$/, '#');
+    if (n.includes('#')) return null;
+    const T = { hips: 'Hips', pelvis: 'Hips', root: null, spine: 'Spine', spine1: 'Spine1', spine01: 'Spine', spine02: 'Spine1', chest: 'Spine2', upperchest: 'Spine2', spine2: 'Spine2', spine03: 'Spine2', neck: 'Neck', head: 'Head' };
+    const S = { shoulder: 'Shoulder', shouler: 'Shoulder', clavicle: 'Shoulder', upperarm: 'Arm', arm: 'Arm', lowerarm: 'ForeArm', forearm: 'ForeArm', hand: 'Hand', wrist: 'Hand', upperleg: 'UpLeg', thigh: 'UpLeg', upleg: 'UpLeg', lowerleg: 'Leg', leg: 'Leg', calf: 'Leg', shin: 'Leg', knee: 'Leg', foot: 'Foot', ankle: 'Foot', toe: 'ToeBase', toes: 'ToeBase', toebase: 'ToeBase', ball: 'ToeBase' };
+    if (!side) return T[n] || null;
+    return S[n] ? side + S[n] : null;
+  }
   const strip = (n) => n.replace(/^mixamorig\d*[:_]?/i, '').replace(/^.*:/, '');
   CS.model = function (file) {
     if (CS.models[file]) return Promise.resolve(CS.models[file]);
@@ -45,8 +59,10 @@
     CS.waiting[file] = new Promise((res, rej) => L.load(file, (o) => {
       const scene = o.scene || o;
       const bones = {};
-      scene.traverse((b) => { if (b.isBone) bones[strip(b.name)] = b.name; });
-      if (!bones.Hips || !bones.LeftArm || !bones.RightUpLeg) { rej(new Error('pas de squelette Mixamo')); return; }
+      let mixamo = false;
+      scene.traverse((b) => { if (b.isBone && /mixamorig/i.test(b.name)) mixamo = true; });
+      scene.traverse((b) => { if (!b.isBone) return; const n = mixamo ? strip(b.name) : alias(b.name); if (n && !bones[n]) bones[n] = b.name; });
+      if (!bones.Hips || !bones.LeftArm || !bones.RightUpLeg) { rej(new Error('squelette non reconnu')); return; }
       scene.traverse((m) => {
         if (m.isMesh) {
           m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false;
@@ -56,7 +72,7 @@
       });
       scene.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(scene);
-      CS.models[file] = { scene, bones, height: Math.max(0.01, box.max.y - box.min.y), minY: box.min.y };
+      CS.models[file] = { scene, bones, mixamo, height: Math.max(0.01, box.max.y - box.min.y), minY: box.min.y };
       res(CS.models[file]);
     }, undefined, rej));
     return CS.waiting[file];
@@ -119,7 +135,7 @@
       cu.swap = Math.sign(a.x) !== Math.sign(b.x);
       c.root.position.copy(pos); c.root.rotation.copy(rot);
       for (const [o, q, p] of saved) { o.quaternion.copy(q); o.position.copy(p); }
-      cu.B = B; cu.rest = rest; cu.mrest = mrest; cu.model = model; cu.k = k;
+      cu.B = B; cu.rest = rest; cu.mrest = mrest; cu.model = model; cu.k = k; cu.mixamo = !!md.mixamo;
       cu.childDir = {};
       for (const n in CHILD) if (B[n] && B[CHILD[n]]) cu.childDir[n] = B[CHILD[n]].position.clone().normalize();
       // on cache le personnage « marionnettiste » (sauf arme, sac et planeur)
@@ -148,7 +164,7 @@
     cu.uInv.copy(cu.u.matrixWorld).invert();
     const B = cu.B, J = c.J, R = c.rig;
     const side = (n) => (cu.swap ? n.replace(/^Left/, 'Tmp').replace(/^Right/, 'Left').replace(/^Tmp/, 'Right') : n);
-    const mix = R && R.active && R.B && R.w > 0.5;
+    const mix = cu.mixamo && R && R.active && R.B && R.w > 0.5;
     if (mix) {
       // animation Mixamo : même squelette, on recopie chaque os tel quel
       if (!cu.srcHipsY) { const sh = R.B.Hips; cu.srcHipsY = Math.abs(cu.srcRestHips || (cu.srcRestHips = (R.srcRestHipsY || sh.position.y))) || 1; }
