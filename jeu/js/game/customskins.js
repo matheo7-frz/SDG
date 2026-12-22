@@ -88,7 +88,12 @@
       if (!c.root.parent && !c.custom) return;
       const SU = window.THREE_EX.SkeletonUtils;
       const model = SU.clone(md.scene);
-      const k = 1.82 / md.height;
+      // même taille que les personnages du jeu
+      c.root.updateMatrixWorld(true);
+      const hb = new THREE.Box3();
+      c.root.traverse((o) => { if ((o.isMesh || o.isSkinnedMesh) && !isIn(o, u)) { o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); hb.union(bb); } });
+      const gameH = hb.isEmpty() ? 1.85 : Math.min(2.3, Math.max(1.5, hb.max.y - c.root.getWorldPosition(new THREE.Vector3()).y));
+      const k = gameH / md.height;
       model.scale.setScalar(k);
       model.position.y = -md.minY * k;
       u.add(model);
@@ -133,35 +138,41 @@
     b.quaternion.copy(_pq.invert()).multiply(qU);
     b.updateMatrixWorld(true);
   }
+  const ARMS = /^(Left|Right)(Shoulder|Arm|ForeArm|Hand)/;
   CS.apply = function (c) {
     const cu = c.custom;
     for (const o of cu.hidden) o.visible = false;
     c.root.updateMatrixWorld(true);
     cu.uInv.copy(cu.u.matrixWorld).invert();
-    const B = cu.B, J = c.J, side = (n) => (cu.swap ? n.replace(/^Left/, 'Tmp').replace(/^Right/, 'Left').replace(/^Tmp/, 'Right') : n);
-    // tronc : on recopie la rotation des articulations du jeu
-    for (const [bn, jn] of TRUNK) {
-      const b = B[bn]; if (!b) continue;
-      const p = P[jn] || (P[jn] = new THREE.Vector3()), q = Q[jn] || (Q[jn] = new THREE.Quaternion());
-      jointFrame(c, J[jn], p, q);
-      _q.copy(q).multiply(_q2.copy(cu.rest[jn].q).invert()).multiply(cu.mrest[bn].q);
-      if (bn === 'Hips') {
-        // hauteur des hanches (accroupi, saut…)
-        _hp.copy(p).sub(cu.rest.hips.p);
-        const mp = cu.mrest.Hips.pos;
-        b.position.set(mp.x, mp.y + _hp.y / cu.k, mp.z);
+    const B = cu.B, J = c.J, R = c.rig;
+    const side = (n) => (cu.swap ? n.replace(/^Left/, 'Tmp').replace(/^Right/, 'Left').replace(/^Tmp/, 'Right') : n);
+    const mix = R && R.active && R.B && R.w > 0.5;
+    if (mix) {
+      // animation Mixamo : même squelette, on recopie chaque os tel quel
+      if (!cu.srcHipsY) { const sh = R.B.Hips; cu.srcHipsY = Math.abs(cu.srcRestHips || (cu.srcRestHips = (R.srcRestHipsY || sh.position.y))) || 1; }
+      for (const n in B) {
+        const b = B[n], sb = R.B[n];
+        if (!b || !sb || (ARMS.test(n) && !R.useArms) || /_End|Top_End/.test(n)) continue;
+        b.quaternion.copy(sb.quaternion);
+        if (n === 'Hips') { const mp = cu.mrest.Hips.pos; b.position.set(mp.x, mp.y * (sb.position.y / cu.srcHipsY), mp.z); }
       }
-      setBoneU(c, b, _q);
+    } else {
+      // pas d'animation Mixamo (planeur, accroupi, pioche…) : tronc droit, on suit la hauteur des hanches
+      for (const [bn, jn] of TRUNK) { const b = B[bn]; if (b && cu.mrest[bn]) b.quaternion.copy(cu.mrest[bn].local); }
+      if (B.Spine1 && cu.mrest.Spine1) B.Spine1.quaternion.copy(cu.mrest.Spine1.local);
+      if (B.Hips) { jointFrame(c, J.hips, _hp, null); const mp = cu.mrest.Hips.pos; B.Hips.position.set(mp.x, mp.y + (_hp.y - cu.rest.hips.p.y) / cu.k / Math.max(1e-6, B.Hips.parent.getWorldScale(_u).y / cu.k), mp.z); }
     }
-    if (B.Spine1 && B.Spine && B.Spine2) { boneQ(c, B.Spine, _q); boneQ(c, B.Spine2, _q2); _q.slerp(_q2, 0.5); setBoneU(c, B.Spine1, _q); setBoneU(c, B.Spine2, _q2.copy(Q.chest).multiply(_pq.copy(cu.rest.chest.q).invert()).multiply(cu.mrest.Spine2.q)); }
-    // bras et jambes : on aligne chaque os sur la direction du membre du jeu
+    cu.model.updateMatrixWorld(true);
+    // bras (pioche, construction, soin) et jambes hors Mixamo : direction de chaque membre du jeu
     for (const [bn0, j0, j1] of LIMBS) {
+      const isArm = /Arm/.test(bn0);
+      if (mix && (!isArm || R.useArms)) continue;
       const bn = side(bn0), b = B[bn], cd = cu.childDir[bn]; if (!b || !cd) continue;
       jointFrame(c, J[j0], _a, null); jointFrame(c, J[j1], _b, null);
       _d.subVectors(_b, _a); if (_d.lengthSq() < 1e-8) continue; _d.normalize();
       boneQ(c, b.parent, _pq);
-      _q.copy(_pq).multiply(cu.mrest[bn].local);           // orientation de repos actuelle
-      _u.copy(cd).applyQuaternion(_q).normalize();          // direction de repos de l'os
+      _q.copy(_pq).multiply(cu.mrest[bn].local);
+      _u.copy(cd).applyQuaternion(_q).normalize();
       _q2.setFromUnitVectors(_u, _d).multiply(_q);
       b.quaternion.copy(_pq.invert()).multiply(_q2);
       b.updateMatrixWorld(true);

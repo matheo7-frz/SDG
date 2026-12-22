@@ -66,7 +66,7 @@
     for (const n in YB.clips) actions[n] = mixer.clipAction(YB.clips[n]);
     for (const n of ['fire', 'hit', 'reload', 'throw']) if (actions[n]) { actions[n].setLoop(THREE.LoopOnce, 1); actions[n].clampWhenFinished = true; }
     if (actions.idle) actions.idle.play();
-    return { src, B, mixer, actions, cur: 'idle', over: null, restSrcQ, restHipsY, rest, childDir, restW, scale, w: 0 };
+    return { src, B, mixer, actions, cur: 'idle', over: null, restSrcQ, restHipsY, srcRestHipsY: B.Hips.position.y, rest, childDir, restW, scale, w: 0 };
   }
 
   // quaternion « monde » (espace personnage) d'une articulation, d'après les rotations actuelles
@@ -111,6 +111,7 @@
     const gun = a.hold === 'rifle' || a.hold === 'pistol' || a.hold === 'rocket' || a.hold === 'shotgun' || a.hold === 'sniper';
     const busyArms = a.swing > 0 || a.build > 0 || a.heal > 0 || a.emote;
     const useArms = emote || (gun && !busyArms);
+    R.useArms = useArms; R.active = true;
     // poids : transition douce quand on passe d'un mode à l'autre
     R.w = Math.min(1, R.w + dt * 6);
     const w = R.w;
@@ -163,6 +164,7 @@
     const a = c.anim;
     // animations du jeu pour tout ce que le pack ne couvre pas (chute, planeur, nage, glissade, emotes…)
     const ok = (a.mode === 'ground' && !a.emote && !(a.crouch > 0.3)) || (a.emote && R.actions[a.emote]) || (a.climb && R.actions.climb) || (a.mode === 'swim' && R.actions.swim);
+    R.active = false;
     if (!ok) { R.w = 0; return; }
     try { applyRig(c, R, dt); } catch (e) { console.warn('Animations Mixamo :', e); c.rig = null; }
   };

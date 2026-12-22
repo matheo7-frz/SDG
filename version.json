@@ -1,5 +1,5 @@
 {
- "version": "1.13.0",
+ "version": "1.13.1",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.13.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Skins 3D : même taille que les autres personnages, les animations Mixamo (danses, course, tir) sont recopiées os par os, le corps reste droit pendant les autres animations"
+   ]
+  },
   {
    "version": "1.13.0",
    "date": "2026-12-22",
@@ -377,7 +384,7 @@
   ],
   [
    "jeu/js/game/customskins.js",
-   10492
+   11402
   ],
   [
    "jeu/js/game/duo.js",
@@ -489,7 +496,7 @@
   ],
   [
    "jeu/js/game/ybot.js",
-   9576
+   9673
   ],
   [
    "jeu/js/gfx/ambient.js",
