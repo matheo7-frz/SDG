@@ -135,6 +135,7 @@
       cu.swap = Math.sign(a.x) !== Math.sign(b.x);
       c.root.position.copy(pos); c.root.rotation.copy(rot);
       for (const [o, q, p] of saved) { o.quaternion.copy(q); o.position.copy(p); }
+      cu.hipsRestU = new THREE.Vector3().setFromMatrixPosition(_m.multiplyMatrices(cu.uInv, B.Hips.matrixWorld));
       cu.B = B; cu.rest = rest; cu.mrest = mrest; cu.model = model; cu.k = k; cu.mixamo = !!md.mixamo;
       cu.childDir = {};
       for (const n in CHILD) if (B[n] && B[CHILD[n]]) cu.childDir[n] = B[CHILD[n]].position.clone().normalize();
@@ -164,7 +165,8 @@
     cu.uInv.copy(cu.u.matrixWorld).invert();
     const B = cu.B, J = c.J, R = c.rig;
     const side = (n) => (cu.swap ? n.replace(/^Left/, 'Tmp').replace(/^Right/, 'Left').replace(/^Tmp/, 'Right') : n);
-    const mix = cu.mixamo && R && R.active && R.B && R.w > 0.5;
+    // à l'arrêt sans arme (salon, pioche), la pose « fusil » de Mixamo fait le dos rond : on garde la pose du jeu
+    const mix = cu.mixamo && R && R.active && R.B && R.w > 0.5 && (R.useArms || R.cur !== 'idle');
     if (mix) {
       // animation Mixamo : même squelette, on recopie chaque os tel quel
       if (!cu.srcHipsY) { const sh = R.B.Hips; cu.srcHipsY = Math.abs(cu.srcRestHips || (cu.srcRestHips = (R.srcRestHipsY || sh.position.y))) || 1; }
@@ -178,7 +180,14 @@
       // pas d'animation Mixamo (planeur, accroupi, pioche…) : tronc droit, on suit la hauteur des hanches
       for (const [bn, jn] of TRUNK) { const b = B[bn]; if (b && cu.mrest[bn]) b.quaternion.copy(cu.mrest[bn].local); }
       if (B.Spine1 && cu.mrest.Spine1) B.Spine1.quaternion.copy(cu.mrest.Spine1.local);
-      if (B.Hips) { jointFrame(c, J.hips, _hp, null); const mp = cu.mrest.Hips.pos; B.Hips.position.set(mp.x, mp.y + (_hp.y - cu.rest.hips.p.y) / cu.k / Math.max(1e-6, B.Hips.parent.getWorldScale(_u).y / cu.k), mp.z); }
+      if (B.Hips) {
+        // hauteur des hanches : position voulue dans le repère u, convertie dans le repère du parent
+        jointFrame(c, J.hips, _hp, null);
+        const dy = _hp.y - cu.rest.hips.p.y;
+        _a.copy(cu.hipsRestU); _a.y += dy;
+        _m.multiplyMatrices(cu.uInv, B.Hips.parent.matrixWorld).invert();
+        B.Hips.position.copy(_a.applyMatrix4(_m));
+      }
     }
     cu.model.updateMatrixWorld(true);
     // bras (pioche, construction, soin) et jambes hors Mixamo : direction de chaque membre du jeu

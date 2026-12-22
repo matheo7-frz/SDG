@@ -1,5 +1,5 @@
 {
- "version": "1.15.2",
+ "version": "1.15.3",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.15.3",
+   "date": "2026-12-22",
+   "notes": [
+    "Skins 3D : plus de dos rond ni de tête penchée à l'arrêt, hauteur des hanches corrigée (jambes droites)"
+   ]
+  },
   {
    "version": "1.15.2",
    "date": "2026-12-22",
@@ -422,7 +429,7 @@
   ],
   [
    "jeu/js/game/customskins.js",
-   14944
+   15379
   ],
   [
    "jeu/js/game/duo.js",
