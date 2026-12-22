@@ -1,5 +1,5 @@
 {
- "version": "1.11.0",
+ "version": "1.11.1",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.11.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.11.0",
    "date": "2026-12-22",
@@ -533,6 +540,10 @@
    24249
   ],
   [
+   "jeu/sons/boire/Shield-Fortnite---Bouton-sonore.mp3",
+   152595
+  ],
+  [
    "jeu/sons/demande-ami/1221.mp3",
    34721
   ],
@@ -542,7 +553,7 @@
   ],
   [
    "jeu/sons/sons.json",
-   145
+   225
   ]
  ],
  "launcher_fichiers": [
