@@ -497,7 +497,40 @@
   }
   CH.backModel = (id) => cloneOf('b:' + id, () => buildBack(id));
   CH.gliderModel = (id) => cloneOf('g:' + id, () => buildGlider(id));
-  CH.pickaxeModel = (id) => cloneOf('p:' + id, () => buildPickaxe(id));
+  // pioches en modèle 3D (dossier modeles/)
+  CH.glbPicks = {};
+  CH.pickaxeModel = (id) => {
+    const it = G.Cosmetics.items[id];
+    if (it && it.glb) {
+      const md = CH.glbPicks[it.glb];
+      if (md && md.scene) return cloneOf('p:' + id, () => {
+        const g = new THREE.Group(), m = md.scene.clone(true);
+        const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3());
+        // on couche le modèle le long de l'axe du manche (comme la pioche du jeu) et on le met à la bonne taille
+        const long = sz.x >= sz.y && sz.x >= sz.z ? 'x' : sz.y >= sz.z ? 'y' : 'z';
+        const k = 0.95 / sz[long];
+        m.scale.setScalar(k);
+        const ctr = box.getCenter(new THREE.Vector3());
+        m.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k);
+        const holder = new THREE.Group(); holder.add(m);
+        if (long === 'x') holder.rotation.z = Math.PI / 2; else if (long === 'z') holder.rotation.x = Math.PI / 2;
+        holder.position.y = 0.32; // prise vers le bas du manche
+        m.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (o.material && o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace; } });
+        g.add(holder);
+        return g;
+      });
+      if (!md && location.protocol !== 'file:' && window.THREE_EX) {
+        CH.glbPicks[it.glb] = { loading: true };
+        new THREE_EX.GLTFLoader().load(it.glb, (gl) => {
+          CH.glbPicks[it.glb] = { scene: gl.scene };
+          if (G.Menu && G.Menu.icons) delete G.Menu.icons[id];
+          for (const a of (G.Combat && G.Combat.actors) || []) if (a.cos && a.cos.pickaxe === id) a.heldKey = null;
+          if (G.Menu && G.Menu.preview && G.Menu.updatePreviewExtras) G.Menu.updatePreviewExtras();
+        }, undefined, () => {});
+      }
+    }
+    return cloneOf('p:' + id + (it && it.glb ? ':tmp' : ''), () => buildPickaxe(id));
+  };
   CH.setBack = function (c, id) {
     if (c.backModel) { c.J.back.remove(c.backModel); c.backModel = null; }
     const m = CH.backModel(id);

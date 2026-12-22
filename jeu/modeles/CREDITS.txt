@@ -2,3 +2,6 @@ Modèles 3D du jeu
 
 potion.glb : « Neon Nebula Boba — FREE 3D Model » par SimBytes (https://sketchfab.com/SimBytes), licence CC BY-NC 4.0.
 Utilisation non commerciale uniquement, avec ce crédit.
+
+batte.glb : « Baseball-Bat » par niconiconi1107 (https://sketchfab.com/niconiconi1107), licence CC BY-NC-SA 4.0.
+Utilisation non commerciale uniquement, avec ce crédit (et même licence pour les versions modifiées).

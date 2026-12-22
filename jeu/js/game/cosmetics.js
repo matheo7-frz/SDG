@@ -69,6 +69,7 @@
 
   // ---------------- PIOCHES ----------------
   add('pickaxe', 'pick_default', 'Pioche de Base', 'commun', { model: 'pick', color: 0x8a8a90, color2: 0x7a5030 });
+  add('pickaxe', 'pick_batte', 'Batte', 'rare', { model: 'pick', color: 0xc8a070, color2: 0x7a5030, glb: 'modeles/batte.glb' }, 'Modèle 3D « Baseball-Bat » par niconiconi1107 (Sketchfab, CC BY-NC-SA 4.0).').shop = true;
   add('pickaxe', 'pick_hache', 'Hache de Guerre', 'peu commun', { model: 'axe', color: 0xb0b8c0, color2: 0x5a3a20 });
   add('pickaxe', 'pick_sucette', 'Sucette Géante', 'rare', { model: 'lollipop', color: 0xff5aa0, color2: 0xffffff });
   add('pickaxe', 'pick_cle', 'Clé à Molette', 'rare', { model: 'wrench', color: 0xa0a8b0, color2: 0xd83030 });
