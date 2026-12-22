@@ -28,7 +28,10 @@
    "version": "1.11.1",
    "date": "2026-12-22",
    "notes": [
-    "Mise à jour des sons du jeu."
+    "À deux : tes constructions apparaissent chez tes amis (avant, ils te voyaient léviter ou à travers les toits)",
+    "À deux : quand tu conduis, tes amis te voient dans la voiture, et la voiture bouge chez eux",
+    "À deux : les danses se voient dans les deux sens",
+    "Image de couverture du fantôme redessinée, bien nette"
    ]
   },
   {
@@ -245,7 +248,7 @@
   ],
   [
    "jeu/img/couverture/couverture.jpg",
-   42950
+   48377
   ],
   [
    "jeu/img/favicon.png",
@@ -497,7 +500,7 @@
   ],
   [
    "jeu/js/net/net.js",
-   27266
+   29207
   ],
   [
    "jeu/js/ui/hud.js",

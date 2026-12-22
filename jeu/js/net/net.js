@@ -301,9 +301,27 @@
         this.sel = this.slots[0] && !n.b ? 0 : -1;
         this.refreshHeld();
       }
-      if (n.e && this.emoteId !== n.e) this.playEmote(n.e);
-      else if (!n.e && this.emoteId) this.stopEmote();
+      // emote : on la rejoue tant que l'autre joueur danse (même si l'animation se termine chez nous)
+      if (n.e && (this.emoteId !== n.e || !a.emote)) { a.emote = n.e; a.emoteT = 0; this.emoteId = n.e; this.refreshHeld(); }
+      else if (!n.e && this.emoteId) { a.emote = null; this.emoteId = null; this.refreshHeld(); }
+      // véhicule : la même voiture bouge chez nous et le joueur est assis dedans
+      const X = G.Extras, kt = X && n.vk != null && n.vk >= 0 ? X.karts[n.vk] : null;
+      if (kt && !kt.dead && (!kt.driver || kt.driver === this)) {
+        const k = kt;
+        if (this.vehicle !== k) { if (this.vehicle) this.leaveNetVehicle(); k.driver = this; this.vehicle = k; this.netVeh = true; }
+        const kl = 1 - Math.exp(-14 * dt);
+        if (Math.abs(n.kp[0] - k.pos.x) + Math.abs(n.kp[2] - k.pos.z) > 15) k.pos.set(n.kp[0], n.kp[1], n.kp[2]);
+        else { k.pos.x += (n.kp[0] - k.pos.x) * kl; k.pos.y += (n.kp[1] - k.pos.y) * kl; k.pos.z += (n.kp[2] - k.pos.z) * kl; }
+        k.yaw += U.angleDiff(k.yaw, n.ky) * kl; k.speed = n.kv || 0;
+        if (n.kr) { k.pitch = n.kr[0]; k.roll = n.kr[1]; }
+        if (k.sync) k.sync();
+        const lx = k.seat ? k.seat[0] : 0.4, lz = k.seat ? k.seat[2] : -0.2, c = Math.cos(k.yaw), sn = Math.sin(k.yaw);
+        this.pos.set(k.pos.x + c * lx + sn * lz, k.pos.y + (k.seat ? k.seat[1] + 0.45 : 0.45), k.pos.z - sn * lx + c * lz);
+        this.yaw = k.yaw + Math.PI;
+        a.mode = k.isTurret ? 'ground' : 'sit'; a.speed = 0;
+      } else if (this.netVeh) this.leaveNetVehicle();
     }
+    leaveNetVehicle() { const k = this.vehicle; if (k && k.driver === this) k.driver = null; this.vehicle = null; this.netVeh = false; this.char.anim.mode = 'ground'; }
   }
   N.RemoteActor = RemoteActor;
   const I = G.Items;
@@ -358,7 +376,9 @@
         am: pl.char.anim.mode, ai: pl.control.aim ? 1 : 0, w: cw ? cw.id : '', r: cw ? cw.rarity : 0, b: pl.buildMode ? 1 : 0,
         h: Math.round(pl.health), s: Math.round(pl.shield), e: pl.emoteId || '', cl: pl.climbing ? 1 : 0,
       };
-      const key = JSON.stringify([st.p, st.y, st.st, st.c, st.w, st.b, st.h, st.s, st.e, st.ai]);
+      const vk = pl.vehicle && G.Extras ? G.Extras.karts.indexOf(pl.vehicle) : -1;
+      if (vk >= 0) { const k = pl.vehicle; st.vk = vk; st.kp = [r2(k.pos.x), r2(k.pos.y), r2(k.pos.z)]; st.ky = r2(k.yaw); st.kv = r2(k.speed || 0); st.kr = [r2(k.pitch || 0), r2(k.roll || 0)]; }
+      const key = JSON.stringify([st.p, st.y, st.st, st.c, st.w, st.b, st.h, st.s, st.e, st.ai, st.kp, st.ky]);
       if (key !== M.lastSent || M.idle > 1) { N.mSend(st); M.lastSent = key; M.idle = 0; } else M.idle = (M.idle || 0) + 0.1;
       M.sendT = moving ? 0.1 : 0.25;
     }
@@ -405,7 +425,7 @@
         break;
       }
       case 'bp': // construction
-        if (G.Build && m.tg && !G.Build.map.has(m.tg.key)) G.Build.place(r || null, m.tg, m.m, false);
+        if (G.Build && m.tg && !G.Build.map.has(m.tg.key)) { const e = G.Build.place(null, m.tg, m.m, false); if (e) e.owner = r || null; }
         break;
       case 'be': { // édition
         const e = G.Build && G.Build.map.get(m.k);
