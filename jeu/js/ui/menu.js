@@ -67,6 +67,34 @@
     MN.lobbyCam.lookAt(0, 1.0, 0);
     MN.rotY = 0.35; MN.rotV = 0;
     MN.particles = [];
+    // décor du salon SDG : place au coucher du soleil, immeubles stylisés et palmiers (original)
+    MN.decor = new THREE.Group();
+    {
+      const plaza = new THREE.Mesh(new THREE.CircleGeometry(120, 48), new THREE.MeshLambertMaterial({ color: 0x3a2a5a }));
+      plaza.rotation.x = -Math.PI / 2; plaza.position.y = -0.62; MN.decor.add(plaza);
+      const lines = new THREE.Mesh(new THREE.RingGeometry(6, 6.25, 64), new THREE.MeshBasicMaterial({ color: 0xffa020, transparent: true, opacity: 0.5 }));
+      lines.rotation.x = -Math.PI / 2; lines.position.y = -0.6; MN.decor.add(lines);
+      const wallC = [0x6a3a9a, 0x4a2a7a, 0x8a4aa8, 0x3a2a6a, 0x5a3a8a];
+      const winM = new THREE.MeshBasicMaterial({ color: 0xffc860 });
+      const rnd = U.RNG(77);
+      for (let i = 0; i < 16; i++) {
+        const a = Math.PI + (i / 15 - 0.5) * Math.PI * 1.25;
+        const r = 85 + rnd() * 20, w = 9 + rnd() * 8, h = 6 + rnd() * 12;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 4), new THREE.MeshLambertMaterial({ color: wallC[i % wallC.length] }));
+        b.position.set(Math.sin(a) * r, h / 2 - 0.6, Math.cos(a) * r); b.lookAt(0, h / 2 - 0.6, 0); MN.decor.add(b);
+        for (let k = 0; k < 6; k++) {
+          if (rnd() < 0.35) continue;
+          const wi = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.9), winM);
+          wi.position.set((rnd() - 0.5) * (w - 1.2), (rnd() - 0.3) * (h - 2), 2.02); b.add(wi);
+        }
+      }
+      const trunkM = new THREE.MeshLambertMaterial({ color: 0x7a5232 }), leafM = new THREE.MeshLambertMaterial({ color: 0x2f9a5a });
+      for (const [x, z] of [[-13, -16], [14, -18], [-22, -9], [23, -10]]) {
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 5, 6), trunkM); t.position.set(x, 1.9, z); MN.decor.add(t);
+        for (let k = 0; k < 6; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 2.4), leafM); l.position.set(x + Math.sin(k) * 0.9, 4.5, z + Math.cos(k) * 0.9); l.rotation.set(0.35, k, 0); MN.decor.add(l); }
+      }
+    }
+    s.add(MN.decor);
     // socles et rayons de lumière des places du groupe (façon salon SDG)
     MN.pads = [];
     const padM = new THREE.MeshLambertMaterial({ color: 0x2a1650 }), ringM = new THREE.MeshBasicMaterial({ color: 0xffa020, transparent: true, opacity: 0.85 });
@@ -235,6 +263,7 @@
     }
     for (const p of MN.pads) p.visible = MN.screen === 'salon';
     for (const g of MN.islands) g.visible = false;
+    if (MN.decor) MN.decor.visible = MN.screen === 'salon' || MN.screen === 'amis';
     if (MN.bus) MN.bus.visible = false;
     updateTags();
     // caméra : position selon l'écran

@@ -1,5 +1,5 @@
 {
- "version": "1.19.5",
+ "version": "1.19.6",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.19.6",
+   "date": "2026-12-22",
+   "notes": [
+    "Nouveau décor du salon : une place SDG violette au coucher du soleil, avec des immeubles aux fenêtres allumées et des palmiers"
+   ]
+  },
   {
    "version": "1.19.5",
    "date": "2026-12-22",
@@ -673,7 +680,7 @@
   ],
   [
    "jeu/js/ui/menu.js",
-   84068
+   86202
   ],
   [
    "jeu/js/ui/social.js",
