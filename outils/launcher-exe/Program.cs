@@ -18,7 +18,7 @@ namespace SDGLauncher
     static class Program
     {
         public const string AppName = "SDG Launcher";
-        public const string Version = "1.1.4";
+        public const string Version = "1.1.5";
         public static readonly string InstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SDG Launcher");
         public static readonly string InstalledExe = Path.Combine(InstallDir, "SDG Launcher.exe");
         public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SDGLauncher";
@@ -28,6 +28,10 @@ namespace SDGLauncher
         static void Main(string[] args)
         {
             try { SetProcessDPIAware(); } catch { }
+            // plus jamais de plantage silencieux : on affiche l'erreur et on l'écrit dans un fichier
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (s, e) => Crash(e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Crash(e.ExceptionObject as Exception);
             // les DLL WebView2 sont rangées dans le .exe : on les sort au besoin
             AppDomain.CurrentDomain.AssemblyResolve += (s, e) =>
             {
@@ -59,6 +63,13 @@ namespace SDGLauncher
             }
             if (!installed) { Application.Run(new InstallForm()); return; }
             Start();
+        }
+
+        static void Crash(Exception ex)
+        {
+            string msg = ex == null ? "Erreur inconnue" : ex.ToString();
+            try { Directory.CreateDirectory(InstallDir); File.AppendAllText(Path.Combine(InstallDir, "erreur.txt"), DateTime.Now + "\r\n" + msg + "\r\n\r\n"); } catch { }
+            try { MessageBox.Show("SDG Launcher a rencontré une erreur :\r\n\r\n" + (ex == null ? "inconnue" : ex.Message) + "\r\n\r\nLe détail est dans : " + Path.Combine(InstallDir, "erreur.txt"), "SDG Launcher", MessageBoxButtons.OK, MessageBoxIcon.Error); } catch { }
         }
 
         // séparé pour que les types WebView2 ne soient chargés qu'après l'extraction des DLL
