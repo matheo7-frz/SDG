@@ -1,0 +1,18 @@
+SKINS 3D DE SDG
+
+Un dossier = un personnage. Le nom du dossier = le nom du skin.
+Exemple :  jeu/skins/Kenzo/kenzo.fbx
+
+1. Prends un modèle 3D (le tien, ou un modèle gratuit autorisé pour les jeux : licence CC0 ou CC BY).
+2. Envoie-le sur mixamo.com (Upload Character) pour qu'il reçoive un squelette Mixamo.
+3. Télécharge-le : Format FBX Binary, Pose T-pose.
+4. Crée un dossier ici avec le nom du perso et dépose le .fbx dedans (un seul fichier 3D par dossier).
+
+Facultatif : un fichier info.txt dans le dossier :
+  nom=Kenzo
+  prix=1200          (0 ou rien = gratuit, directement dans le casier)
+  rarete=épique      (commun, peu commun, rare, épique, légendaire)
+  description=Le roi des toits
+
+Toutes les animations du jeu marchent avec (course, tir, construction, escalade, danses).
+Le dépôt est public : n'y mets pas de personnages d'autres jeux, films ou séries.

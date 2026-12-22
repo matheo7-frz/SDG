@@ -49,6 +49,30 @@ if os.path.isdir('jeu/sons'):
         aud = sorted(f for f in os.listdir(p) if f.lower().endswith(AUDIO))
         if aud: sons.append({'dossier': d, 'fichier': aud[0]})
     json.dump(sons, open('jeu/sons/sons.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+# skins 3D : un dossier par personnage dans jeu/skins (fichier .fbx ou .glb avec squelette Mixamo)
+SKIN = ('.fbx', '.glb')
+if os.path.isdir('jeu/skins'):
+    skins = []
+    for d in sorted(os.listdir('jeu/skins')):
+        p = os.path.join('jeu/skins', d)
+        if not os.path.isdir(p): continue
+        fs = sorted(f for f in os.listdir(p) if f.lower().endswith(SKIN))
+        if not fs: continue
+        e = {'dossier': d, 'fichier': fs[0], 'nom': d, 'prix': 0, 'rarete': 'épique'}
+        info = os.path.join(p, 'info.txt')
+        if os.path.exists(info):
+            for line in open(info, encoding='utf-8', errors='ignore'):
+                if '=' not in line: continue
+                k, val = [x.strip() for x in line.split('=', 1)]
+                k = k.lower()
+                if k == 'prix':
+                    try: e['prix'] = max(0, int(val))
+                    except ValueError: pass
+                elif k in ('rarete', 'rareté'): e['rarete'] = val.lower()
+                elif k == 'nom' and val: e['nom'] = val[:24]
+                elif k == 'description': e['description'] = val[:120]
+        skins.append(e)
+    json.dump(skins, open('jeu/skins/skins.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 files = []
 for dp, dn, fn in os.walk('jeu'):
     for f in sorted(fn):

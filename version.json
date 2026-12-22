@@ -1,5 +1,5 @@
 {
- "version": "1.12.0",
+ "version": "1.13.0",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.13.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Skins 3D : dépose un personnage Mixamo (.fbx) dans jeu/skins/NomDuPerso et il arrive dans le jeu, avec toutes les animations"
+   ]
+  },
   {
    "version": "1.12.0",
    "date": "2026-12-22",
@@ -286,7 +293,7 @@
   ],
   [
    "jeu/index.html",
-   3833
+   3882
   ],
   [
    "jeu/js/core/audio.js",
@@ -367,6 +374,10 @@
   [
    "jeu/js/game/cube.js",
    11061
+  ],
+  [
+   "jeu/js/game/customskins.js",
+   10492
   ],
   [
    "jeu/js/game/duo.js",
@@ -506,7 +517,7 @@
   ],
   [
    "jeu/js/lib/sdg-loaders.js",
-   50941
+   99772
   ],
   [
    "jeu/js/lib/supabase.js",
@@ -567,6 +578,10 @@
   [
    "jeu/js/world/vegetation.js",
    24249
+  ],
+  [
+   "jeu/skins/skins.json",
+   2
   ],
   [
    "jeu/sons/boire/Shield-Fortnite---Bouton-sonore.mp3",
