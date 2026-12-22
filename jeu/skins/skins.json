@@ -1,5 +1,15 @@
 [
  {
+  "id": "casier_ROCKSTAR",
+  "dossier": "casier/ROCKSTAR",
+  "fichier": "rockstar-monty.fbx",
+  "nom": "ROCKSTAR",
+  "prix": 0,
+  "rarete": "épique",
+  "rangee": "casier",
+  "description": "Modèle 3D"
+ },
+ {
   "id": "casier_Teto",
   "dossier": "casier/Teto",
   "fichier": "Teto-pour-Mixamo.fbx",

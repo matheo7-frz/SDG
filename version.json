@@ -1,5 +1,5 @@
 {
- "version": "1.15.0",
+ "version": "1.15.1",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.15.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Mise à jour des sons du jeu."
+   ]
+  },
   {
    "version": "1.15.0",
    "date": "2026-12-22",
@@ -611,6 +618,14 @@
    24249
   ],
   [
+   "jeu/skins/casier/ROCKSTAR/info.txt",
+   52
+  ],
+  [
+   "jeu/skins/casier/ROCKSTAR/rockstar-monty.fbx",
+   1654416
+  ],
+  [
    "jeu/skins/casier/Teto/Teto-pour-Mixamo.fbx",
    13088448
   ],
@@ -620,7 +635,7 @@
   ],
   [
    "jeu/skins/skins.json",
-   233
+   443
   ],
   [
    "jeu/sons/boire/Shield-Fortnite---Bouton-sonore.mp3",
