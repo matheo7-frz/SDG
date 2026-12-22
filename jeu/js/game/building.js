@@ -97,12 +97,25 @@
     // marches visuelles
     return (geoCache.r = g);
   };
-  B.roofGeo = function () {
-    if (geoCache.c) return geoCache.c;
-    const g = new THREE.ConeGeometry(T * 0.7071, 1.6, 4, 1, false);
-    g.rotateY(Math.PI / 4);
-    g.translate(0, 0.7, 0);
-    return (geoCache.c = g);
+  // toit en pyramide : 4 pans (côtés -z, +x, +z, -x) ; l'édition retire des pans
+  B.roofGeo = function (mask) {
+    mask = mask || 0;
+    const key = 'c' + mask;
+    if (geoCache[key]) return geoCache[key];
+    const a = T / 2, y0 = -0.1, y1 = 1.5;
+    const top = [0, y1, 0], C = [[-a, y0, -a], [a, y0, -a], [a, y0, a], [-a, y0, a]];
+    const pos = [], uv = [];
+    for (let s = 0; s < 4; s++) {
+      if (mask & (1 << s)) continue;
+      const p0 = C[s], p1 = C[(s + 1) % 4];
+      pos.push(...p1, ...p0, ...top); uv.push(1, 0, 0, 0, 0.5, 1);
+      pos.push(...p0, ...p1, ...top); uv.push(0, 0, 1, 0, 0.5, 1); // face arrière (visible de dessous)
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos.length ? pos : [0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv.length ? uv : [0, 0, 0, 0, 0, 0], 2));
+    g.computeVertexNormals();
+    return (geoCache[key] = g);
   };
 
   // ------------------------------------------------------------
@@ -277,9 +290,9 @@
     } else if (t.type === 'ramp') {
       // dir : 0:+x 1:+z 2:-x 3:-z (monte dans cette direction)
       W.addCol(e, P.ramp(t.x - T / 2, t.y, t.z - T / 2, t.x + T / 2, t.y + H, t.z + T / 2, t.dir, e, 3));
-    } else {
-      W.addCol(e, P.roof(t.x - T / 2, t.y + H - 0.05, t.z - T / 2, t.x + T / 2, t.y + H + 1.4, t.z + T / 2, e, 3));
-    }
+    } else if ((e.editMask & 15) !== 15) {
+      W.addCol(e, P.roof(t.x - T / 2, t.y + H - 0.05, t.z - T / 2, t.x + T / 2, t.y + H + 1.5, t.z + T / 2, e, 3));
+    } else W.bounds(e, ...bounds(t));
   };
 
   // Construction progressive (PV qui montent) + effets
@@ -336,7 +349,7 @@
   B.edit = null; // { e, sel (masque), overlay, tiles }
   B.startEdit = function (e, viewer) {
     initMats();
-    if (!e || e.dead || e.type !== 'build' || e.bType === 'roof') return false;
+    if (!e || e.dead || e.type !== 'build') return false;
     const t = e.t;
     const group = new THREE.Group();
     const tiles = [];
@@ -353,6 +366,16 @@
         q.position.set(-T / 2 + (i + 0.5) * T / 2, 0.05, -T / 2 + (j + 0.5) * T / 2);
         group.add(q); tiles.push({ mesh: q, bit: i * 2 + j });
       }
+    } else if (t.type === 'roof') {
+      // 4 pans : clic sur un pan pour l'enlever
+      const a = T / 2;
+      [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dz], s) => {
+        const q = new THREE.Mesh(new THREE.PlaneGeometry(T * 0.55, 1.2), editMat);
+        q.position.set(dx * a * 0.5, 0.75, dz * a * 0.5);
+        q.lookAt(new THREE.Vector3(dx * 3, 3.5, dz * 3));
+        group.add(q); tiles.push({ mesh: q, bit: s });
+      });
+      group.position.set(t.x, t.y, t.z); group.rotation.y = 0;
     } else if (t.type === 'ramp') {
       // édition de rampe : clic = rotation
       const q = new THREE.Mesh(new THREE.PlaneGeometry(T - 0.2, T - 0.2), editMat);
@@ -441,7 +464,7 @@
       t.dir = rampDir; t.rotY = [-Math.PI / 2, Math.PI, Math.PI / 2, 0][t.dir]; e.mesh.rotation.y = t.rotY;
     } else {
       e.editMask = mask;
-      e.mesh.geometry = t.type === 'wall' ? B.wallGeo(e.editMask) : B.floorGeo(e.editMask);
+      e.mesh.geometry = t.type === 'wall' ? B.wallGeo(e.editMask) : t.type === 'roof' ? B.roofGeo(e.editMask) : B.floorGeo(e.editMask);
     }
     B.makeColliders(e);
     G.Audio.play('edit_confirm', { pos: [t.x, t.y + 1, t.z] });

@@ -1,5 +1,5 @@
 {
- "version": "1.19.0",
+ "version": "1.19.1",
  "date": "2026-12-22",
  "cartes": [
   {
@@ -24,6 +24,13 @@
   }
  ],
  "historique": [
+  {
+   "version": "1.19.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Édition des toits : clique sur un ou plusieurs pans du toit pour les enlever"
+   ]
+  },
   {
    "version": "1.19.0",
    "date": "2026-12-22",
@@ -438,7 +445,7 @@
   ],
   [
    "jeu/js/game/building.js",
-   23282
+   24632
   ],
   [
    "jeu/js/game/bus.js",
