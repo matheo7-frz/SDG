@@ -212,6 +212,9 @@
   FX.hitSpark = function (x, y, z, shield, head) {
     const c = head ? [1, 0.85, 0.2] : shield ? [0.3, 0.7, 1] : [1, 1, 1];
     for (let i = 0; i < 10; i++) FX.glow.spawn(x, y, z, U.rand(-3, 3), U.rand(-1, 3), U.rand(-3, 3), c[0], c[1], c[2], 0.18, 0.25, 4, 2);
+    // éclat central bref (impact plus lisible, style SDG)
+    FX.glow.spawn(x, y, z, 0, 0.2, 0, c[0], c[1], c[2], head ? 0.75 : 0.5, 0.09, 0, 0, 0);
+    if (head) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; FX.glow.spawn(x, y, z, Math.cos(a) * 5, Math.sin(a) * 5, U.rand(-1, 1), 1, 0.9, 0.3, 0.12, 0.18, 0, 3); }
   };
   FX.dust = function (x, y, z, n, size) {
     for (let i = 0; i < (n || 12); i++) {
